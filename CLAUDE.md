@@ -166,13 +166,23 @@ has no tab: the tab strip switches between pages *of the notebook*, and Today be
 to none, so it is reached by tapping the date in the header instead — the one other
 thing up there that no notebook owns. It is still only a
 read; `onToday`/`todayBuckets` in `app.js` select, and nothing is copied or moved. The
-hand mark behind it, `e.today`, stores **the ISO day the mark was made**, never `true`:
-that is what makes it expire at midnight with no clock, no sweep on load and nothing
-written back — which is the only way to have an expiring flag without breaking the rule
-above. `e.notToday` is its mirror and works the same way: the day you took a line *off*
-Today. It exists because the thing it argues with is a deadline, and a deadline is not
-the view's to move — an overdue line has to be dismissable for the day without `due`
-being rewritten, and tomorrow the date speaks again. Outside Search it is the one view that crosses notebooks, so its rows print
+hand mark behind it, `e.today`, is `true` and **sticks**: it holds the line on the page
+until the line is settled, or you take the mark off. That needs no clock, no sweep on
+load and nothing written back either, because what ends it is the entry's own state and
+not the day turning over — a marked line reads `isLive(e) || settledDay(e) === t`,
+exactly as an overdue one does, which is the point: a deadline and a mark roll forward
+on the same terms, and the page empties by the work rather than by the morning.
+`e.today` holding **an ISO day** is the older mark, from when it lasted one day, and
+`onToday` still reads such a stamp on those terms — it counts only while it reads as
+today. The two are different *values* on purpose: a looser test would have woken every
+line ever marked in an existing journal, and promoting the stamps would have meant
+rewriting entries, which a filter must not do.
+`e.notToday` is the one that is still a day: the day you took a line *off* Today, which
+is why the two are no longer mirrors. It exists because the thing it argues with is a
+deadline, and a deadline is not the view's to move — an overdue line has to be
+dismissable for the day without `due` being rewritten, and tomorrow the date speaks
+again. A mark needs no such record: dropping it is enough, because nothing but you would
+put it back. Outside Search it is the one view that crosses notebooks, so its rows print
 where a line actually lives.
 
 **"Absent means the default."** `book` is absent for the first notebook, `page` for its
