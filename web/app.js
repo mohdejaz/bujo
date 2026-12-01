@@ -534,7 +534,7 @@ function fresh() {
         created: now + i,
       };
       if (w.type === "event") e.date = TODAY();
-      if (w.today) e.today = TODAY();
+      if (w.today) e.today = true;
       return e;
     }),
   };
@@ -763,20 +763,27 @@ function adopt(raw, i, books) {
     // a task's deadline is optional — most tasks are just things to do
     if (isDate(raw.due)) e.due = raw.due;
     else delete e.due;
-    /* The hand mark for Today stores the day it was made rather than `true`,
-       and that is the whole of how it expires: it counts only while it still
-       reads as today, so midnight takes it off with no clock, no sweep on load
-       and nothing written back. A stale one is kept exactly as it is — it is
-       harmless, and rewriting it would be the one thing a filter must not do. */
-    if (isDate(raw.today)) e.today = raw.today;
+    /* The hand mark for Today is `true` and stays until the line is done or you
+       take it off. It needs no clock and no sweep for that: what ends it is the
+       line being settled, not the day turning over, so `onToday` reads it
+       against the state and nothing is written back.
+       A day stamp is the older mark, from when it expired at midnight, and it
+       is still read on exactly those terms — it counts while it reads as today
+       and no longer. That is why the mark that sticks is a different value
+       rather than a looser test of the old one: a journal full of stale stamps
+       loads untouched instead of waking every line ever marked, and not one
+       entry is rewritten to get there. */
+    if (raw.today === true) e.today = true;
+    else if (isDate(raw.today)) e.today = raw.today;
     else delete e.today;
-    /* And its opposite, on the same terms: the day you said a line was not
-       for today. It needs its own field because the thing it argues with is
-       a deadline, and a deadline is not ours to move — a line owed since
-       last week has to be dismissable without the date it is late against
-       being rewritten. Stored as the day, so midnight ends the dismissal
-       exactly as it ends the mark, and the overdue line is back tomorrow,
-       which is what a deadline that is still unmet should do. */
+    /* Its opposite, and the one of the two that is still a day: the day you
+       said a line was not for today. It needs its own field because the thing
+       it argues with is a deadline, and a deadline is not ours to move — a
+       line owed since last week has to be dismissable without the date it is
+       late against being rewritten. So it ends at midnight where the mark no
+       longer does, and the two stop being mirrors for a reason: a dismissal
+       answers a date, which speaks again tomorrow, while a mark answers only
+       to you and waits to be taken back. */
     if (isDate(raw.notToday)) e.notToday = raw.notToday;
     else delete e.notToday;
     delete e.date;
@@ -1311,25 +1318,35 @@ const todayEvents = () => {
    page that reached in and lifted lines back out of it would make the one
    thing archiving promises untrue. */
 
-/* A line is on today if it falls on today, is wanted by today or was wanted
-   by a day already gone, or you said so by hand today. The overdue are the one
-   thing that rolls forward, and only because a deadline is a claim on every
-   day after it until it is met: a late line hidden on its own page, two
-   notebooks away, is the line most likely to be forgotten, and the day you
-   are standing in is where it is owed. It stays only while it is open, or was
-   settled today — finishing it is what the day came to, so it lands in Done
-   with the rest, and tomorrow it is gone. A hand mark is different and still
-   does not roll forward: it is an intention for one day, and yesterday's is
-   yesterday's. */
+/* A line is on today if it falls on today, is wanted by today, was wanted by a
+   day already gone, or you put it there by hand. The last two roll forward, and
+   for the same reason: neither is about the day it was made. A deadline is a
+   claim on every day after it until it is met, and a hand mark is a line you
+   chose to be doing — a late line hidden on its own page two notebooks away is
+   the line most likely to be forgotten, and so is the one you picked yesterday
+   morning and did not finish. The day you are standing in is where both are
+   owed. Either stays while it is open, or was settled today — finishing it is
+   what the day came to, so it lands in Done with the rest, and tomorrow it is
+   gone. So the page empties by the work and by what you take off it, and by
+   nothing else: that is the price of never picking the same lines twice, and
+   it is why the sun sits on every open row here rather than in the sheet
+   alone — taking a line off has to be the lighter of the two gestures. */
 function onToday(e) {
   const t = TODAY();
   if (e.type === "event") return e.date === t;
   /* Taken off by hand, today. It beats the deadline because it is the newer
      statement and the more specific one: the date says the line is owed, you
-     say not on this day, and tomorrow the date says it again. */
+     say not on this day, and tomorrow the date says it again. It beats a mark
+     the same way, by deleting it — a mark being taken off is not a thing that
+     needs recording for the day, because nothing would put it back. */
   if (e.notToday === t) return false;
-  if (e.due === t || e.today === t) return true;
-  return !!e.due && e.due < t && (isLive(e) || settledDay(e) === t);
+  if (e.due === t) return true;
+  /* Marked by hand, or late: both until the line is settled, and then for the
+     rest of the day it was settled on. */
+  if (e.today === true || (!!e.due && e.due < t)) return isLive(e) || settledDay(e) === t;
+  /* A day stamp is the mark as it was written before it stuck, and it expires
+     as it always did rather than being quietly promoted. */
+  return e.today === t;
 }
 
 /* Today in three parts: what is on, what is wanted, and what the day came to.
@@ -1517,9 +1534,9 @@ function toggleDropped(id) {
   mutate(back ? "Restored" : "Struck out", () => setState(e, back ? "open" : "dropped"));
 }
 
-/* On Today and off it. The mark is stamped with the day it was made, so
-   putting a line on is writing today's date and taking it off is deleting the
-   field — there is no third state and nothing to expire by hand.
+/* On Today and off it. Putting a line on writes the mark and taking it off
+   deletes it — there is no third state, and no day to stamp it with: the mark
+   says you chose the line, not which morning you chose it on.
    Putting one on is silent: it is a thing you just did to a line in front of
    you. Taking it off earns a toast, because from Today itself the row goes
    away as you press, and a row that vanishes should leave an Undo behind. */
@@ -1540,7 +1557,7 @@ function toggleToday(id) {
       if (onToday(e)) e.notToday = TODAY();
     } else {
       delete e.notToday;
-      e.today = TODAY();
+      e.today = true;
     }
   });
 }
@@ -2825,10 +2842,11 @@ composer.addEventListener("submit", (ev) => {
      line goes. That landing is what makes the default worth being able to
      choose. */
   if (type !== "event") putPage(e, isTodayPage() ? defPage(db.book).id : db.page);
-  /* Written on Today, so it is wanted today — nothing else would put it there.
-     The mark is a claim about what is owed on a day, which is the same reason
-     Today writes nothing but tasks: no other kind could carry it. */
-  if (isTodayPage()) e.today = TODAY();
+  /* Written on Today, so it is a line you are doing — nothing else would put it
+     there — and it keeps the mark until it is done or taken off, like any marked
+     line. The mark is a claim about work owed, which is the same reason Today
+     writes nothing but tasks: no other kind could carry it. */
+  if (isTodayPage()) e.today = true;
   if (type === "event") e.date = isDate($("#whenDate").value) ? $("#whenDate").value : TODAY();
 
   input.value = "";

@@ -196,8 +196,9 @@ off, whatever carried it on. For a line you marked, dropping the mark is
 enough. For one the calendar sent — due today, or late — the deadline is
 still true and would simply put it back, so the tap records that you said
 *not today*, and that is all it records: **the deadline itself is never
-touched**. The dismissal keeps the day it was made, the same way the mark
-does, so midnight ends it and a line still owed is back tomorrow.
+touched**. The dismissal keeps the day it was made, so midnight ends it and a
+line still owed is back tomorrow — where the mark keeps no day at all and so
+ends only when you end it.
 
 **The work has no heading.** Open the Journal and every open task on the page
 is simply there, under the date, in deadline order — naming that pile would
@@ -288,14 +289,16 @@ that names the day they fall on; then *Today*, with the overdue at its head
 and their dates in orange, then a folded *Done* — what the day came to. You
 can also write on it: see **Writing on Today** above.
 
-**Only the overdue carry over.** A deadline is a claim on every day after it
+**What lands here stays here.** A deadline is a claim on every day after it
 until it is met, so a late task follows you onto Today from whichever notebook
 and page it lives on, and stays until you finish it, strike it out or take it
-off for the day. Finished today, it moves to Today's *Done* and is gone
-tomorrow. A hand mark does not carry over: a task you marked yesterday and did
-not finish
-starts today off the page — you put back what you still mean to do, one tap
-from its sheet.
+off for the day. A task you marked by hand carries over on the same terms, and
+for the same reason — it is a line you chose to be doing, and one you picked
+yesterday and did not finish is the line most likely to be forgotten on a page
+two notebooks away. Finished, either moves to Today's *Done* and is gone
+tomorrow. So this page empties by the work and by what you take off it: there
+is no morning when it clears itself, which is the price of never having to pick
+the same lines twice.
 
 Because it reads across everything, every row says where the line actually
 lives: the notebook, and the page of it, but only the part you could not have
@@ -312,13 +315,15 @@ only among the lines owed on the same day.
 Archived notebooks are left out — archiving is putting a journal away — and so
 are archived pages, one level down and for the same reason.
 
-**Marking a line for today.** Open it and press *Put on Today*. The mark
-records the **day you made it**, not a flag, and that is the whole of how it
-expires: it counts only while it still reads as today, so midnight takes it off
-by itself. Taking a line off records a day in just the same way, which is what
-lets a line held there by a deadline be dismissed for the day without the
-deadline being rewritten — tomorrow the date speaks again and the line is
-back.
+**Marking a line for today.** Open it and press *Put on Today*, or tap the sun
+on its row. The mark says you chose the line and not which morning you chose
+it, so it stays on the page until the line is done, struck out, or taken off by
+hand. Taking a line off is the opposite act: for one you marked, the mark is
+simply dropped, and for one a deadline sent there, the tap records **the day
+you dismissed it** instead — which is what lets an overdue line be put aside
+for a day without the deadline being rewritten. Tomorrow the date speaks again
+and that line is back; a mark you took off does not come back, because nothing
+but you would put it there.
 
 **Today, at the top of the Journal.** Whatever is on the Calendar for today is
 also printed at the head of the Journal, under the date stamp that names the day, with a
@@ -601,11 +606,15 @@ carries an `answer`; one that arrives becomes its notes. Either way nothing is
 lost and nothing is left in a field its own kind of line cannot show. `date` appears on events and only on events; there is no time of day.
 `due` is a deadline rather than a day something falls on: optional on a task,
 absent when it has none, and never on a question — nothing on a page of
-questions is owed on a day. `today` is the hand mark for the Today page and stores
-**the day the mark was made** rather than `true`, which is how it expires on
-its own at midnight with nothing written back; it is absent on a task that was
-never marked and on every event, since an event's `date` already says which day
-it is on. `settled` is when a line was finished or struck out, and is both
+questions is owed on a day. `today` is the hand mark for the Today page and is
+`true`: it stays until the line is settled or the mark is taken off, which
+needs no clock and nothing written back, since what ends it is the line's own
+state and not the day turning over. A journal written earlier may carry **the
+day the mark was made** there instead, from when the mark lasted one day, and
+such a stamp is still read on those terms and still ends at midnight — the two
+are different values so that an old file loads untouched rather than every line
+ever marked waking up on the page. It is absent on a task that was never marked
+and on every event, since an event's `date` already says which day it is on. `settled` is when a line was finished or struck out, and is both
 what orders the Done stack, most recent
 first, and the day its heading there prints; it is absent while a line is open,
 and absent as well on a journal written before the field existed — such a line
