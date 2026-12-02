@@ -176,11 +176,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   border-radius: 13px;
   background: var(--hair-2);
 }
+/* The side padding is what puts the first icon on the page's own column. The
+   strip's track starts on the header's margin, but a track is furniture: what
+   the eye lines the page up by is the first mark it can see, and under the
+   strip that mark is the sun at the head of every row, 8px inside the card's
+   own edge. So the padding is the number that lands the glyph there — the
+   margin, plus the track's 3px, plus this. What it takes off the width it
+   gives back as height, because a tab is a thumb's target before it is a
+   shape and the area is the part that matters; the row it sits in is 44px
+   tall and holds the taller pill without growing. */
 .tab {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 11px;
+  padding: 9px 5px;
   border-radius: 10px;
   color: var(--dim);
   transition: background 0.16s, color 0.16s, transform 0.12s;
@@ -239,12 +248,14 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   align-items: baseline;
   gap: 8px;
   /* Tight under the date: it is the page's title, and a title belongs to what
-     it names rather than floating above it. No padding on the left, because
-     the day has to start on the header's own margin: the tab strip above it
-     draws its pill right on that margin, and a date two pixels in from it
-     reads as a row that missed the column rather than a second line of the
-     same header. */
-  padding: 2px 2px 4px 0;
+     it names rather than floating above it. The padding on the left is the
+     8px that carries the day out to the column the page is written on — the
+     same column the tab icons above it stand on, and the one the sun at the
+     head of every row keeps all the way down. The header's own margin, where
+     the tab strip draws its track, is 8px short of it: a day starting there
+     is flush with the furniture and out of line with every word under it,
+     which is the wrong one of the two to answer to. */
+  padding: 2px 2px 4px 8px;
   min-width: 0;
 }
 /* The date is a control, but away from Today it is still the date: no pill, no
@@ -255,10 +266,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
    What is left is the press itself, and the padding that makes the day a
    thumb-sized target rather than a line of text you have to hit. The negative
    margins pay that padding back, so the day sits exactly where it sat when it
-   was only a date — on the header's margin, under the tab strip's own left
-   edge — and the row is no taller for being tappable. The sideways give is
-   small for a second reason: it is the box the tint below is drawn in, and a
-   generous one would carry that highlight out to the screen edge. */
+   was only a date — on the page's own column, under the first tab's icon —
+   and the row is no taller for being tappable. The sideways give is small for
+   a second reason: it is the box the tint below is drawn in, and a generous
+   one would carry that highlight out to the screen edge. */
 .stamp-today {
   flex: none;
   display: flex;
@@ -833,7 +844,12 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0.72rem 12px;
+  /* 8px on the left, as a row of the journal has, so the mark in front of a
+     page name stands in the same column as the mark in front of a line —
+     this is a list of pages, but it is read down the same edge as the pages
+     themselves. 12 at the other end, where the count and the pencil are
+     furniture rather than a column. */
+  padding: 0.72rem 12px 0.72rem 8px;
   background: var(--paper);
   border-radius: 14px;
   text-align: left;
@@ -956,12 +972,15 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
   border-top: 1px solid var(--hair);
 }
 
+/* The words you are about to write start where the written ones do: the 8px
+   here is the row's own left padding again, so the caret stands in the column
+   the line will land in rather than a thumb's width to the left of it. */
 #input {
   flex: 1;
   min-width: 0;
   height: 2.5rem;
   font-size: max(16px, 1rem); /* never below 16 — iOS zooms on focus otherwise */
-  padding: 0 2px;
+  padding: 0 2px 0 8px;
 }
 #input::placeholder { color: var(--dim); }
 #input:focus { outline: none; }
@@ -992,14 +1011,17 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 }
 .send:active { transform: scale(0.88); }
 
-/* the composer's day row, Calendar only */
+/* The row the composer grows above the field: the day on the Calendar, the
+   kind of page on the Index. It starts on the same 8px as the field under it,
+   so the two read as one block hanging off the page's column rather than a
+   label that slipped out to the left of what it labels. */
 .when {
   flex: 0 0 100%;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 0 2px;
+  padding: 0 2px 0 8px;
 }
 .when[hidden] { display: none; }
 .when label {
