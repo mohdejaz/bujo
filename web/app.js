@@ -980,20 +980,82 @@ const unwrapData = (wrap, extractable = false, wk = vault.wrapped, wiv = vault.w
     "encrypt",
     "decrypt",
   ]);
-/* The passphrase is asked once per session. Once it has opened the journal the
-   data key (not the passphrase) is kept in sessionStorage, which the browser
-   drops when the tab or installed app is closed: a reload or a return from the
-   background opens straight in, a fresh launch asks again. It is the trade the
-   word "session" makes — whoever holds the open session can read the journal. */
+/* The passphrase is asked once a session, and a session is an hour since you
+   last had the journal in front of you. Once it has opened, the data key (not
+   the passphrase) is kept with a deadline on it: inside the hour a reload, a
+   return from the background and a fresh launch all open straight in; past it
+   the key is dropped and the passphrase is asked again.
+   The hour is wall clock and not the tab's life, which is what makes it an
+   hour at all — sessionStorage, where this used to live, is emptied the moment
+   an installed app is closed, so the session ended whenever iOS decided to
+   reap the app and the passphrase was asked again a minute later. So the key
+   sits in localStorage instead, beside the envelope it opens, and the deadline
+   does the work the browser used to do.
+   That is the cost, and it is worth saying plainly: for up to an hour the key
+   to the journal is on disk in the clear next to the ciphertext, so a copy of
+   this device's storage taken inside that hour reads the journal without the
+   passphrase. Outside it, the stored key is gone and the envelope is noise
+   again. The hour is the whole of the trade — long enough that putting the
+   phone down does not cost you a passphrase, short enough that a phone left
+   in a drawer is sealed by the afternoon.
+   It slides rather than counting from the unlock: `touchKey` restamps it
+   whenever the app is opened or put down, because what the deadline is about
+   is how long bujo has been out of your hands, not how long since you typed
+   the words. */
 const SESSION_KEY = "bujo.sk";
+const SESSION_MS = 60 * 60 * 1000;
+function stampKey(raw) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ k: raw, until: Date.now() + SESSION_MS }));
+  } catch {}
+}
+function forgetKey() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {}
+  /* An older build kept the key here, bare and with no deadline. Clearing it
+     alongside is what stops it outliving the session it belonged to. */
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {}
+}
+/* The stored key, or null if the hour has run out — reading it is also what
+   enforces the deadline, so a key nobody comes back for is cleared by the
+   next launch rather than lingering. The bare string is the older build's
+   way of writing it: it is honoured once, so updating in place does not lock
+   the session you were already in, and the stamp written below carries it
+   into the new shape. */
+function takeKey() {
+  let raw = null;
+  try {
+    const o = JSON.parse(localStorage.getItem(SESSION_KEY));
+    if (o && typeof o.k === "string" && Number.isFinite(o.until) && Date.now() < o.until) raw = o.k;
+  } catch {}
+  if (!raw) {
+    try {
+      raw = sessionStorage.getItem(SESSION_KEY);
+      /* Taken as it is read, so the hour cannot be dodged: left where it is,
+         a bare key would still be sitting there when the stamp beside it ran
+         out, and a tab open since before the update would never lock. */
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch {}
+  }
+  if (!raw) forgetKey();
+  return raw;
+}
+// push the deadline out an hour from now, while the journal is open
+function touchKey() {
+  const raw = takeKey();
+  if (raw) stampKey(raw);
+}
 async function rememberKey(key) {
   try {
-    sessionStorage.setItem(SESSION_KEY, b64(await crypto.subtle.exportKey("raw", key)));
+    stampKey(b64(await crypto.subtle.exportKey("raw", key)));
   } catch {}
 }
 async function recallKey(env) {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = takeKey();
     if (!raw) return null;
     const key = await crypto.subtle.importKey("raw", unb64(raw), "AES-GCM", false, ["encrypt", "decrypt"]);
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(env.iv) }, key, unb64(env.ct));
@@ -1001,11 +1063,10 @@ async function recallKey(env) {
     vault.wiv = unb64(env.wiv);
     vault.wrapped = env.wk;
     vault.key = key;
+    stampKey(raw); // opening it is the clock's starting point, as putting it down is
     return JSON.parse(new TextDecoder().decode(plain));
   } catch {
-    try {
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch {}
+    forgetKey();
     return null;
   }
 }
@@ -4509,10 +4570,15 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "f") openSearch();
 });
 
-// the page may have been open across midnight — the date stamp and the
-// Calendar's marker for the current day both go stale, so redraw on return
+/* The page may have been open across midnight — the date stamp and the
+   Calendar's marker for the current day both go stale, so redraw on return.
+   Both ways of the switch touch the vault's clock, which is what makes the
+   hour one of being away rather than one of being open: going away is when
+   it starts running, and coming back is when it starts again. */
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && vault.ready) {
+  if (!vault.ready) return;
+  touchKey();
+  if (!document.hidden) {
     render();
     applyWake(); // the lock was handed back while we were away
   }

@@ -736,8 +736,16 @@ On first run over https or `localhost`, bujo asks you to choose a passphrase. It
 then makes a random AES-256 key on the device and seals the whole journal with
 it; the key is itself stored only wrapped by a key derived from the passphrase
 (PBKDF2, 600k rounds). `localStorage` holds ciphertext, and the passphrase is
-asked for once per session (a reload keeps it open; closing the app locks it). There is no recovery: forget it and the journal is
-gone.
+asked for once a session — where a session is **an hour since you last had bujo
+open**. Inside that hour a reload, a return from the background and a fresh
+launch all open straight in; an hour after you put it down the journal locks
+itself and the passphrase is asked again. The clock restarts every time you
+open it or leave it, so a day of picking it up and putting it down never asks
+twice. What buys that is the data key sitting on the device in the clear until
+the hour runs out, beside the ciphertext it opens: a copy of this phone's
+storage taken inside the hour reads the journal without the passphrase, and one
+taken after it reads noise. There is no recovery: forget the passphrase and the
+journal is gone.
 Over plain-http LAN the browser has no WebCrypto, so there the journal stays
 unencrypted (and an already-encrypted one cannot be opened).
 
