@@ -239,8 +239,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   align-items: baseline;
   gap: 8px;
   /* Tight under the date: it is the page's title, and a title belongs to what
-     it names rather than floating above it. */
-  padding: 2px 2px 4px;
+     it names rather than floating above it. No padding on the left, because
+     the day has to start on the header's own margin: the tab strip above it
+     draws its pill right on that margin, and a date two pixels in from it
+     reads as a row that missed the column rather than a second line of the
+     same header. */
+  padding: 2px 2px 4px 0;
   min-width: 0;
 }
 /* The date is a control, but away from Today it is still the date: no pill, no
@@ -251,14 +255,17 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
    What is left is the press itself, and the padding that makes the day a
    thumb-sized target rather than a line of text you have to hit. The negative
    margins pay that padding back, so the day sits exactly where it sat when it
-   was only a date, and the row is no taller for being tappable. */
+   was only a date — on the header's margin, under the tab strip's own left
+   edge — and the row is no taller for being tappable. The sideways give is
+   small for a second reason: it is the box the tint below is drawn in, and a
+   generous one would carry that highlight out to the screen edge. */
 .stamp-today {
   flex: none;
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin: -5px 0 -5px -10px;
-  padding: 5px 10px;
+  margin: -5px 0 -5px -6px;
+  padding: 5px 6px;
   border-radius: 12px;
   position: relative;
   transition: transform 0.12s;
