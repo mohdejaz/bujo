@@ -1675,9 +1675,13 @@ function renderHead() {
   /* The current date, on every page — the one thing a paper journal always has
      at the top. The Journal needs it because its lines carry no date of their
      own; the Calendar needs it because its headings name every day the same
-     way, so nothing on the page says which one is now. */
+     way, so nothing on the page says which one is now.
+     The day is clipped to three letters like every other date in the app: the
+     header reads "Tue 18 Oct", the same words a due date or a day heading
+     reads, so the date up here is recognisably the same kind of thing as the
+     dates below it rather than a spelled-out title of its own. */
   const d = new Date();
-  $("#stampDow").textContent = DOW[d.getDay()];
+  $("#stampDow").textContent = DOW[d.getDay()].slice(0, 3);
   $("#stampDmy").textContent = `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`;
   /* The date is also the way to Today, and on Today it is the only thing that
      can say you are there: no tab belongs to that page and the page mark beside
