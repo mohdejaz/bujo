@@ -160,6 +160,45 @@ function writtenLabel(ms) {
   );
 }
 
+/* ── money ─────────────────────────────────────────────────────────── */
+
+/* A page of what is owed is the one page whose lines are numbers as well as
+   words, and this is the only arithmetic the app does. Two rules hold it
+   together.
+   An amount is rounded to the two places money is written in on the way in,
+   and `money` is the only door it comes through — so a hand-typed "12.345" is
+   12.35 from then on, and what a page sums is exactly what its rows show.
+   And every sum is done in whole hundredths. A page is added up on every
+   render, and a column of tenths added as fractions drifts, because 0.1 and
+   0.2 are not 0.3 in binary — the balance would eventually print a number
+   nobody wrote. Integers cannot drift, and a hundredth is the smallest thing
+   one of these pages can hold.
+   There is no currency anywhere in here, by the same restraint the rest of
+   the app shows about what it does not need to know: the page is a note of
+   what is owed between two people who both know what they are counting in. */
+const money = (v) => (Number.isFinite(+v) ? Math.round(+v * 100) / 100 : 0);
+const amountOf = (e) => (Number.isFinite(e.amount) ? e.amount : 0);
+const hundredths = (e) => Math.round(amountOf(e) * 100);
+const sumOf = (list) => list.reduce((n, e) => n + hundredths(e), 0) / 100;
+
+/* An amount in words. The grouping is the phone's own, because a number is
+   read the way the hand holding it writes numbers and — unlike a date — there
+   is nothing ambiguous about a thousands mark to protect. The decimals print
+   only where there are any: a page of whole amounts should read as whole
+   amounts and not as a column of ".00".
+   The sign is always printed, the plus as much as the minus. Which way an
+   amount went is most of what it says, and a bare number would leave that to
+   the colour — which is not a thing you can read out loud, or in the dark. */
+const fmtMoney = (n) => {
+  const a = Math.abs(n);
+  const d = Number.isInteger(a) ? 0 : 2;
+  return a.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+};
+const signed = (n) => (n < 0 ? "−" : n > 0 ? "+" : "") + fmtMoney(n);
+/* And the one thing the colour says that the sign does not: which way a
+   column of them went, without reading any of it. */
+const signClass = (n) => (n > 0 ? " is-plus" : n < 0 ? " is-minus" : "");
+
 /* ── notebooks ──────────────────────────────────────────────────────── */
 
 /* Several journals in one app — work, private, whatever else — with one open at
@@ -238,7 +277,7 @@ const BOOK_NAME_MAX = 5;
 const BOOK_FIRST = "bujo";
 const PAGE_FIRST = "log";
 
-/* What a page holds, and there are four. Absent means tasks — the page of
+/* What a page holds, and there are five. Absent means tasks — the page of
    work a page has always been, so the field is one more thing that means the
    default by not being there, and no journal ever written needs touching to
    gain it. `"notes"` is the page of notes: lines you wrote down to keep, the
@@ -248,8 +287,12 @@ const PAGE_FIRST = "log";
    their name, its lines are what you have noticed about them, and they are
    read under the day each was written. It is a page of a notebook like any
    other and not an address book — there is no field on it for anything, and
-   nothing on it is a contact detail.
-   A page holds one of the four and never two, because the field at the foot
+   nothing on it is a contact detail. `"iou"` is a page of what is owed
+   between you and whoever the page is named after: its lines are amounts,
+   each one signed, and what the page is for is the number they come to. It is
+   the only page here whose lines are read as a sum rather than as a list,
+   which is why it is also the only one you cannot reorder — see renderLedger.
+   A page holds one of the five and never two, because the field at the foot
    of the screen asks nothing — the page you are on is what decides what you
    are writing, and a page holding more than one kind would have to start
    asking.
@@ -258,7 +301,7 @@ const PAGE_FIRST = "log";
    because it is the new thing. That matters more than it looks: this journal
    is read on two phones that each cache their own copy of the app, and a build
    that has not updated still reads a notes page as a notes page. */
-const PAGE_KINDS = new Set(["notes", "qa", "profile"]);
+const PAGE_KINDS = new Set(["notes", "qa", "profile", "iou"]);
 const isNotesPage = (pg) => !!pg && pg.kind === "notes";
 const isQuestionPage = (pg) => !!pg && pg.kind === "qa";
 /* A page about one person. The page *is* the person — its name is their name,
@@ -266,6 +309,11 @@ const isQuestionPage = (pg) => !!pg && pg.kind === "qa";
    contact holds. What is on it is what you noticed, and the only thing a line
    there has to know about itself is the day it was written. */
 const isProfilePage = (pg) => !!pg && pg.kind === "profile";
+/* A page of what is owed. Named for the note you would have written on paper
+   and not for a ledger, because that is the whole of what it is: one page to
+   a person, every amount that has passed between you on it, and the balance
+   at the head of it. */
+const isIouPage = (pg) => !!pg && pg.kind === "iou";
 /* The page of work, which is the one a page is when it says nothing. Worth a
    name of its own because what most of the rules below care about is not which
    of the other two a page is but whether it can hold a task — the default
@@ -276,12 +324,40 @@ const isWorkPage = (pg) => !!pg && !pg.kind;
 /* The kind of line a page is written in: the one thing its composer writes,
    its render reads and its count counts. */
 const typeOn = (pg) =>
-  isNotesPage(pg) ? "note" : isQuestionPage(pg) ? "question" : isProfilePage(pg) ? "observation" : "task";
+  isNotesPage(pg)
+    ? "note"
+    : isQuestionPage(pg)
+      ? "question"
+      : isProfilePage(pg)
+        ? "observation"
+        : isIouPage(pg)
+          ? "transaction"
+          : "task";
 /* And what that kind is called out loud, for the one place a page has to name
    its own kind: there are three defaults now, so "the default page" no longer
    says which. */
 const kindWord = (pg) =>
-  isNotesPage(pg) ? "notes" : isQuestionPage(pg) ? "q&a" : isProfilePage(pg) ? "people" : "work";
+  isNotesPage(pg)
+    ? "notes"
+    : isQuestionPage(pg)
+      ? "q&a"
+      : isProfilePage(pg)
+        ? "people"
+        : isIouPage(pg)
+          ? "iou"
+          : "work";
+
+/* Whether anything can land on a page of this kind by *absence* — which is
+   the whole of what being the default means, and so the whole of whether the
+   kind has one to offer. Work, notes and q&a do: a task that names no page, a
+   note or a question carried off a page that cannot hold it. A page about a
+   person and a page of what is owed do not, and for the same reason — an
+   observation is written on that person's own page or not at all, and an
+   amount on the page of the person it passed between. Nothing else writes
+   either kind, so a flag saying which one was the default would be a flag you
+   could set and watch decide nothing. */
+const NO_DEFAULT = new Set(["profile", "iou"]);
+const hasDefault = (pg) => !!pg && !NO_DEFAULT.has(pg.kind);
 
 const newBook = (name) => ({ id: uid(), name });
 const newPage = (book, name, kind) => {
@@ -445,7 +521,15 @@ const defPage = (book, kind = null) => {
    things under different names. `typeOn` reads a page's kind as a type; this
    reads a type as a kind, which is what you need to ask where a line lands. */
 const kindFor = (type) =>
-  type === "note" ? "notes" : type === "question" ? "qa" : type === "observation" ? "profile" : null;
+  type === "note"
+    ? "notes"
+    : type === "question"
+      ? "qa"
+      : type === "observation"
+        ? "profile"
+        : type === "transaction"
+          ? "iou"
+          : null;
 const landingPage = (book, type) => defPage(book, kindFor(type));
 /* The groups of one notebook, in the order their first page appears. This is
    the whole existence of a group: write the name on a page and the group is
@@ -692,7 +776,7 @@ function migrateV1(old) {
    build loads. Unknown keys are kept — a file from a *newer* build is still
    someone's data, and dropping fields we don't recognise would quietly destroy
    it on the next export. */
-const TYPES = new Set(["task", "event", "note", "question", "observation"]);
+const TYPES = new Set(["task", "event", "note", "question", "observation", "transaction"]);
 /* The kinds written in prose rather than as a checklist: a thought you kept, a
    thing you want to know, a thing you noticed about someone. None of them is
    owed on a day, none is ever carried out, and none carries a second box under
@@ -701,6 +785,15 @@ const TYPES = new Set(["task", "event", "note", "question", "observation"]);
    a fifth kind would have had to find all four. */
 const PROSE = new Set(["note", "question", "observation"]);
 const isProse = (e) => !!e && PROSE.has(e.type);
+/* The kinds that are carried out, which is the other question four rules used
+   to ask by listing types: a task is done when you have done it, and an event
+   when the day it falls on has been. Nothing else in the notebook has a
+   finish to flip — a note is kept, a question is answered, an observation
+   happened, and an amount that changed hands changed hands. Those are struck
+   out when they stop being worth keeping and deleted when they were never
+   worth writing, which is the pair of moves every line has. */
+const FINISHED = new Set(["task", "event"]);
+const canFinish = (e) => !!e && FINISHED.has(e.type);
 /* The pages, in the order you travel through them: swipes and arrow keys step
    this list, and the slide comes in from the side it says. Today leads — it is
    the only page that answers the question you open a notebook with. Behind it
@@ -758,6 +851,21 @@ function adopt(raw, i, books) {
        is a thing that happened, which nothing can finish. A file saying one
        was done has the line put back on its page, which is the only state it
        can be read in. */
+    if (e.state === "done") e.state = "open";
+  } else if (e.type === "transaction") {
+    /* An amount is not owed on a day and is not carried out: it is a thing
+       that happened, and the day it happened on is the day the line was
+       written — the same `created` a page about a person files its lines
+       under, which is a day nobody sets and nothing can contradict. So
+       nothing a deadline brings with it belongs to one, either mark for Today
+       included. A file saying one was done has the line put back on its page:
+       open is the only state an amount can be read in, and striking one out
+       is how a figure that should never have counted stops counting. */
+    delete e.due;
+    delete e.today;
+    delete e.notToday;
+    delete e.date;
+    delete e.time;
     if (e.state === "done") e.state = "open";
   } else {
     // a task's deadline is optional — most tasks are just things to do
@@ -827,6 +935,15 @@ function adopt(raw, i, books) {
     if (under) e.text += "\n\n" + under;
     delete e.notes;
   }
+  /* What changed hands, signed: a positive amount adds to the page's balance
+     and a negative one takes off it, which is the whole of what the two
+     directions are. Only a transaction carries one, and absent means nought —
+     a line someone wrote the words of and not the figure counts nothing until
+     it has one, the same trick `book` and `page` play a level up, so there is
+     nothing here to migrate and no journal to rewrite. */
+  const amt = e.type === "transaction" ? money(raw.amount) : 0;
+  if (amt) e.amount = amt;
+  else delete e.amount;
   if (!(books && books.has(e.book))) delete e.book;
   if (!Number.isFinite(raw.pos)) delete e.pos;
   /* Only a settled line has a time it was settled. An open one that arrives
@@ -895,6 +1012,11 @@ function linkPages(entries, pages, first) {
       e.type = "task";
       delete e.page;
       delete e.answer;
+      /* And the figure with it. A task is not a line that counts towards
+         anything, so an amount left on one would be a number no page adds up
+         and no sheet can edit — carried along unread, which is the one thing
+         this pass exists to prevent. */
+      delete e.amount;
     }
   });
 }
@@ -1179,12 +1301,15 @@ const S = {
      know was there. After that it is yours for the session, like every other
      thing in S. */
   indexKind: curPage().kind || null,
-  /* What the field writes on Today. Every other page answers that itself, by
-     being the kind of page it is; Today is on no page, so it has to be asked.
-     It starts on a task because that is what a day is mostly made of, and
-     after that it is yours for the session like the Index's — a kind is a mode
-     you are in, not a one-shot answer about one line. renderComposer puts it
-     back when the notebook you are writing to has nowhere to put that kind. */
+  /* Which way the next amount goes, on a page of what is owed: 1 adds to the
+     balance, -1 takes off it. It is the one thing the field there cannot read
+     off the page, the way the Calendar cannot read which day an event falls
+     on, so the composer grows a control for it — and like the Index's kind it
+     stays where you put it for the session, because entering what you are
+     owed is usually entering several of them. It is never a guess you cannot
+     see: the segment shows which way it is set, the row you just wrote shows
+     its sign, and the balance above moves as you press. */
+  sign: 1,
   foldedGroups: new Set(), // group headings put away this session, by name
   anim: new Set(), // ids whose state changed this tick — animate those only
 };
@@ -1303,6 +1428,41 @@ function profileBuckets() {
   return {
     days: [...days.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, l]) => [d, l.sort(by)]),
     struck: db.hideLogged ? [] : obs.filter((e) => !isLive(e)).sort(by),
+  };
+}
+
+/* A page of what is owed, as a running sum. Every other page of lines in
+   this app is sorted by something you said about them — a star, a deadline,
+   the order you dragged them into — and this one cannot be, because a figure
+   printed beside a line means "where the page stood once this had happened",
+   and that sentence is only true in the order the amounts actually arrived.
+   So the one order here is `created`; there is no drag on the page at all
+   (see renderLedger), and a star is a mark on a line rather than a lift above
+   its neighbours.
+   The sum runs oldest first, which is the only way a sum can run, and the
+   rows are then handed back newest first like every other list in the app:
+   the line you just wrote under your thumb, and the balance you are standing
+   on now at the top. That is the shape a bank statement has, and for this
+   same reason.
+   A struck-out amount leaves the sum entirely, for the fold at the foot.
+   That is what striking one out is for here — a figure that should never have
+   counted, kept in the record and out of the total — and it is the only way
+   to take one off the balance short of deleting the line. */
+function ledgerBuckets() {
+  const all = mine().filter((e) => e.type === "transaction" && onPage(e));
+  const live = all.filter(isLive).sort((a, b) => a.created - b.created);
+  let run = 0;
+  const rows = live.map((e) => {
+    run += hundredths(e);
+    return [e, run / 100];
+  });
+  rows.reverse();
+  return {
+    rows,
+    total: run / 100,
+    struck: db.hideLogged
+      ? []
+      : all.filter((e) => !isLive(e)).sort((a, b) => b.created - a.created),
   };
 }
 
@@ -1559,8 +1719,8 @@ function setState(e, state) {
 /* Flip done. The same gesture both ways, so nothing can get stranded. */
 function toggleDone(id) {
   const e = byId(id);
-  // nothing written in prose has a done to flip
-  if (!e || isProse(e)) return;
+  // only a task and an event have a done to flip
+  if (!e || !canFinish(e)) return;
   S.anim.add(id);
   buzz(e.state === "done" ? 6 : 11);
   mutate(null, () => setState(e, e.state === "done" ? "open" : "done"));
@@ -1684,6 +1844,9 @@ const ICON = {
   /* a phone throwing light, rays off its corners as well as its sides — two
      bars alone read as a phone buzzing, which is a thing this app also does */
   awake: '<svg viewBox="0 0 24 24"><rect x="7.5" y="3.5" width="9" height="17" rx="2.5"/><path d="M3.1 7.4l1.5 1.5M20.9 7.4l-1.5 1.5M2.4 12.5h2.1M19.5 12.5h2.1M3.1 17.6l1.5-1.5M20.9 17.6l-1.5-1.5"/></svg>',
+  /* a coin face on, with the two strokes of a sum across it: the row in a
+     sheet that asks for a figure, and nothing else in the app asks for one */
+  coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 10h7M8.5 14h7"/></svg>',
   chev: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
 };
 
@@ -1703,12 +1866,20 @@ const bwrap = (cls) => {
    column is for, and the mark that is not a dot only reads as a departure
    from it if the dot is there to depart from. It is also the tap that
    finishes a line, which a column with nothing in it cannot be. */
-/* A dot for a task, a ring for an event, a dash for a note and a `?` for a
-   question — one mark to a kind, so a line says what it is wherever it turns
-   up. A page of questions prints none of them (see row): there every line is a
-   question and the column would only repeat itself. */
+/* A dot for a task, a ring for an event, a dash for a note, a square for an
+   observation, a `?` for a question and a `±` for an amount — one mark to a
+   kind, so a line says what it is wherever it turns up. A page of questions
+   prints none of them (see row): there every line is a question and the
+   column would only repeat itself. */
 const bulletClass = (e) =>
   e.state === "done" ? "b b-done" : e.type === "question" ? "b b-ask" : `b b-${e.type}`;
+/* The same marks read off a *page* rather than off a line, for the Index —
+   where choosing a page is choosing what you are about to write, so which
+   kind it is cannot be something you find out by arriving. The pages of work
+   carry theirs too rather than only the other four, for the reason every line
+   in this app carries a bullet: a mark that is not a dot only reads as a
+   departure from the dot if the dot is there to depart from. */
+const PAGE_MARK = { notes: "note", qa: "ask", profile: "observation", iou: "transaction" };
 
 
 /* ── render ────────────────────────────────────────────────────────── */
@@ -1720,6 +1891,7 @@ function render() {
   else if (isCal()) renderCalendar();
   else if (isIndex()) renderIndex();
   else if (isProfilePage(curPage())) renderProfile();
+  else if (isIouPage(curPage())) renderLedger();
   else if (isQuestionPage(curPage())) renderQuestions();
   else if (isNotesPage(curPage())) renderNotes();
   else renderJournal();
@@ -1961,6 +2133,59 @@ function renderProfile() {
   }
 }
 
+/* A page of what is owed: the balance standing over it, then every amount
+   with where the page stood once it had happened, newest first.
+   Nothing lifts here, and this is the one page of lines where nothing does.
+   Everywhere else a line can be dragged into the order you want it read in;
+   here the order is the order it happened, because the figure beside each row
+   is the sum of the rows below it and dragging one up would make every
+   balance under it a lie. There is no second order to offer, so there is no
+   gesture for one — the swipe tray and the sheet are untouched, which is
+   where everything you can do to one of these lines already lived.
+   Nothing at the head of it in the way of today's events, either: nothing on
+   this page is owed on a day. */
+function renderLedger() {
+  const list = $("#list");
+  list.textContent = "";
+
+  const { rows, total, struck } = ledgerBuckets();
+
+  if (rows.length) list.append(balanceHeading(total));
+  rows.forEach(([e, bal]) => list.append(row(e, { tray: true, bal })));
+
+  if (struck.length) {
+    list.append(foldHeading("Struck out", struck.length, "struckOpen"));
+    /* No balance beside a struck line — it counts towards nothing, which is
+       the whole of what striking it did. Its own amount still prints: what
+       the line says is what it was for and how much, and a figure you have
+       taken out of the sum is still the figure you took out. */
+    if (S.struckOpen) struck.forEach((e) => list.append(row(e, { tray: true })));
+  }
+
+  const empty = $("#empty");
+  const bare = !rows.length && !struck.length;
+  empty.hidden = !bare;
+  if (bare) {
+    empty.innerHTML =
+      `<b>Nothing owed on ${safeHtml(curPage().name)}</b>` +
+      "Write what it was for below, with the amount — plus adds to the balance, minus takes off it.";
+  }
+}
+
+/* The balance, standing over the page it is the whole point of: what every
+   line below comes to. Shaped like a bucket heading and it does not fold,
+   because what it heads is the page itself — there is nothing under it to put
+   away, and a number you had to open a fold to read would be the one number
+   this page exists for, hidden.
+   The top row's own figure says the same thing, and says it twice on purpose.
+   The heading is where you look to find out where you stand; the column below
+   is where you follow how you got there. */
+function balanceHeading(total) {
+  const h = el("li", "sep sep-bucket sep-bal");
+  h.append(el("span", null, "Balance"), el("span", "sep-amt" + signClass(total), signed(total)));
+  return h;
+}
+
 function renderQuestions() {
   const list = $("#list");
   list.textContent = "";
@@ -2161,9 +2386,12 @@ function renderIndex() {
      three named kinds can reach this: the pages of work always have the
      default. */
   if (!here.length && !away.length) {
-    const what = { qa: "q&a pages", profile: "pages about anyone", notes: "notes pages" }[
-      S.indexKind
-    ];
+    const what = {
+      qa: "q&a pages",
+      profile: "pages about anyone",
+      notes: "notes pages",
+      iou: "iou pages",
+    }[S.indexKind];
     list.append(el("li", "index-note", `No ${what} in ${curBook().name} yet. Name one below.`));
   }
 
@@ -2220,31 +2448,24 @@ function pageLink(pg) {
   /* An archived page prints no number. It has no work left open on it by the
      rule that let it go, and on a page of questions a count there would read as
      something waiting — which is the one thing an archived page never has. */
-  const n = pg.archived ? 0 : pendingOn(pg.id);
+  /* A page of what is owed says its balance here instead of a count. What
+     the number beside a page is for is deciding whether to turn to it, and on
+     every other kind that is how much is still open on it — on this one it is
+     where the two of you stand, which is the only thing the page has ever
+     been for. How many amounts are on it is a count of how often you have
+     dealt with each other, which is nobody's question. A page settled back to
+     nought prints nothing, like a page with no work left: an empty end of the
+     row says "nothing owed" better than a nought does. */
+  const bal = isIouPage(pg) && !pg.archived ? balanceOn(pg.id) : 0;
+  const n = pg.archived || isIouPage(pg) ? 0 : pendingOn(pg.id);
   const li = el("li", "pagelink" + (pg.id === db.page ? " is-on" : "") + (pg.archived ? " is-away" : ""));
   const pick = el("button", "pagelink-pick");
-  /* The row leads with the mark the page's lines are written in: a dot for a
-     page of work, a dash for a page of notes, a `?` for a page of questions
-     and a square for a page about a person. Choosing a page is choosing what
-     you are about to write, so which of the four it is cannot be something you
-     find out by arriving. The pages of
-     work carry theirs too rather than only the other two, for the reason every
-     line in this app carries a bullet — a mark that is not a dot only reads as
-     a departure from the dot if the dot is there to depart from. */
-  pick.append(
-    bwrap(
-      "b b-" +
-        (isQuestionPage(pg)
-          ? "ask"
-          : isNotesPage(pg)
-            ? "note"
-            : isProfilePage(pg)
-              ? "observation"
-              : "task")
-    )
-  );
+  /* The row leads with the mark the page's lines are written in — see
+     PAGE_MARK, which is where the five of them are read off a page. */
+  pick.append(bwrap("b b-" + (PAGE_MARK[pg.kind] || "task")));
   pick.append(el("span", "pagelink-name", safeHtml(pg.name)));
   if (n) pick.append(el("span", "pagelink-n", String(n)));
+  if (bal) pick.append(el("span", "pagelink-bal" + signClass(bal), signed(bal)));
   /* The archived page is the one page you cannot turn to, so its row opens its
      sheet instead — where Restore is, which is the only thing left to do with
      it. Turning to it would be undoing the archive without saying so. */
@@ -2275,12 +2496,19 @@ function whereOf(e) {
    not news of any colour. */
 function rowMeta(e, where) {
   const due = e.type === "task" && e.due;
-  if (!due && !where) return null;
+  /* The day an amount changed hands, which a page of what is owed prints on
+     every row. It is the one list here where the date is part of the line
+     rather than a filing of it — a figure with no day against it is a figure
+     you cannot check against anything — and it is the day the line was
+     written, because that is the only day an amount has. */
+  const made = e.type === "transaction" ? dayLabel(madeDay(e)) : "";
+  if (!due && !made && !where) return null;
   const m = el("span", "row-meta");
   if (due) {
     const late = isLive(e) && e.due < TODAY();
     m.append(el("span", late ? "is-late" : null, `by ${dayLabel(e.due)}`));
   }
+  if (made) m.append(el("span", null, made));
   if (where) m.append(el("span", "row-where", safeHtml(where)));
   return m;
 }
@@ -2296,10 +2524,11 @@ function row(e, opts = {}) {
   if (S.anim.has(e.id)) li.classList.add("anim");
 
   const under = el("div", "row-under");
-  /* The tick a right swipe uncovers, on every line that can be finished. A
-     note cannot, so nothing is laid under it that way and the row does not
-     travel there at all — see swipeable. */
-  if (e.type === "task" || e.type === "event") under.append(el("span", "u-l", ICON.check));
+  /* The tick a right swipe uncovers, on every line that can be finished — a
+     task and the day an event falls on. Nothing else in the notebook has a
+     finish, so nothing is laid under one that way and the row does not travel
+     there at all — see swipeable. */
+  if (canFinish(e)) under.append(el("span", "u-l", ICON.check));
   under.append(el("span", "u-r", swipeLeftIcon()));
   li.append(under);
 
@@ -2427,6 +2656,26 @@ function row(e, opts = {}) {
     face.append(s);
   }
 
+  /* The figure, in a column of its own at the very end of the row: what
+     changed hands on top, and under it where the page stood once it had. The
+     words read down the left of the page and the numbers down the right,
+     which is the arrangement a statement has had since long before this app
+     and the only one a running balance can be followed in.
+     It comes after the star and the notes mark rather than before them,
+     because a column that a starred line pushed sideways is not a column —
+     those two are furniture at the end of the words, and the figure is the
+     other edge of the row. It opens the line like the words do: an amount is
+     the half of one of these lines you are most likely to have come back to
+     fix, and a number you cannot press would be the one dead part of a row
+     that is live everywhere else. */
+  if (e.type === "transaction") {
+    const amt = el("button", "row-amt");
+    amt.append(el("span", "row-amt-n" + signClass(amountOf(e)), signed(amountOf(e))));
+    if (opts.bal !== undefined) amt.append(el("span", "row-bal", signed(opts.bal)));
+    amt.onclick = () => openEntry(e.id);
+    face.append(amt);
+  }
+
   li.append(face);
   swipeable(li, face, e);
   return li;
@@ -2509,10 +2758,11 @@ function swipeable(li, face, e) {
     decided = false,
     id = null;
   const tray = li.querySelector(".qa-tray");
-  /* A right swipe finishes the line, and a question has no finish. So the row
-     simply does not move that way — a rubber-band to nowhere would have said
-     there was something there and then taken it back. */
-  const canDone = e.type === "task" || e.type === "event";
+  /* A right swipe finishes the line, and most kinds have no finish: a
+     question, a note, an observation, an amount that changed hands. So the
+     row simply does not move that way — a rubber-band to nowhere would have
+     said there was something there and then taken it back. */
+  const canDone = canFinish(e);
 
   const reset = (animate = true) => {
     face.classList.toggle("snap", animate);
@@ -2797,6 +3047,8 @@ function longPress(node, fn) {
 const input = $("#input");
 const composer = $("#composer");
 const kindSeg = $("#kindSeg");
+const signSeg = $("#signSeg");
+const amtValue = $("#amtValue");
 
 /* What the field asks for, by the kind of line it is about to write. */
 const PROMPT = {
@@ -2804,6 +3056,7 @@ const PROMPT = {
   note: "what do you want to keep?",
   question: "what do you want to know?",
   observation: "what did you notice?",
+  transaction: "what was it for?",
 };
 
 /* Almost nothing to pick: the page you are on decides what you are writing. A
@@ -2838,6 +3091,15 @@ function renderComposer() {
   [...kindSeg.children].forEach((b) =>
     b.classList.toggle("on", (b.dataset.kind || null) === S.indexKind)
   );
+  /* And the figure, on a page of what is owed. It is the one thing the field
+     there cannot read off the page it is standing on — the page says the line
+     is an amount, but not how much or which way — which is exactly why the
+     Calendar grows a date and the Index a kind. Only on the Journal: the
+     other three views are not reading that page even when it is the page you
+     left the Journal on. */
+  const owed = isIouPage(curPage()) && !isCal() && !isIndex() && !isTodayPage();
+  $("#amount").hidden = !owed;
+  [...signSeg.children].forEach((b) => b.classList.toggle("on", +b.dataset.sign === S.sign));
   input.placeholder = isCal()
     ? "what happens that day?"
     : isIndex()
@@ -2864,6 +3126,17 @@ kindSeg.onclick = (ev) => {
   if (!b) return;
   S.indexKind = b.dataset.kind || null;
   render();
+};
+
+/* Which way the amount in the field beside it goes. Only the composer is
+   redrawn: nothing on the page above answers to this — the sign is about the
+   line you are writing and not about the ones already written — and a full
+   render here would put the list back under a thumb that is mid-sentence. */
+signSeg.onclick = (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  S.sign = +b.dataset.sign;
+  renderComposer();
 };
 
 input.addEventListener("input", () =>
@@ -2913,6 +3186,18 @@ composer.addEventListener("submit", (ev) => {
      writes nothing but tasks: no other kind could carry it. */
   if (isTodayPage()) e.today = true;
   if (type === "event") e.date = isDate($("#whenDate").value) ? $("#whenDate").value : TODAY();
+  /* And how much, the field giving the figure and the segment the direction.
+     Whatever is typed is read as a size, so a minus typed into the number is
+     not a second way of saying the same thing — the segment is the only thing
+     that says which way an amount went, and it is on screen while you type.
+     Nothing in the field is a line with no amount yet: it reads as nought and
+     costs the balance nothing, which is better than refusing words you have
+     already written because the figure is in the other room. */
+  if (type === "transaction") {
+    const amt = Math.abs(money(amtValue.value)) * S.sign;
+    if (amt) e.amount = amt;
+    amtValue.value = "";
+  }
 
   input.value = "";
   composer.classList.remove("armed");
@@ -2989,7 +3274,18 @@ function openEntry(id, opts = {}) {
   if (!e) return;
   openSheet((b) => {
     b.append(
-      el("div", "s-title", { task: "Task", event: "Event", note: "Note", question: "Question" }[e.type])
+      el(
+        "div",
+        "s-title",
+        {
+          task: "Task",
+          event: "Event",
+          note: "Note",
+          question: "Question",
+          observation: "Observation",
+          transaction: "Amount",
+        }[e.type]
+      )
     );
     /* The row prints no date, so this is where a line says how old it is. */
     if (Number.isFinite(e.created)) {
@@ -3033,14 +3329,22 @@ function openEntry(id, opts = {}) {
       autoGrow(ans);
     }
 
-    /* A task and an event carry their own notes: what a line says to do is
-       one thing and the detail behind it is another, and only one of the two
-       belongs on the row. Neither prose kind does. A question's second box
-       would have held a note about the answer, which is the answer; a note's a
-       note about a note, which is the note — the same thought both times,
-       written where the row cannot print it. So the words are the only box. */
+    /* Every line that is not prose carries its own notes: what a line says
+       to do is one thing and the detail behind it is another, and only one of
+       the two belongs on the row. An amount is in that company for the task's
+       own reason — "dinner" is what the line says, and which of you paid for
+       what is the detail behind it.
+       No prose kind has a second box. A question's would have held a note
+       about the answer, which is the answer; a note's a note about a note,
+       which is the note — the same thought both times, written where the row
+       cannot print it. So there the words are the only box. */
     let note = null;
-    if (e.type === "task" || e.type === "event") {
+    /* The figure and its direction live in the sheet's rows below, but they
+       are declared up here because the commit that reads them is written
+       before they are built. */
+    let amtField = null;
+    let amtSign = amountOf(e) < 0 ? -1 : 1;
+    if (!isProse(e)) {
       note = el("textarea", "s-input s-note");
       note.rows = 2;
       note.placeholder = "Notes, links, the detail behind this line…";
@@ -3062,10 +3366,19 @@ function openEntry(id, opts = {}) {
       const text = ta.value.trim();
       const n = note ? note.value.trim() : "";
       const a = ans ? ans.value.trim() : "";
+      /* The figure and its direction, read the way the composer reads them:
+         the field is a size and the segment says which way it went. */
+      const amt = amtField ? Math.abs(money(amtField.value)) * amtSign : 0;
       const live = byId(id);
       if (!live) return;
       if (!text && !n && !a) return; // emptying the sheet is not a delete
-      if (text === live.text && n === (live.notes || "") && a === (live.answer || "")) return;
+      if (
+        text === live.text &&
+        n === (live.notes || "") &&
+        a === (live.answer || "") &&
+        (!amtField || amt === amountOf(live))
+      )
+        return;
       mutate(null, () => {
         if (text) live.text = text;
         if (note) {
@@ -3076,10 +3389,54 @@ function openEntry(id, opts = {}) {
           if (a) live.answer = a;
           else delete live.answer;
         }
+        /* Emptying the field is the line going back to having no figure yet,
+           which is the one absence this page reads as nought — the same thing
+           emptying the answer does to a question. */
+        if (amtField) {
+          if (amt) live.amount = amt;
+          else delete live.amount;
+        }
       });
     };
 
     const acts = el("div", "s-acts");
+
+    /* How much, and which way: the two halves of an amount on one row, as
+       they are on one row of the composer. It leads the sheet because it is
+       the thing about one of these lines you are most likely to have come
+       back to fix, and it commits on close with the words above it — a figure
+       half typed is not a figure, and the page behind the sheet would re-sum
+       and reflow on every keystroke it saw. */
+    if (e.type === "transaction") {
+      const bl = el("div", "s-block");
+      const bh = el("div", "s-block-h", ICON.coin);
+      bh.append(el("span", null, "Amount"));
+      bl.append(bh);
+      const r = el("div", "s-amtrow");
+      const seg = el("div", "s-seg s-seg-sign");
+      [
+        [1, "+"],
+        [-1, "−"],
+      ].forEach(([v, label]) => {
+        const btn = el("button", v === amtSign ? "on" : "", label);
+        btn.type = "button";
+        btn.onclick = () => {
+          amtSign = v;
+          [...seg.children].forEach((x, i) => x.classList.toggle("on", (i === 0) === (v === 1)));
+        };
+        seg.append(btn);
+      });
+      amtField = el("input", "s-field s-amt");
+      amtField.type = "number";
+      amtField.step = "0.01";
+      amtField.min = "0";
+      amtField.inputMode = "decimal";
+      amtField.placeholder = "0";
+      if (e.amount) amtField.value = String(Math.abs(e.amount));
+      r.append(seg, amtField);
+      bl.append(r);
+      acts.append(bl);
+    }
 
     if (e.type === "event") {
       const dr = el("div", "s-act", ICON.cal);
@@ -3143,7 +3500,7 @@ function openEntry(id, opts = {}) {
     /* Not on a question: it is not carried out. It is struck out when it
        stops being worth keeping, which is the row below, and deleted when it
        was never worth writing, which is the row at the foot. */
-    if (e.type === "task" || e.type === "event") {
+    if (canFinish(e)) {
       acts.append(
         e.state === "done"
           ? actRow(ICON.undo, "Reopen", () => { toggleDone(id); closeSheet(); })
@@ -3648,6 +4005,14 @@ const pageCount = (id) => linesOn(id, () => true);
    nothing is ever finished: what is left is what the page still says. */
 const pendingOn = (id) => linesOn(id, isLive);
 
+/* Where one page of what is owed stands: every amount still counting on it,
+   added up. The Index reads it beside the page's name; the page's own render
+   sums as it goes instead, because it needs every step on the way as well as
+   the end of it. A struck line is in neither, which is what striking it was
+   for. */
+const balanceOn = (id) =>
+  sumOf(db.entries.filter((e) => e.type === "transaction" && isLive(e) && pageOf(e) === id));
+
 /* What stands in the way of putting a page away: the work on it you have not
    finished with. A task you struck out is one you *have* finished with — you
    decided against it, which is an answer — so it blocks a page no more than a
@@ -3823,7 +4188,7 @@ function openPage(id) {
      either: `defPage` would hand back the first of them the way it does for
      any kind, but nothing in the app resolves to it, so saying it was the
      default would be naming a role that does not exist. */
-  const first = !isProfilePage(pg) && defPage(pg.book, pg.kind || null)?.id === pg.id;
+  const first = hasDefault(pg) && defPage(pg.book, pg.kind || null)?.id === pg.id;
   const n = pageCount(pg.id);
   /* A page of questions can always go. A page of work can go while the notebook
      has another, for the reason the last page of all cannot: absence has to
@@ -3840,6 +4205,7 @@ function openPage(id) {
           (isNotesPage(pg) ? " · a page of notes" : "") +
           (isQuestionPage(pg) ? " · a page of questions" : "") +
           (isProfilePage(pg) ? " · a page about someone" : "") +
+          (isIouPage(pg) ? " · a page of what is owed" : "") +
           (first ? " · the default page" : "")
       )
     );
@@ -3885,6 +4251,7 @@ function openPage(id) {
             ["notes", "notes"],
             ["qa", "q&a"],
             ["profile", "person"],
+            ["iou", "iou"],
           ],
           pg.kind || "",
           (v) =>
@@ -3894,7 +4261,7 @@ function openPage(id) {
               if (v) live.kind = v;
               else delete live.kind;
             }),
-          /* The four kinds take the width of the sheet rather than sitting at
+          /* The five kinds take the width of the sheet rather than sitting at
              the end of a row: sized to their own words they ran off the edge
              at the larger text steps, and this is a choice you make once about
              a page, which is worth a line of its own anyway. */
@@ -3927,15 +4294,15 @@ function openPage(id) {
        the page you cannot turn to. The heading carries the kind, because with
        three of these "Default page" no longer says which; the row stays short
        enough for a thumb. */
-    /* And never a page about someone. The other three kinds have a default
-       because a line of that kind can arrive with nowhere to go — a task
-       naming no page, a note or a question written on Today. Nothing ever
-       lands on a profile page by absence: an observation is written on the
-       person's own page or not at all, and Today cannot write one, because
-       what you noticed about someone is not a thing owed on a day. A flag
-       that decided nothing would be a flag you could set and watch do
-       nothing. */
-    if (!first && !pg.archived && !isProfilePage(pg)) {
+    /* And never a page about someone, or a page of what is owed — see
+       hasDefault. The other three kinds have one because a line of that kind
+       can arrive with nowhere to go: a task naming no page, a note or a
+       question carried off a page that cannot hold it. Nothing ever lands on
+       either of those two by absence — what you noticed about someone is
+       written on that person's page or not at all, and an amount on the page
+       of the person it passed between — so the flag would be one you could
+       set and watch decide nothing. */
+    if (!first && !pg.archived && hasDefault(pg)) {
       acts.append(el("div", "sep", `Default page of ${kindWord(pg)}`));
       acts.append(
         actRow(ICON.page, `Make ${pg.name} the default`, () => {
@@ -4092,6 +4459,10 @@ function openSearch() {
         const line = el("div", null, mark(e.text, term));
         body.append(line);
         const where = [
+          /* An amount leads with the figure. It is half of what the line says
+             — "dinner" on its own is not the line you were looking for — and
+             the hit has no column to print it in the way its own page does. */
+          e.type === "transaction" ? signed(amountOf(e)) : null,
           e.type === "event" ? dayLabel(e.date) : e.due ? `by ${dayLabel(e.due)}` : writtenLabel(e.created),
           bookOf(e) !== db.book ? bookName(bookOf(e)) : null,
           e.type !== "event" && pageOf(e) !== db.page ? pageName(pageOf(e)) : null,

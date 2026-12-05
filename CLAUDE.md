@@ -62,12 +62,13 @@ Syntax check: `node --check web/app.js`.
 `question` → Journal), then — on the Journal only — the page of that notebook
 (`db.page`), which also settles which of those types it is showing. A page carries
 `kind`: absent for the page of work that holds tasks, `"notes"` for a page of notes,
-`"qa"` for a page of q&a, `"profile"` for a page about one person — `isWorkPage` /
-`isNotesPage` / `isQuestionPage` / `isProfilePage`, with `typeOn` mapping a page to the
+`"qa"` for a page of q&a, `"profile"` for a page about one person, `"iou"` for a page
+of what is owed — `isWorkPage` / `isNotesPage` / `isQuestionPage` / `isProfilePage` /
+`isIouPage`, with `typeOn` mapping a page to the
 one type it is written in. That mapping is one-to-one in both directions (`kindFor` is
 the inverse), which is why a fourth kind of page needed a fourth type of line
-(`observation`) rather than reusing `note`: `linkPages` tells an orphan where it
-belongs by its type alone.
+(`observation`) rather than reusing `note`, and a fifth needed `transaction`:
+`linkPages` tells an orphan where it belongs by its type alone.
 
 **`isWorkPage` is the one to reach for**, not `!isQuestionPage`. Most rules here care
 only whether a page can hold a *task* — the default page, the last page a notebook
@@ -119,14 +120,26 @@ is no fourth array, no invariant to keep and nothing to orphan when a page or a 
 goes. A group never filters — it is a heading over the Index's rows and the list order
 is untouched, because the default page is unaffected by it.
 
-A **page about a person** is the one kind with no default: nothing resolves to it by
-absence, so `openPage` keeps it out of the role rather than letting `defPage`'s
-first-of-its-kind fallback name one. Its lines are read under the day each was written
+A **page about a person** and a **page of what is owed** are the kinds with no default
+(`hasDefault`): nothing resolves to either by absence, so `openPage` keeps them out of
+the role rather than letting `defPage`'s first-of-its-kind fallback name one. Its lines are read under the day each was written
 (`madeDay`, off `created` — a day nobody sets and nothing can contradict), newest day
 first, and like a question an observation is never owed on a day, never reaches Today
 and has no done to flip. `PROSE`/`isProse` is the set of kinds written in prose — note,
 question, observation — which is what the four rules that used to list two of them now
-ask.
+ask; `FINISHED`/`canFinish` is the other half of that question, the two kinds with a
+done to flip (task, event).
+
+A **page of what is owed** (`"iou"`, type `transaction`) is the one page read as a sum
+rather than as a list. A line carries a signed `amount`, absent meaning nought;
+`ledgerBuckets` runs the balance oldest-first and hands the rows back newest-first,
+each with the balance *after* it, `balanceHeading` stands the total over the page, and
+`balanceOn` is what the Index prints beside the page's name in place of a count. It is
+the only page of lines with no drag on it — a running balance is true only in the order
+the amounts arrived — and striking a line out is what takes a figure out of the sum.
+Every sum goes through `hundredths`, because a column of tenths added as fractions
+drifts; `money` is the only door an amount comes in through, so what is summed is what
+was typed.
 
 **One default per kind.** `defPage(book, kind)` is the live page of that kind carrying
 `def`, falling back to the notebook's first live page of that kind — so an old journal

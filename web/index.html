@@ -122,7 +122,30 @@
           <button type="button" data-kind="notes">notes</button>
           <button type="button" data-kind="qa">q&amp;a</button>
           <button type="button" data-kind="profile">people</button>
+          <button type="button" data-kind="iou">iou</button>
         </div>
+      </div>
+      <!-- On a page of what is owed a line is a figure as well as words, so
+           the composer grows a row for it — the same move it makes for the day
+           on the Calendar and for the same reason: the page says the line is
+           an amount, but not how much or which way it went. The direction is a
+           segment and not a minus you could type into the number, so it reads
+           without reading the figure and cannot be given twice over. -->
+      <div class="when when-amt" id="amount" hidden>
+        <label for="amtValue">amount</label>
+        <div class="s-seg s-seg-sign" id="signSeg">
+          <button type="button" class="on" data-sign="1">+</button>
+          <button type="button" data-sign="-1">&minus;</button>
+        </div>
+        <input
+          id="amtValue"
+          class="s-field when-amt-v"
+          type="number"
+          step="0.01"
+          min="0"
+          inputmode="decimal"
+          placeholder="0"
+        />
       </div>
       <input
         id="input"
