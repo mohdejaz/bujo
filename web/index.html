@@ -125,6 +125,17 @@
           <button type="button" data-kind="iou">iou</button>
         </div>
       </div>
+      <!-- And the day it happened on, there as well: an amount is usually
+           written down after the fact, and the page is read and summed in the
+           order of the days rather than the order they were typed. It is its
+           own field and not the Calendar's row borrowed, so a day set for one
+           of them is never the day a line on the other lands on — each keeps
+           the day you set until you set another, which is what catching up on
+           a handful of receipts from one evening wants. -->
+      <div class="when" id="owedWhen" hidden>
+        <label for="owedDate">on</label>
+        <input type="date" id="owedDate" class="s-field when-date" />
+      </div>
       <!-- On a page of what is owed a line is a figure as well as words, so
            the composer grows a row for it — the same move it makes for the day
            on the Calendar and for the same reason: the page says the line is

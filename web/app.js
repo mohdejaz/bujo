@@ -854,18 +854,29 @@ function adopt(raw, i, books) {
     if (e.state === "done") e.state = "open";
   } else if (e.type === "transaction") {
     /* An amount is not owed on a day and is not carried out: it is a thing
-       that happened, and the day it happened on is the day the line was
-       written — the same `created` a page about a person files its lines
-       under, which is a day nobody sets and nothing can contradict. So
-       nothing a deadline brings with it belongs to one, either mark for Today
-       included. A file saying one was done has the line put back on its page:
-       open is the only state an amount can be read in, and striking one out
-       is how a figure that should never have counted stops counting. */
+       that happened, so nothing a deadline brings with it belongs to one,
+       either mark for Today included. A file saying one was done has the line
+       put back on its page: open is the only state an amount can be read in,
+       and striking one out is how a figure that should never have counted
+       stops counting.
+       The day it happened on is its own field, because an amount is usually
+       written down after the fact — the receipt is in your pocket on Tuesday
+       for the dinner on Saturday, and a page that filed it under Tuesday
+       would be filing the wrong day and summing in the wrong order. It is the
+       event's `date` and read the event's way, a day and never a clock.
+       Absent means the day the line was written, which is the day nearly
+       every amount happened on and the only day any amount in a journal
+       written before this had — the same trick `book` and `page` play a level
+       up, so there is nothing here to migrate and no entry to rewrite. A
+       written day that arrives spelled out is dropped for that reason:
+       absence has one meaning in the file, and writing it down would be
+       writing the default. */
     delete e.due;
     delete e.today;
     delete e.notToday;
-    delete e.date;
     delete e.time;
+    if (isDate(raw.date) && raw.date !== madeDay(e)) e.date = raw.date;
+    else delete e.date;
     if (e.state === "done") e.state = "open";
   } else {
     // a task's deadline is optional — most tasks are just things to do
@@ -1012,11 +1023,14 @@ function linkPages(entries, pages, first) {
       e.type = "task";
       delete e.page;
       delete e.answer;
-      /* And the figure with it. A task is not a line that counts towards
-         anything, so an amount left on one would be a number no page adds up
-         and no sheet can edit — carried along unread, which is the one thing
-         this pass exists to prevent. */
+      /* And the figure with it, and the day it changed hands. A task is not a
+         line that counts towards anything, so an amount left on one would be a
+         number no page adds up and no sheet can edit, and the day under it a
+         date nothing reads — both carried along unread, which is the one thing
+         this pass exists to prevent. A task's own day is its deadline, which
+         it keeps. */
       delete e.amount;
+      delete e.date;
     }
   });
 }
@@ -1436,9 +1450,13 @@ function profileBuckets() {
    the order you dragged them into — and this one cannot be, because a figure
    printed beside a line means "where the page stood once this had happened",
    and that sentence is only true in the order the amounts actually arrived.
-   So the one order here is `created`; there is no drag on the page at all
-   (see renderLedger), and a star is a mark on a line rather than a lift above
-   its neighbours.
+   So the one order here is the day each amount changed hands, with `created`
+   settling the ones that fall on the same day — the order they were written
+   in, which is the only answer left once the days agree. A backdated line
+   lands among the days it belongs between rather than at the end of the page
+   it was typed onto, and the balances below it say what the page came to on
+   their own days. There is no drag on the page at all (see renderLedger), and
+   a star is a mark on a line rather than a lift above its neighbours.
    The sum runs oldest first, which is the only way a sum can run, and the
    rows are then handed back newest first like every other list in the app:
    the line you just wrote under your thumb, and the balance you are standing
@@ -1450,7 +1468,12 @@ function profileBuckets() {
    to take one off the balance short of deleting the line. */
 function ledgerBuckets() {
   const all = mine().filter((e) => e.type === "transaction" && onPage(e));
-  const live = all.filter(isLive).sort((a, b) => a.created - b.created);
+  const seq = (a, b) => {
+    const x = amountDay(a);
+    const y = amountDay(b);
+    return x === y ? a.created - b.created : x < y ? -1 : 1;
+  };
+  const live = all.filter(isLive).sort(seq);
   let run = 0;
   const rows = live.map((e) => {
     run += hundredths(e);
@@ -1460,9 +1483,7 @@ function ledgerBuckets() {
   return {
     rows,
     total: run / 100,
-    struck: db.hideLogged
-      ? []
-      : all.filter((e) => !isLive(e)).sort((a, b) => b.created - a.created),
+    struck: db.hideLogged ? [] : all.filter((e) => !isLive(e)).sort((a, b) => seq(b, a)),
   };
 }
 
@@ -1483,7 +1504,21 @@ function questionBuckets() {
    not a field anyone sets, it is when the line arrived, so there is nothing
    here that can fall out of step with the words and nothing to migrate on a
    journal written before profiles existed. */
-const madeDay = (e) => iso(new Date(e.created));
+/* A declaration and not a const like its neighbours, because `adopt` reads it
+   while the file is still being evaluated — the journal is loaded from the top
+   level, above where this sits in the reading order. */
+function madeDay(e) {
+  return iso(new Date(e.created));
+}
+
+/* The day an amount changed hands: the one a page of what is owed sums in,
+   prints on every row and files a hit under. The line's own `date` where it
+   has one, and the day it was written where it has not — an amount entered
+   the day it happened says nothing it does not have to, and one entered later
+   says which day it was for. Derived in the one place because everything that
+   reads this page has to agree about it: an order, a date on a row and a
+   balance that is only true in that order. */
+const amountDay = (e) => (isDate(e.date) ? e.date : madeDay(e));
 
 /* The day a settled line is filed under. The same stamp that already orders
    the Done bucket, so the heading over a row can never disagree with the place
@@ -2499,9 +2534,9 @@ function rowMeta(e, where) {
   /* The day an amount changed hands, which a page of what is owed prints on
      every row. It is the one list here where the date is part of the line
      rather than a filing of it — a figure with no day against it is a figure
-     you cannot check against anything — and it is the day the line was
-     written, because that is the only day an amount has. */
-  const made = e.type === "transaction" ? dayLabel(madeDay(e)) : "";
+     you cannot check against anything — and it is the day the line says it
+     happened on, which is the day it was written unless you said otherwise. */
+  const made = e.type === "transaction" ? dayLabel(amountDay(e)) : "";
   if (!due && !made && !where) return null;
   const m = el("span", "row-meta");
   if (due) {
@@ -3049,6 +3084,7 @@ const composer = $("#composer");
 const kindSeg = $("#kindSeg");
 const signSeg = $("#signSeg");
 const amtValue = $("#amtValue");
+const owedDate = $("#owedDate");
 
 /* What the field asks for, by the kind of line it is about to write. */
 const PROMPT = {
@@ -3085,19 +3121,25 @@ const PROMPT = {
    Nothing caps what you type: a page name is read on rows that can carry a
    long one. */
 function renderComposer() {
-  $("#when").hidden = !isCal();
-  if (isCal() && !isDate($("#whenDate").value)) $("#whenDate").value = TODAY();
-  $("#pageKind").hidden = !isIndex();
-  [...kindSeg.children].forEach((b) =>
-    b.classList.toggle("on", (b.dataset.kind || null) === S.indexKind)
-  );
-  /* And the figure, on a page of what is owed. It is the one thing the field
+  /* The figure, on a page of what is owed. It is the one thing the field
      there cannot read off the page it is standing on — the page says the line
      is an amount, but not how much or which way — which is exactly why the
      Calendar grows a date and the Index a kind. Only on the Journal: the
      other three views are not reading that page even when it is the page you
      left the Journal on. */
   const owed = isIouPage(curPage()) && !isCal() && !isIndex() && !isTodayPage();
+  $("#when").hidden = !isCal();
+  if (isCal() && !isDate($("#whenDate").value)) $("#whenDate").value = TODAY();
+  /* And the day it changed hands, beside the figure for the same reason the
+     Calendar has one: the page cannot say which day an amount happened on,
+     and the day it was typed is only usually the day it was for. Today until
+     you say otherwise, so the common line needs no answer here at all. */
+  $("#owedWhen").hidden = !owed;
+  if (owed && !isDate(owedDate.value)) owedDate.value = TODAY();
+  $("#pageKind").hidden = !isIndex();
+  [...kindSeg.children].forEach((b) =>
+    b.classList.toggle("on", (b.dataset.kind || null) === S.indexKind)
+  );
   $("#amount").hidden = !owed;
   [...signSeg.children].forEach((b) => b.classList.toggle("on", +b.dataset.sign === S.sign));
   input.placeholder = isCal()
@@ -3197,6 +3239,13 @@ composer.addEventListener("submit", (ev) => {
     const amt = Math.abs(money(amtValue.value)) * S.sign;
     if (amt) e.amount = amt;
     amtValue.value = "";
+    /* And the day it changed hands, written down only where that is not the
+       day you are writing it on: absence means the written day, so the usual
+       line carries no date at all and only one you backdated says a day. The
+       field keeps what you set — catching up is usually catching up on
+       several from the same evening — and it is on screen while you type, so
+       the day the next line takes is never one you cannot see. */
+    if (isDate(owedDate.value) && owedDate.value !== TODAY()) e.date = owedDate.value;
   }
 
   input.value = "";
@@ -3436,6 +3485,32 @@ function openEntry(id, opts = {}) {
       r.append(seg, amtField);
       bl.append(r);
       acts.append(bl);
+    }
+
+    /* And the day it changed hands, which on one of these lines is the thing
+       you come back to fix after the figure: a receipt is entered when it
+       surfaces, and the page sums in the order of the days. It commits on
+       change rather than on close, like an event's day, because a picker
+       hands over a whole day at once and there is no half-written state to
+       wait for. Clearing it puts the line back under the day it was written,
+       which is the one absence this field has and the same move emptying the
+       figure makes to the balance. The row is written back from the entry
+       afterwards, so what the picker shows is always the day now in force. */
+    if (e.type === "transaction") {
+      const dr = el("div", "s-act", ICON.cal);
+      dr.append(el("span", null, "On"));
+      const df = el("input", "s-field");
+      df.type = "date";
+      df.value = amountDay(e);
+      df.onchange = () => {
+        mutate(null, () => {
+          if (isDate(df.value) && df.value !== madeDay(e)) e.date = df.value;
+          else delete e.date;
+        });
+        df.value = amountDay(e);
+      };
+      dr.append(df);
+      acts.append(dr);
     }
 
     if (e.type === "event") {
@@ -4463,7 +4538,16 @@ function openSearch() {
              — "dinner" on its own is not the line you were looking for — and
              the hit has no column to print it in the way its own page does. */
           e.type === "transaction" ? signed(amountOf(e)) : null,
-          e.type === "event" ? dayLabel(e.date) : e.due ? `by ${dayLabel(e.due)}` : writtenLabel(e.created),
+          /* An amount is read under the day it changed hands on its own page,
+             so that is the day the hit prints too — the day it was typed is
+             not the day the line is about. */
+          e.type === "event"
+            ? dayLabel(e.date)
+            : e.type === "transaction"
+              ? dayLabel(amountDay(e))
+              : e.due
+                ? `by ${dayLabel(e.due)}`
+                : writtenLabel(e.created),
           bookOf(e) !== db.book ? bookName(bookOf(e)) : null,
           e.type !== "event" && pageOf(e) !== db.page ? pageName(pageOf(e)) : null,
         ]

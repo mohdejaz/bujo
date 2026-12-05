@@ -103,7 +103,11 @@ A **page of IOU** is the fourth of them, and the only page in the journal that
 counts rather than lists. Its name is whoever the money is between — one page
 to a person, and as many pages as you want — and every line on it is an
 **amount that changed hands**: what it was for, the day it happened, and how
-much, `+` where it adds to what is owed and `−` where it takes off.
+much, `+` where it adds to what is owed and `−` where it takes off. **The day
+is yours to set**, in the composer as you write the line and in its sheet
+afterwards, because an amount is usually written down after the fact — the
+receipt is in your pocket on Tuesday for the dinner on Saturday. It is the day
+you wrote it unless you say otherwise, so the usual line needs no answer.
 
 Each row prints that amount and, beneath it, **where the page stood once the
 line had happened** — a running balance, the way a statement reads. The
@@ -111,10 +115,14 @@ line had happened** — a running balance, the way a statement reads. The
 the page exists for; the Index prints it beside the page's name in place of a
 count, since choosing a page here is choosing to see where you stand.
 
-The order is **the order it happened in**, newest first, and this is the one
-page of lines you cannot drag into another: the figure beside a row is the sum
-of the rows below it, so lifting one would make every balance under it untrue.
-A star still marks a line here — it simply does not lift it.
+The order is **the order it happened in** — by those days, newest first, and
+by when they were written among the amounts sharing a day — and this is the
+one page of lines you cannot drag into another: the figure beside a row is the
+sum of the rows below it, so lifting one would make every balance under it
+untrue. A line you backdate takes its place among the days it belongs between
+rather than sitting at the end of the page you typed it onto, and the balances
+below it say what the page came to on their own days. A star still marks a
+line here — it simply does not lift it.
 
 **Striking a line out takes it out of the sum.** That is what striking one is
 for on this page: a figure that should never have counted, kept in the record
@@ -173,10 +181,13 @@ writes a question, a page about someone writes an observation, and the Calendar
 writes an event and asks for the day it falls on, because an event without one
 is not an event. A **page of IOU** asks the same way: the composer grows a row
 there for how much and which way, since the page can say the line is an amount
-but not what it comes to. The direction is a `+`/`−` segment rather than a
-minus you could type, so it reads without reading the figure, and it stays
-where you set it for the session — entering what is owed is usually entering
-several of them. The Calendar reads back
+but not what it comes to, and a row above it for the day it changed hands. The
+direction is a `+`/`−` segment rather than a minus you could type, so it reads
+without reading the figure, and it stays where you set it for the session —
+entering what is owed is usually entering several of them. The day stays put
+the same way and for the same reason: catching up is usually catching up on
+several from one evening. It is its own field and not the Calendar's, so a day
+set for an event is never the day an amount lands on. The Calendar reads back
 from the furthest day towards the oldest; several events on one day sit
 newest-written first.
 
@@ -657,7 +668,14 @@ A `question` never carries `notes` — what it has to say under its words *is*
 the answer. Any that arrive are **carried into the answer** rather than thrown
 away, an answer already written winning. A `note` is the mirror and never
 carries an `answer`; one that arrives becomes its notes. Either way nothing is
-lost and nothing is left in a field its own kind of line cannot show. `date` appears on events and only on events; there is no time of day.
+lost and nothing is left in a field its own kind of line cannot show. `date` appears on events and on amounts, and there is no time of day on
+either. On an event it is the day it falls on and is always there. On a
+`transaction` it is the day the amount changed hands and is **absent when that
+is the day the line was written** — which it is for nearly every amount, and
+for every amount in a journal written before the day could be set, so there is
+nothing to migrate. A file that spells the written day out has it dropped on
+the way in: absence has one meaning here, and writing it down would be writing
+the default.
 `due` is a deadline rather than a day something falls on: optional on a task,
 absent when it has none, and never on a question, a note, an observation or an
 amount — nothing on any of those pages is owed on a day. `today` is the hand mark for the Today page and is
