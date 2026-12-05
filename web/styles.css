@@ -377,6 +377,19 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .sep-day .sep-n,
 .sep-bucket .sep-n,
 .sep-settled .sep-n { float: right; letter-spacing: 0.04em; color: var(--dim); font-weight: 600; }
+/* The balance standing over a page of what is owed. The heading itself is a
+   bucket heading like Today's — same stroke, same place — but what it carries
+   is the page's whole point rather than a count of the rows beneath it, so
+   the figure is set in the size and weight of a number you read rather than
+   one you glance past. It takes its colour from the sign (.is-plus,
+   .is-minus, below) and nothing here overrides that. */
+.sep-bal .sep-amt {
+  float: right;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
 
 /* Not a heading but a rule, where today's events run into the work below them
    and there is no heading between to close them off. It takes the headings'
@@ -605,6 +618,22 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
    other mark it earns its place where the kinds mix, in the Index and in a
    search. */
 .b-observation { width: 0.5rem; height: 0.5rem; border-radius: 1.5px; background: currentColor; }
+/* ± for an amount: the two directions a line on a page of what is owed can
+   go, which is the whole of what the page is made of. A letter-mark like the
+   question's `?` and for the same reason — a fifth shape would have had to be
+   learnt, and these two characters are the thing itself. Like the dash and the
+   square it is a mark and not a tap: an amount has no done to flip. */
+.b-transaction { width: 0.7rem; height: 0.8rem; }
+.b-transaction::before {
+  content: "\00b1";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1;
+}
 /* ? for a question. A page of questions prints no mark at all — see row() — so
    this is never a column, only a one-off against a dot, a ring or a dash,
    which is exactly where a shape would have had to be learnt and a letter does
@@ -733,6 +762,43 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 }
 .row-body { min-width: 0; }
 .row-line.wrap:has(.row-tag), .row-answer.wrap:has(.row-tag) { display: flex; }
+/* The figures at the end of a row on a page of what is owed: the words run
+   down the left of the page and the numbers down the right, which is the one
+   arrangement a running balance can be followed in without reading anything
+   on the way. It is the last thing on the row, past the star and the notes
+   mark, so the column stays a column whatever a line is carrying. */
+.row-amt {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: 5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* What changed hands. Tabular figures and the sign always printed, so a
+   column of them lines up and can be read as a column. */
+.row-amt-n { font-weight: 700; letter-spacing: -0.01em; }
+/* And where the page stood once it had: the same column, a step back in size
+   and in ink, because this is the figure you follow rather than the one you
+   wrote. */
+.row-bal { margin-top: 2px; font-size: 0.75rem; font-weight: 600; color: var(--dim); }
+/* Which way it went. The sign says it in words and the colour says it in a
+   glance — the colour is never the only one saying it, which is what makes it
+   safe to be a colour at all. */
+.is-plus { color: var(--good); }
+.is-minus { color: var(--drop); }
+/* A struck amount counts towards nothing, so it reads as the rest of a struck
+   row does — the same dim ink and the same line through it — rather than
+   keeping a colour that says which way a figure went that no longer goes
+   anywhere. */
+.row.is-dropped .row-amt {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.row.is-dropped .row-amt-n,
+.row.is-dropped .row-bal { color: var(--dim); }
+
 /* where a line actually lives, on the one page that reads across notebooks.
    The same ink as the deadline beside it, a weight lighter: it is the second
    thing you read on the line, not a hairline — --hair is for rules, and at
@@ -886,6 +952,16 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
+/* And on a page of what is owed, the balance in place of that count. It
+   carries the figures' own colour rather than the count's dim ink: in a list
+   of pages it is the one number that says which way something stands and not
+   merely how much of it there is. */
+.pagelink-bal {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .pagelink-edit {
   flex: none;
   width: 2.5rem;
@@ -1037,6 +1113,28 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
    can grow sit the same way over the field they belong to. */
 .when .s-seg { margin-left: 0; flex: 1 1 auto; min-width: 0; }
 .when .s-seg button { flex: 1; padding: 7px 0; }
+/* The figure row, on a page of what is owed: which way it goes, then how
+   much. The segment is sized to its two signs and the field takes the rest of
+   the row, because the figure is the part a thumb aims at. */
+.when-amt { align-items: center; }
+.when-amt .s-seg { flex: none; }
+.when-amt-v { margin-left: 0; flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
+/* Two signs, each a thumb wide: the one segment in the app whose buttons say a
+   single character, so they are given the width to be hit rather than the
+   width of what they say. The lit one takes the colour its own figures will,
+   so the row says which way the next amount goes twice over. */
+.s-seg-sign button { min-width: 2.75rem; padding: 7px 0; font-size: 1rem; font-weight: 700; }
+.s-seg-sign button.on:first-child { color: var(--good); }
+.s-seg-sign button.on:last-child { color: var(--drop); }
+/* The spinners a desktop browser paints inside a number field. A phone shows
+   none, and at this size they are two buttons nobody could hit on purpose. */
+.when-amt-v::-webkit-outer-spin-button,
+.when-amt-v::-webkit-inner-spin-button,
+.s-amt::-webkit-outer-spin-button,
+.s-amt::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
 /* ── sheet ──────────────────────────────────────────────────────────── */
 
@@ -1234,12 +1332,26 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 .s-seg-wide { margin-left: 0; width: 100%; }
 .s-seg-wide button { flex: 1; min-width: 0; padding: 10px 0; line-height: 1; }
 /* A composer row whose segment is the width of the row rather than a control
-   at the end of it. Naming a page takes four kinds now, and four words sized
-   to themselves walked off the end of a phone at the larger text steps; four
+   at the end of it. Naming a page takes five kinds now, and five words sized
+   to themselves walked off the end of a phone at the larger text steps; five
    equal columns fit at every step, because what they share is the width of
-   the screen rather than the length of the words. */
-.when-seg { align-items: center; gap: 8px; }
-.when-seg .s-seg { flex: 1; min-width: 0; }
+   the screen rather than the length of the words.
+   That width has to be the whole row, which is why the label stands over the
+   segment here rather than beside it like the Calendar's "on". At the largest
+   text step the label alone took a third of the row, and five columns sharing
+   what was left could not hold "people" — the words ran into one another,
+   which is the same failure one size up from the one this row already fixed
+   once. A label on its own line costs the Index composer a few pixels of
+   height and nothing else. */
+.when-seg { align-items: center; gap: 8px; row-gap: 5px; flex-wrap: wrap; }
+.when-seg .s-seg { flex: 1 0 100%; min-width: 0; }
+
+/* The amount in a sheet: which way it went and how much, on one line under
+   the heading — the same pair the composer carries, in the same order, so the
+   two places you can write a figure are the one control in two sizes. */
+.s-amtrow { display: flex; align-items: center; gap: 10px; }
+.s-amtrow .s-seg { margin-left: 0; flex: none; }
+.s-amt { margin-left: 0; flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
 
 /* A native field at the end of a sheet row — the day an event falls on.
    Shaped like a .s-seg so a row that asks for a value sits level with the

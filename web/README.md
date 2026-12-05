@@ -6,9 +6,11 @@ may carry a due date; events have a date and live on the **Calendar**; the
 **Index** lists the pages of the notebook and turns to any of them. A page of
 the notebook can also be a **page of notes**, for the things you want to keep
 rather than do, a **page of q&a**, where you write what you want to know and
-the answer goes on the same line when you have it, or a **page about one
+the answer goes on the same line when you have it, a **page about one
 person**, where what you have noticed about them is filed under the day you
-noticed it. Switching between the four is the only navigation there is.
+noticed it, or a **page of IOU**, where the amounts that have passed between
+you and someone add up to what is owed. Switching between the four is the only
+navigation there is.
 
 No build step, no dependencies, no account. The journal lives in
 `localStorage` on the device.
@@ -28,6 +30,7 @@ at night. The screenshots are taken from a seeded journal, not a real one.
   –  a note        something to keep, on a page of notes
   ?  a question    something you want to know; the answer reads under it
   ▪  an observation something you noticed about someone, on their own page
+  ±  an amount     something that changed hands, on a page of IOU
   ×  done
   ≡  carries notes
 ```
@@ -41,7 +44,7 @@ mark is for where the kinds mix: beside a page's name in the Index, and against
 the other three in a search. A task struck out keeps its `•`, dimmed and ruled
 through: that is a line you decided against, not a state of the work.
 
-Four kinds of line, and the page you are on decides which you are writing. A
+Six kinds of line, and the page you are on decides which you are writing. A
 **task** goes on a page of work in the Journal, newest first, until you drag it
 somewhere else or give it a day it is wanted by. The row prints only its words and that day,
 if it has one; the day the line was written is in its sheet. A row is **one
@@ -52,7 +55,7 @@ always carries a date, and that is what makes it an event; it goes on the
 Calendar. A date and no clock — an event is placed on a day, and the day
 heading it sits under says which.
 
-Three more kinds of line are not about doing anything at all. A **note** is
+Four more kinds of line are not about doing anything at all. A **note** is
 something you wrote down to keep — a number, a name, what somebody said — and
 it lives on a **page of notes**, and its words are the whole of it: there is no
 second box underneath, for the same reason a question has none.
@@ -93,9 +96,39 @@ it stops being worth remembering and deleted when it was never worth writing.
 A thing you have to *do* about someone is a task and belongs on a page of work
 — their page holds what you noticed, not what you owe them.
 
-Unlike the other three kinds, a page about someone has no default. Nothing ever
-lands on one by absence: an observation is written on that person's page or not
-at all.
+A page about someone has no default. Nothing ever lands on one by absence: an
+observation is written on that person's page or not at all.
+
+A **page of IOU** is the fourth of them, and the only page in the journal that
+counts rather than lists. Its name is whoever the money is between — one page
+to a person, and as many pages as you want — and every line on it is an
+**amount that changed hands**: what it was for, the day it happened, and how
+much, `+` where it adds to what is owed and `−` where it takes off.
+
+Each row prints that amount and, beneath it, **where the page stood once the
+line had happened** — a running balance, the way a statement reads. The
+**balance** itself stands at the head of the page, because it is the number
+the page exists for; the Index prints it beside the page's name in place of a
+count, since choosing a page here is choosing to see where you stand.
+
+The order is **the order it happened in**, newest first, and this is the one
+page of lines you cannot drag into another: the figure beside a row is the sum
+of the rows below it, so lifting one would make every balance under it untrue.
+A star still marks a line here — it simply does not lift it.
+
+**Striking a line out takes it out of the sum.** That is what striking one is
+for on this page: a figure that should never have counted, kept in the record
+and out of the total. It reads on in the fold at the foot with its amount
+ruled through, and un-striking it puts it back in the balance where it was.
+Nothing here is owed on a day either — an amount carries no deadline, never
+reaches Today, and has no `×` to flip, because a thing that happened cannot be
+carried out.
+
+There is **no currency** anywhere in it, by the same restraint the rest of the
+app shows about what it does not need to know: the page is a note of what is
+owed between two people who both know what they are counting in. Figures are
+kept to two decimal places and added in whole hundredths, so what the page
+shows is what the page adds up to.
 
 A note and a question are close enough that choosing between them is about how
 you will read it back. A note says what it is; a question says what you were looking for when
@@ -105,8 +138,8 @@ when the page is a list; q&a when the page is something you consult.
 
 A task is something to do whenever, or by a day; an event is something that
 happens on a day; a note is something you keep; a question is something you
-want to know; an observation is something you noticed about a person. A line
-never moves
+want to know; an observation is something you noticed about a person; an
+amount is something that changed hands. A line never moves
 between the pages — changing what kind of thing it is would be writing a
 different line — though the Journal does *show* you today's events, at the top,
 where they are hard to miss.
@@ -136,9 +169,14 @@ words, a blank line between, so nothing that was written is lost.
 
 **Writing.** Type at the bottom and press return. Almost nothing to pick:
 a page of work writes a task, a page of notes writes a note, a page of q&a
-writes a question, and the Calendar
+writes a question, a page about someone writes an observation, and the Calendar
 writes an event and asks for the day it falls on, because an event without one
-is not an event. The Calendar reads back
+is not an event. A **page of IOU** asks the same way: the composer grows a row
+there for how much and which way, since the page can say the line is an amount
+but not what it comes to. The direction is a `+`/`−` segment rather than a
+minus you could type, so it reads without reading the figure, and it stays
+where you set it for the session — entering what is owed is usually entering
+several of them. The Calendar reads back
 from the furthest day towards the oldest; several events on one day sit
 newest-written first.
 
@@ -158,8 +196,9 @@ is what that is for, and the page is one tap away.
 **Gestures.** Tap a line's mark to complete it or, on one already finished,
 to reopen it. Tap the text to open everything else — on a question with no
 answer yet that opens straight onto the answer, keyboard up, since it is the
-one thing the line is waiting for. Swipe a row **right** to finish it — a question has no finish,
-so its row does not travel that way at all. Swipe it **left** a short way and it stops against a tray of two
+one thing the line is waiting for. Swipe a row **right** to finish it — only a task and an event have a finish,
+so a note, a question, an observation or an amount does not travel that way at
+all. Swipe it **left** a short way and it stops against a tray of two
 actions; carry the swipe **all the way left** and it goes straight past them
 and strikes the line out — which is the tray's own first button, so the swipe
 is the quick way to it and the tray the deliberate one, the same pairing the
@@ -167,8 +206,8 @@ bullet and the right swipe already make for finishing. A row with a tray open
 is shut by tapping it, or by touching any other row — only one is ever open.
 
 **The tray.** Under the right edge of every line you can still act on — the
-Journal's live work, Today's wanted lines and the questions on a page of
-questions — in the order you reach for them:
+Journal's live work, Today's wanted lines, the questions on a page of
+questions and the amounts on a page of IOU — in the order you reach for them:
 
 ```
   ⊘  strike out      ⧉  duplicate
@@ -335,7 +374,9 @@ striking it there and here are the same act. Nothing on today, nothing shown.
 pages are handled: every page of the notebook in order — of one kind at a time, see the segment below — each led by
 the mark its lines are written in, a dot for a page of work and a `?` for a
 page of q&a, and each with what is still open on it, nothing at all beside a page
-with none. Tap a page to turn to it — you land on the Journal, reading that
+with none. A page of IOU prints its **balance** there instead, because where
+you stand is what is still open on a page like that; a page settled back to
+nothing prints nothing, like a page with no work left. Tap a page to turn to it — you land on the Journal, reading that
 page — or the pencil beside it to rename or delete it. The field at the foot
 names a new page rather than writing a line, because pages are what this page
 is made of; you land on the new one, ready to write. It is the same move the
@@ -351,17 +392,18 @@ turning to it, because that is where *Restore* is and it is the only thing left
 to do with it.
 
 Above that field the Index grows a row the other pages do not have: **tasks**,
-**notes**, **q&a** or **people**. It says which kind of page the Index is
-about — both the pages it lists and the kind the field below will make,
+**notes**, **q&a**, **people** or **iou**. It says which kind of page the Index
+is about — both the pages it lists and the kind the field below will make,
 because those are the same statement. You are working with the pages of work,
-or the notes, or the q&a, or the people; a list that showed one kind while the
-field made another would be two controls disagreeing within a thumb's reach.
+or the notes, or the q&a, or the people, or what is owed; a list that showed
+one kind while the field made another would be two controls disagreeing within
+a thumb's reach.
 
-So the Index shows **one kind at a time**. The four are read by different
+So the Index shows **one kind at a time**. The five are read by different
 lists and written in different lines, and the kind is the only thing about a
-page that cannot be halfway — a list holding all of them had to be read four
-times, once down the dots, once down the dashes, once down the question marks
-and once down the squares. Nothing moves: this narrows the reading
+page that cannot be halfway — a list holding all of them had to be read five
+times, once down the dots, once down the dashes, once down the question marks,
+once down the squares and once down the signs. Nothing moves: this narrows the reading
 of the page list and nothing else, the order is untouched, the default keeps
 its place, and a page you cannot see is one tap of the segment away. Groups
 narrow with it — a group whose every page is the other kind has no heading to
@@ -430,10 +472,11 @@ It is offered **only when no task on the page is still open**. A task you
 struck out counts as finished with — you decided against it, which is an
 answer — so what stands in the way is only the work you have not dealt with,
 which is exactly the number the Index already prints beside the page: **a page
-with no number beside it can be archived.** Press it with work still open and
+with no number beside it can be archived** — and a page of IOU, which prints a
+balance rather than a count, can always go. Press it with work still open and
 it tells you how much, rather than hiding the row and leaving you to guess the
-rule. A page of notes, of q&a or about a person has no work on it at all, so any of
-them can always go — an unanswered question is not an unfinished job, and waiting for
+rule. A page of notes, of q&a, about a person or of IOU has no work on it at all, so
+any of them can always go — an unanswered question is not an unfinished job, and waiting for
 every line to be struck would be waiting for the page to have nothing left to
 say rather than nothing left to do.
 
@@ -448,25 +491,26 @@ away at all. An archived page is also
 the one page you cannot turn to, and its lines drop out of **Today** and out of
 the move-a-line rows — putting a page away means putting it away.
 
-**Four kinds of page.** A page holds tasks, or notes, or questions, or one
-person — never two of them, because the field at the foot asks nothing, and a
-page holding more than one kind would have to start asking. A page says which
-it is when you name it, and can still change its mind **while it is empty**:
-the four are read by different lists and written in different lines, so turning
-a page that already holds something into another kind would not move anything,
-it would simply stop showing it. Past that, the way to another kind is a new
-page. Three of the four have a default page of their own, for the reason
-below.
+**Five kinds of page.** A page holds tasks, or notes, or questions, or one
+person, or what is owed between you and one person — never two of them, because
+the field at the foot asks nothing, and a page holding more than one kind would
+have to start asking. A page says which it is when you name it, and can still
+change its mind **while it is empty**: the five are read by different lists and
+written in different lines, so turning a page that already holds something into
+another kind would not move anything, it would simply stop showing it. Past
+that, the way to another kind is a new page. Three of the five have a default
+page of their own, for the reason below.
 
 **Pages.** Inside a notebook, as many pages as you want — the tabs down the
 edge of a paper one. The **Index** is where they live: turn to one, rename or
 delete it with the pencil, name a new one in the field at the foot.
 
-**The default page, one per kind — but not for people.** Every notebook has a
-**default page of work**, and a **default page of notes** and **of q&a** once
-it has pages of those kinds. A page about a person has none, because nothing
-ever lands on one by absence: an observation is written on that person's page
-or not at all, and Today cannot write one. Each is where a line of that kind lands when nothing else says
+**The default page, one per kind — but not for people or IOU.** Every notebook
+has a **default page of work**, and a **default page of notes** and **of q&a**
+once it has pages of those kinds. A page about a person and a page of IOU have
+none, because nothing ever lands on either by absence: an observation is
+written on that person's page or not at all, an amount on the page of the
+person it passed between, and Today can write neither. Each is where a line of that kind lands when nothing else says
 where to put it: a task written on Today, a line moved in from another
 notebook, and — for the work — where the notebook opens and where a line that
 names no page at all lives. The first page of a
@@ -572,7 +616,8 @@ journal there is a second row, **Export encrypted**, which writes the sealed
   "pages": [{ "id": "p1", "book": "b1", "name": "log" },
             { "id": "p2", "book": "b1", "name": "ideas", "group": "side projects" },
             { "id": "p3", "book": "b1", "name": "flat", "kind": "notes" },
-            { "id": "p4", "book": "b1", "name": "q2", "archived": true }],
+            { "id": "p4", "book": "b1", "name": "q2", "archived": true },
+            { "id": "p5", "book": "b1", "name": "rohit", "kind": "iou" }],
   "page": "p1",
   "entries": [
     { "id": "k3f9a1", "type": "task", "text": "Book the flights",
@@ -585,14 +630,23 @@ journal there is a second row, **Export encrypted**, which writes the sealed
     { "id": "k3f9a3", "type": "note", "text": "What's the wifi?",
       "answer": "glasshouse-4417",
       "page": "p3", "state": "open", "star": false,
-      "created": 1756000000002 }
+      "created": 1756000000002 },
+    { "id": "k3f9a4", "type": "transaction", "text": "Dinner, my card",
+      "amount": 1450, "page": "p5", "state": "open", "star": false,
+      "created": 1756000000003 }
   ]}
 ```
 
-`state` is `open`, `done` or `dropped`. `type` is `task`, `event`, `note` or
-`question` — nothing else, and neither a `note` nor a `question` is ever
-`done`: a file that says one is has the line put back on its page, which is the
-only state it can be read in.
+`state` is `open`, `done` or `dropped`. `type` is `task`, `event`, `note`,
+`question`, `observation` or `transaction` — nothing else, and only a `task`
+and an `event` are ever `done`: a file that says any of the other four is has
+the line put back on its page, which is the only state it can be read in.
+
+`amount` is what changed hands, on a `transaction` and nothing else: a number
+signed `+` or `−`, kept to two decimal places, and **absent when there is none
+yet** — a line someone wrote the words of and not the figure counts nought
+towards the balance until it has one. Balances are added in whole hundredths,
+so a column of them cannot drift away from what the rows say.
 
 `answer` is the answer to the question a line asks, on a `note` and nothing
 else. Absent means unanswered, which is the whole of how that state is kept —
@@ -605,8 +659,8 @@ away, an answer already written winning. A `note` is the mirror and never
 carries an `answer`; one that arrives becomes its notes. Either way nothing is
 lost and nothing is left in a field its own kind of line cannot show. `date` appears on events and only on events; there is no time of day.
 `due` is a deadline rather than a day something falls on: optional on a task,
-absent when it has none, and never on a question — nothing on a page of
-questions is owed on a day. `today` is the hand mark for the Today page and is
+absent when it has none, and never on a question, a note, an observation or an
+amount — nothing on any of those pages is owed on a day. `today` is the hand mark for the Today page and is
 `true`: it stays until the line is settled or the mark is taken off, which
 needs no clock and nothing written back, since what ends it is the line's own
 state and not the day turning over. A journal written earlier may carry **the
@@ -634,8 +688,9 @@ way. The three defaults are alike in where a new line lands and unalike in what
 reaches the disk, which is the right place for them to differ.
 
 `kind` is the field that says which a page is: absent on a page of work, which
-is what a page has always been and so what it still means to say nothing, and
-`"notes"` on a page of notes and `"qa"` on a page of q&a.
+is what a page has always been and so what it still means to say nothing, then
+`"notes"` on a page of notes, `"qa"` on a page of q&a, `"profile"` on a page
+about one person and `"iou"` on a page of what is owed.
 `archived` is the notebook's own flag one level
 down and the same kind of filter: absent on a page you are working with, `true`
 on one you have put away — never on the default page of work. A page of any
