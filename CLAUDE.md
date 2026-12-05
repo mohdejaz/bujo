@@ -122,17 +122,21 @@ is untouched, because the default page is unaffected by it.
 
 A **page about a person** and a **page of what is owed** are the kinds with no default
 (`hasDefault`): nothing resolves to either by absence, so `openPage` keeps them out of
-the role rather than letting `defPage`'s first-of-its-kind fallback name one. Its lines are read under the day each was written
+the role rather than letting `defPage`'s first-of-its-kind fallback name one. A profile's lines are read under the day each was written
 (`madeDay`, off `created` — a day nobody sets and nothing can contradict), newest day
 first, and like a question an observation is never owed on a day, never reaches Today
-and has no done to flip. `PROSE`/`isProse` is the set of kinds written in prose — note,
+and has no done to flip. `madeDay` is a function declaration rather than a const
+because `adopt` calls it from the top-level `load()`, above where it sits in the file. `PROSE`/`isProse` is the set of kinds written in prose — note,
 question, observation — which is what the four rules that used to list two of them now
 ask; `FINISHED`/`canFinish` is the other half of that question, the two kinds with a
 done to flip (task, event).
 
 A **page of what is owed** (`"iou"`, type `transaction`) is the one page read as a sum
-rather than as a list. A line carries a signed `amount`, absent meaning nought;
-`ledgerBuckets` runs the balance oldest-first and hands the rows back newest-first,
+rather than as a list. A line carries a signed `amount`, absent meaning nought, and the
+day it changed hands in the event's `date` field — absent meaning the day it was
+written, which `amountDay` is the one reader of, because an amount is usually entered
+after the fact. `ledgerBuckets` runs the balance oldest-first by that day (`created`
+settling a shared one) and hands the rows back newest-first,
 each with the balance *after* it, `balanceHeading` stands the total over the page, and
 `balanceOn` is what the Index prints beside the page's name in place of a count. It is
 the only page of lines with no drag on it — a running balance is true only in the order
