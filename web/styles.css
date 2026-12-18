@@ -267,9 +267,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
    thumb-sized target rather than a line of text you have to hit. The negative
    margins pay that padding back, so the day sits exactly where it sat when it
    was only a date — on the page's own column, under the first tab's icon —
-   and the row is no taller for being tappable. The sideways give is small for
-   a second reason: it is the box the tint below is drawn in, and a generous
-   one would carry that highlight out to the screen edge. */
+   and the row is no taller for being tappable. Away from Today it takes only
+   the width of its words, because the page's name has the other end of the
+   row and the day is the title of the page, which belongs at the head of the
+   column the page is written on. */
 .stamp-today {
   flex: none;
   display: flex;
@@ -282,6 +283,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   transition: transform 0.12s;
 }
 .stamp-today:active { transform: scale(0.97); }
+/* The band and the day it holds, on Today only. The press takes the rest of
+   the row and centres its words in it; the row's own right-hand padding is
+   matched to its left so that what the press's mirrored give comes to is a
+   band inset by the same hair at both ends — a highlight running the width of
+   the page has to be square with the page, and 8px against 2px at the far end
+   would lean it. */
+.stamp:has(.stamp-today.is-on) { padding-right: 8px; }
+.stamp-today.is-on {
+  flex: 1 1 auto;
+  justify-content: center;
+  margin-right: -6px;
+}
 /* On Today the tint is the only thing saying so: the tab strip has no tab to
    light for a page that belongs to no notebook, and the page mark at the far
    end of the row is hidden there too, so without this the one view that reads
@@ -292,9 +305,17 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
    makes the day a thumb's worth of target, and it reaches far enough up and
    down to touch the tabs and the top of the page — invisible while it is only
    a target, a box wedged between them the moment it is painted. So the tint
-   takes the words' own box and leaves that reach clear, which is also the
-   shape a highlight has: tight to the line, open at both ends. Nothing moves
-   on arrival, because the press itself is unchanged. */
+   takes the press's own box and leaves that reach clear, which is also the
+   shape a highlight has: tight to the line, open at both ends.
+   And here the press is the whole row. Today is the one page with nothing in
+   the far end of that row — no page of a notebook to name — so the day has it
+   to spend, and a band the width of the page says "a different kind of page"
+   where a patch the width of two words only tinted a date. The day stands in
+   the middle of it rather than on the page's column, because centred is the
+   one position that reads as belonging to the band and not to the column of
+   lines below: nothing on this page is written on that column anyway — every
+   row here is a line from somewhere else. It does move on arrival, which is
+   the plainest thing the header can say about where you have landed. */
 .stamp-today.is-on::before {
   content: "";
   position: absolute;

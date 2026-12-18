@@ -335,12 +335,14 @@ four pages of two notebooks to find out what today holds would be a worse
 notebook, not a tidier one. The date carries it rather than a tab: the tabs
 switch between pages *of the notebook*, and Today is the one page that belongs
 to no notebook, so it hangs off the one other thing in the header that belongs
-to none either. It lights while you are on it, the way a tab does. Five things
-land on it: an **event dated today**, a **task due today**, an **overdue
-task** — one whose day has passed and is still open — a **starred task**, and a
-**task you wrote today**, from whichever page it lives on. Nothing else: a line
-that is not new, not starred and not owed on a day that has come is not on
-today, which is what keeps the page the size of the day. The events lead, under the date stamp that names the day
+to none either. It lights while you are on it, the way a tab does — and
+because Today is the one page with no page of a notebook to name at the far
+end of that row, the light runs the whole width of it with the day standing in
+the middle. Five things land on it: an **event dated today**, a **task due
+today**, an **overdue task** — one whose day has passed and is still open — a
+**starred task**, and a **task you wrote today**, from whichever page it lives
+on. Nothing else: a line that is not new, not starred and not owed on a day
+that has come is not on today, which is what keeps the page the size of the day. The events lead, under the date stamp that names the day
 they fall on; then *Today*, the starred at its head and the overdue behind
 them with their dates in orange, then a folded *Done* — what the day came to.
 You can also write on it: see **Writing on Today** above.
