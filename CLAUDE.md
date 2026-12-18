@@ -184,27 +184,33 @@ to none, so it is reached by tapping the date in the header instead — the one 
 thing up there that no notebook owns. It is still only a
 read; `onToday`/`todayBuckets` in `app.js` select, and nothing is copied or moved.
 
-**Two claims put a line on Today and there is no third**: a date that has come
-(`due <= t`) and `e.star`. The star was already the mark for the line you mean to do
-next, so a second mark of its own for this page — `e.today`, which this app kept until
-the page it filled stopped being the size of a day — was one word for one thing said
-twice. Nothing reads `e.today` now. Old entries keep it (`adopt` spreads `...raw`, so a
-phone on the cached build still reads its own marks) and **nothing is rewritten to
-retire it**: the lines it held simply fall off, which is the whole point of the change.
+**Three claims put a line on Today and there is no fourth**: a date that has come
+(`due <= t`), `e.star`, and `madeDay(e) === t` — the day the line was written. The star
+was already the mark for the line you mean to do next, so a second mark of its own for
+this page — `e.today`, which this app kept until the page it filled stopped being the
+size of a day — was one word for one thing said twice. Nothing reads `e.today` now. Old
+entries keep it (`adopt` spreads `...raw`, so a phone on the cached build still reads
+its own marks) and **nothing is rewritten to retire it**: the lines it held simply fall
+off, which is the whole point of the change.
 `onToday` is only ever asked about a task — `e.type !== "task"` returns false straight
 after the event clause — because a star on a note or an amount is the lift it is
-everywhere and not a claim on a day. Both claims **stick**: a starred or overdue line
-reads `isLive(e) || settledDay(e) === t`, so it holds the page until it is settled and
-for the rest of the day it was settled on. That needs no clock, no sweep on load and
-nothing written back, because what ends it is the entry's own state and not the day
-turning over, and the page empties by the work rather than by the morning.
+everywhere and not a claim on a day. The first two claims **roll forward**; the third
+is the one that does not, and that is its whole worth: a line is on the page the day
+you wrote it because it is new, and tomorrow it is not, so it goes. It needs no mark,
+no sweep and nothing written back — `created` already says which day it was and the
+day turning over is what ends it, so the page sheds its new lines by the morning and
+holds the starred and the late by the work. All three read
+`isLive(e) || settledDay(e) === t`, so a line holds the page until it is settled and
+for the rest of the day it was settled on. Writing a line **on** Today stars nothing
+(the composer used to set `e.star`): the day the line arrived already holds it there,
+and a mark would hold it there for every day after as well.
 `e.notToday` is the day you took a line *off* Today, and the one thing here that is
-still a day. It exists because the thing it argues with is a deadline, and a deadline is
-not the view's to move — an overdue line has to be dismissable for the day without
-`due` being rewritten, and tomorrow the date speaks again. A star needs no such record:
-dropping it is enough, because nothing but you would put it back — which is why
-`toggleToday` drops the star first and only then asks whether the line is *still* on,
-writing `notToday` for the half of the claim a star cannot answer. Outside Search it is
+still a day. It exists because the two claims it argues with are not the view's to move:
+a deadline has to be dismissable for the day without `due` being rewritten, and tomorrow
+the date speaks again, and the day a line was written cannot be rewritten at all. A star
+needs no such record: dropping it is enough, because nothing but you would put it back —
+which is why `toggleToday` drops the star first and only then asks whether the line is
+*still* on, writing `notToday` for the claims a star cannot answer. Outside Search it is
 the one view that crosses notebooks, so its rows print where a line actually lives.
 
 **"Absent means the default."** `book` is absent for the first notebook, `page` for its

@@ -17,7 +17,7 @@ No build step, no dependencies, no account. The journal lives in
 
 | Today | Journal | Calendar | Index | A line, opened |
 | :-: | :-: | :-: | :-: | :-: |
-| ![Today: an event that falls on it, then what is due or starred, each line naming the notebook and page it lives on](../docs/screens/today.png) | ![The Journal: the page it is reading named beside the date, today's event at the head, then every open task by deadline, with the Done fold and its days at the foot](../docs/screens/journal.png) | ![The Calendar: events under the day they fall on, reading back from the furthest](../docs/screens/calendar.png) | ![The Index: every page of the notebook with how many lines are still open on it, and a field to name a new one](../docs/screens/index.png) | ![A task's sheet: its words, its notes, the day it is due by, and everything you can do to it](../docs/screens/entry.png) |
+| ![Today: an event that falls on it, then what is new, due or starred, each line naming the notebook and page it lives on](../docs/screens/today.png) | ![The Journal: the page it is reading named beside the date, today's event at the head, then every open task by deadline, with the Done fold and its days at the foot](../docs/screens/journal.png) | ![The Calendar: events under the day they fall on, reading back from the furthest](../docs/screens/calendar.png) | ![The Index: every page of the notebook with how many lines are still open on it, and a field to name a new one](../docs/screens/index.png) | ![A task's sheet: its words, its notes, the day it is due by, and everything you can do to it](../docs/screens/entry.png) |
 
 All five are the light theme — paper; there is a dark one too, the same page
 at night. The screenshots are taken from a seeded journal, not a real one.
@@ -193,7 +193,9 @@ newest-written first.
 
 **Writing on Today.** Today is on no page, so there is nothing there to say
 what the field writes — and it writes a **task**, which is the one kind of line
-a day is owed. It arrives already starred, which is what holds it on the page,
+a day is owed. It carries no star: a line written today is on Today for the day
+it was written, by the day itself, so a mark would only hold it there on every
+day after as well. If it is still the work tomorrow, star it tomorrow. It lands
 on the notebook's **default page of work**: Today belongs to no page, and whichever one the Journal was
 last showing is where you happened to be, not an answer to where the line goes.
 Which notebook it goes to is the one named in the header — on this page that
@@ -243,10 +245,11 @@ belongs to, which is why the sun leads rather than sitting between them.
 The sun says whether the line is on Today, not whether you put it there — so
 it is lit on every line of the **Today** page, and tapping it takes that line
 off, whatever carried it on. For a line you starred, dropping the star is
-enough. For one the calendar sent — due today, or late — the deadline is
-still true and would simply put it back, so the tap records that you said
-*not today*, and that is all it records: **the deadline itself is never
-touched**. A line that is both starred and late needs both, and gets both. The
+enough. For one the calendar sent — due today, or late — or one you wrote
+today, what put it there is still true and would simply put it back, so the tap
+records that you said *not today*, and that is all it records: **neither the
+deadline nor the day the line was written is ever touched**. A line that is
+both starred and late, or starred and new, needs both, and gets both. The
 dismissal keeps the day it was made, so midnight ends it and a line still owed
 is back tomorrow — where a star keeps no day at all and so ends only when you
 end it.
@@ -332,26 +335,35 @@ four pages of two notebooks to find out what today holds would be a worse
 notebook, not a tidier one. The date carries it rather than a tab: the tabs
 switch between pages *of the notebook*, and Today is the one page that belongs
 to no notebook, so it hangs off the one other thing in the header that belongs
-to none either. It lights while you are on it, the way a tab does. Four things
+to none either. It lights while you are on it, the way a tab does. Five things
 land on it: an **event dated today**, a **task due today**, an **overdue
-task** — one whose day has passed and is still open — and a **starred task**,
-from whichever page it lives on. Nothing else: a line that is neither starred
-nor owed on a day that has come is not on today, which is what keeps the page
-the size of the day. The events lead, under the date stamp that names the day
+task** — one whose day has passed and is still open — a **starred task**, and a
+**task you wrote today**, from whichever page it lives on. Nothing else: a line
+that is not new, not starred and not owed on a day that has come is not on
+today, which is what keeps the page the size of the day. The events lead, under the date stamp that names the day
 they fall on; then *Today*, the starred at its head and the overdue behind
 them with their dates in orange, then a folded *Done* — what the day came to.
 You can also write on it: see **Writing on Today** above.
 
-**What lands here stays here.** A deadline is a claim on every day after it
-until it is met, so a late task follows you onto Today from whichever notebook
-and page it lives on, and stays until you finish it, strike it out or take it
-off for the day. A starred task carries over on the same terms, and for the
-same reason — it is a line you called the work you mean to be doing, and one
-you starred last week and did not finish is the line most likely to be
-forgotten on a page two notebooks away. Finished, either moves to Today's
-*Done* and is gone tomorrow. So this page empties by the work, by what you take
-off it and by the stars you drop: there is no morning when it clears itself,
-which is the price of never having to pick the same lines twice.
+**What carries over, and what does not.** A deadline is a claim on every day
+after it until it is met, so a late task follows you onto Today from whichever
+notebook and page it lives on, and stays until you finish it, strike it out or
+take it off for the day. A starred task carries over on the same terms, and for
+the same reason — it is a line you called the work you mean to be doing, and
+one you starred last week and did not finish is the line most likely to be
+forgotten on a page two notebooks away.
+
+A line you simply **wrote today** is the opposite, and that is the whole of its
+worth: it is here because you have only just put it down, and tomorrow it is
+not new any more, so it falls off. Nothing is swept and nothing is rewritten —
+the day it was written is already on the line, and the day turning over is what
+ends the claim. A new line you want to keep on the page says so the way
+anything else does, with a star or a day it is due.
+
+Finished, any of them moves to Today's *Done* and is gone tomorrow. So this
+page empties by the work, by what you take off it, by the stars you drop and by
+the morning: what the morning takes is the new lines you did nothing about, and
+never a line you starred or a day you are late for.
 
 Because it reads across everything, every row says where the line actually
 lives: the notebook, and the page of it, but only the part you could not have
@@ -368,17 +380,19 @@ only among the lines owed on the same day.
 Archived notebooks are left out — archiving is putting a journal away — and so
 are archived pages, one level down and for the same reason.
 
-**Putting a line on Today.** Star it: open the line and press *Star it*, or tap
-the sun on its row, which is the same act. There is one mark here and not two —
-the star already says this is the work you mean to be doing, and that is the
-whole of what Today asks of a line carrying no date. It says nothing about
-which morning you chose it, so it stays on the page until the line is done,
-struck out, or the star comes off. Taking a line off is the opposite act: for a
-starred one the star is simply dropped, and for one a deadline sent there, the
-tap records **the day you dismissed it** instead — which is what lets an
-overdue line be put aside for a day without the deadline being rewritten.
-Tomorrow the date speaks again and that line is back; a star you took off does
-not come back, because nothing but you would put it there.
+**Putting a line on Today.** A line written today is already there and needs no
+mark at all. To keep one there past today, star it: open the line and press
+*Star it*, or tap the sun on its row, which is the same act. There is one mark
+here and not two — the star already says this is the work you mean to be doing,
+and that is the whole of what Today asks of a line carrying no date. It says
+nothing about which morning you chose it, so it stays on the page until the
+line is done, struck out, or the star comes off. Taking a line off is the
+opposite act: for a starred one the star is simply dropped, and for one a
+deadline or the day it was written put there, the tap records **the day you
+dismissed it** instead — which is what lets an overdue line be put aside for a
+day without the deadline being rewritten. Tomorrow the date speaks again and
+that line is back; a star you took off does not come back, because nothing but
+you would put it there.
 
 **Today, at the top of the Journal.** Whatever is on the Calendar for today is
 also printed at the head of the Journal, under the date stamp that names the day, with a
@@ -686,14 +700,16 @@ the way in: absence has one meaning here, and writing it down would be writing
 the default.
 `due` is a deadline rather than a day something falls on: optional on a task,
 absent when it has none, and never on a question, a note, an observation or an
-amount — nothing on any of those pages is owed on a day. `star` is the other
-half of what Today reads: on a task it is both the lift it is everywhere and
-the mark that holds the line on that page, so there is nothing else to set and
-nothing to sweep. A journal written on an earlier build may carry a `today`
+amount — nothing on any of those pages is owed on a day. `star` is one of the
+three things Today reads, `due` another and `created` the third: on a task the
+star is both the lift it is everywhere and the mark that holds the line on that
+page past the day it was written, so there is nothing else to set and nothing
+to sweep. A journal written on an earlier build may carry a `today`
 beside it — the mark this app kept for that page before the star took the job
 over — and nothing reads it now. It is left exactly where it is rather than
 rewritten away, so an older build on another phone still reads its own marks;
-here a line it once held simply falls off Today unless it is starred or late.
+here a line it once held simply falls off Today unless it is new, starred or
+late.
 `notToday` is the day you dismissed a line from the page, which is how an
 overdue one is put aside without its deadline being touched: it ends at
 midnight, because the date it argues with speaks again tomorrow. `settled` is when a line was finished or struck out, and is both
@@ -810,8 +826,8 @@ once more. Today is the one filter that is not a
 place at all — it narrows by the day, and so it reads past all three. No
 filter ever rewrites an entry, which is why a notebook can be archived without
 touching what it holds, why a page is four fields and a convention about
-absence, why Today is read off a star and a deadline rather than a flag that
-would need sweeping, and why the whole store is small enough to read in one
+absence, why Today is read off a star, a deadline and the day a line arrived
+rather than a flag that would need sweeping, and why the whole store is small enough to read in one
 sitting.
 
 ## Encryption
