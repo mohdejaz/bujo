@@ -184,8 +184,31 @@ to none, so it is reached by tapping the date in the header instead — the one 
 thing up there that no notebook owns. It is still only a
 read; `onToday`/`todayBuckets` in `app.js` select, and nothing is copied or moved.
 
+**It is read four ways, and `LENS` is the whole of them**: `today`, `late`, `starred`,
+`soon` — a name, a `pick`, a `sort`, and whether the rows stand under day headings.
+There is no record of a reading anywhere — not in `db.pages`, nothing on disk — the
+same trick groups play one level up, so there is nothing to create, nothing to orphan
+and `db.page` can never come to name one. `S.lens` says which, session-only like every
+other filter in `S`, and **tapping the date always puts it back on the day**.
+`isLensView()` is "no page of a notebook under me" and is what nearly every caller
+wants; `isTodayPage()` is now the narrower `isLensView() && S.lens === "today"`, asked
+only by the composer. Only the day keeps buckets and a Done fold: a day has a record of
+what it came to, while a claim is something a line stops making the moment it is
+settled, so on the other three a settled line simply leaves. Nothing drags on them
+either — the deadline orders two and the third has nothing to say about which starred
+line leads. **Nothing is written on any of the four**: `renderComposer` hides the field
+and its button on `isLensView()`, leaving the segment as the whole of the bar, and the
+submit handler returns straight away if one ever reaches it. These pages are nowhere —
+no notebook, no page — so a line written on one would have to be sent to a page you
+were not looking at and then announced, which is a line you wrote and had to read a
+receipt for. The marks are the way in instead, and every one of them is done to a line
+that already exists where it lives: the sun, the star, a due date.
+
 **Three claims put a line on Today**: a date that has come (`due <= t`), `e.star`, and
-`e.today === t`, the day it was put there by hand. **Every one of them is a star or a
+`e.today === t`, the day it was put there by hand. Two of the three are the other
+readings: `late` is the date that has gone, `starred` is the star, and `soon` is the
+one claim the day cannot carry — so the four pages are one deadline and one star told
+apart, not four new ideas. **Every one of them is a star or a
 day; none is a flag.** The hand mark was a flag once and the page it filled was every
 morning's choices at once, which is the page nobody reads; as a day it lapses on its
 own, so there is nothing to sweep and nothing to rewrite. It earns a mark separate
@@ -198,12 +221,12 @@ the way it drops any malformed field.
 `madeDay(e) === t` — the day the line was written — **was a fourth claim and is
 deliberately not one**. It put every task of the day on the page wherever it was
 written, and most of what a notebook is given is put down to be got to later, so the
-page became a copy of the journal rather than a plan for the day. What survives of it
-is in the composer: a task written while `isTodayPage()` gets `e.today = TODAY()`, so
-writing a line *on* Today is the same statement the sun makes and ends the same way,
-while a line written on any other page waits to be asked for. Do not reinstate the
-`created`-based claim in `onToday`; writing the mark at the composer is the whole of
-it, and `madeDay` now only serves profiles and `amountDay`.
+page became a copy of the journal rather than a plan for the day. Nothing survives of
+it: the composer that used to write the mark on Today is gone with the field itself, so
+the hand mark now has exactly one door, the sun, and every line reaches the day by
+being chosen there rather than by being written anywhere. Do not reinstate the
+`created`-based claim in `onToday`, and do not give these pages a field back to write
+it from; `madeDay` now only serves profiles and `amountDay`.
 `onToday` is only ever asked about a task — `e.type !== "task"` returns false straight
 after the event clause — because a star on a note or an amount is the lift it is
 everywhere and not a claim on a day. The first two claims **roll forward**; the hand

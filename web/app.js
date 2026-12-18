@@ -1315,6 +1315,13 @@ const S = {
      know was there. After that it is yours for the session, like every other
      thing in S. */
   indexKind: curPage().kind || null,
+  /* Which reading of the day you are standing in: the four lenses of the one
+     page that belongs to no notebook — see LENS. Session-only like every
+     other filter in here, and for the sharpest version of that reason: three
+     of the four are not the day at all, so a lens left on from last week
+     would be a page that says it is today while showing something else.
+     Tapping the date puts it back on the day, every time. */
+  lens: "today",
   /* Which way the next amount goes, on a page of what is owed: 1 adds to the
      balance, -1 takes off it. It is the one thing the field there cannot read
      off the page, the way the Calendar cannot read which day an event falls
@@ -1330,9 +1337,17 @@ const S = {
 
 const isCal = () => db.view === "calendar";
 const isIndex = () => db.view === "index";
-/* Named for the page, not the day: `isToday(e)` would read like a question
-   about a line, and this one is only ever about where you are standing. */
-const isTodayPage = () => db.view === "today";
+/* Standing on the page that belongs to no notebook. This is what nearly
+   every caller means — not "the day" but "there is no page of a notebook
+   under me", which is true of all four readings alike: nothing to name beside
+   the date, and nothing a line could be written to, which is why the field at
+   the foot is not on screen there at all. */
+const isLensView = () => db.view === "today";
+/* And the day itself, which is the narrower question: one of the four is the
+   day you are standing in and the other three are claims. Named for the page,
+   not the day — `isToday(e)` would read like a question about a line, and this
+   one is only ever about where you are standing. */
+const isTodayPage = () => isLensView() && S.lens === "today";
 
 /* ── selecting what a page shows ───────────────────────────────────── */
 
@@ -1558,7 +1573,7 @@ const todayEvents = () => {
     );
 };
 
-/* ── Today ─────────────────────────────────────────────────────────── */
+/* ── Today, and the other three readings of it ─────────────────────── */
 
 /* The one page that is not about a place. Every other page narrows the journal
    by where a line lives — which notebook, which page of it, which of the two
@@ -1572,7 +1587,11 @@ const todayEvents = () => {
    one order and not a second one kept for this page.
    Archived notebooks are left out. Archiving is putting a journal away, and a
    page that reached in and lifted lines back out of it would make the one
-   thing archiving promises untrue. */
+   thing archiving promises untrue.
+   It is one of four such readings now, and the day is only the first of them —
+   see LENS, where the other three and the whole of what one is are written
+   down. They share everything said above: no place, no notebook, no page, and
+   a line written on any of them landing on the default page of work. */
 
 /* A line is on today if it falls on today, is wanted by today, was wanted by a
    day already gone, it is starred, or you put it there. Three claims: a date
@@ -1634,6 +1653,84 @@ function onToday(e) {
   return false;
 }
 
+/* The four readings of the page that belongs to no notebook, and the whole of
+   what one is: a name, the lines it picks, and how those lines are read. There
+   is no record of them anywhere — not in `db.pages`, not in a fourth array,
+   nothing on disk at all — the same way a group is nothing but a name a page
+   carries. So there is nothing to create before you can turn to one, nothing
+   to orphan when a page or a notebook goes, no migration for a journal written
+   before they existed, and `db.page` can never come to name one.
+   They are not four new ideas either, which is why they cost so little. The
+   three claims in `onToday` are a date that has come, the star, and the day
+   you said so by hand: **Late** and **Starred** are two of those told apart,
+   and **Soon** is the one claim the day cannot carry — a date that has not
+   come yet. One deadline and one star, read four ways.
+   Only the day keeps a Done fold. A day has a record of what it came to, so a
+   line settled today is part of what today was; the other three are claims a
+   line stops making the moment it is settled, so a settled line simply leaves
+   the page rather than piling up at the foot of it.
+   And only the day is read in buckets. What splits Today into three is that a
+   day holds things of different sorts — what falls on it, what is owed on it,
+   what it came to — while a claim holds only the lines making it. */
+const LENS = {
+  today: {
+    name: "Today",
+    pick: onToday,
+  },
+  /* What you have let slip, the furthest past first: `byDeadline` sorts the
+     way the days arrive, so the oldest deadline leads. Tasks only — an event
+     is a thing that happens on its day rather than a thing owed by it, so an
+     event is never late, it is simply over. */
+  late: {
+    name: "Late",
+    pick: (e) => e.type === "task" && isLive(e) && !!e.due && e.due < TODAY(),
+    sort: (a, b) => byDeadline(a, b) || rankOf(b) - rankOf(a),
+    empty: "<b>Nothing late</b>Every line with a day on it is still ahead of it.",
+  },
+  /* The one page that reads the star as itself. Everywhere else it is a lift
+     above the lines beside it — first in its bucket, first on Today — and here
+     it is the whole of what is on the page. Which is why this is the reading
+     that crosses the kinds: a starred note is starred in the same sense a
+     starred task is, and sorting them apart would be answering a question
+     nobody asked of a page about one mark. Newest first, because within one
+     mark there is nothing else left to say.
+     An amount is the exception, for the ledger's own reason: a figure is only
+     true inside the running sum it was read in, so a row of one on its own
+     would be a number saying nothing. */
+  starred: {
+    name: "Starred",
+    pick: (e) => !!e.star && isLive(e) && e.type !== "transaction",
+    sort: (a, b) => rankOf(b) - rankOf(a),
+    empty: "<b>Nothing starred</b>Star a line and it is the work until you say otherwise.",
+  },
+  /* What is coming, under the day it is wanted by. Tasks only again, and this
+     time because the Calendar already holds the events: a second calendar that
+     crossed notebooks would be two pages answering the one question. */
+  soon: {
+    name: "Soon",
+    pick: (e) => e.type === "task" && isLive(e) && !!e.due && e.due > TODAY(),
+    sort: (a, b) => byDeadline(a, b) || rankOf(b) - rankOf(a),
+    days: true,
+    empty: "<b>Nothing coming</b>Give a line the day it is wanted by and it waits here until then.",
+  },
+};
+/* The order the segment prints them in, which is also the order they slide
+   past each other in: the day, then what is behind it, then what has no day at
+   all, then what is ahead. */
+const LENS_ORDER = ["today", "late", "starred", "soon"];
+const curLens = () => LENS[S.lens] || LENS.today;
+
+/* Every line the current reading picks: the whole journal bar the notebooks
+   you have put away and the pages you have put away inside them. */
+function lensEntries() {
+  const live = new Set(liveBooks().map((b) => b.id));
+  const pick = curLens().pick;
+  return db.entries.filter((e) => live.has(bookOf(e)) && !onArchivedPage(e) && pick(e));
+}
+
+/* The other three, as one run in the order their own claim gives them. */
+const claimRows = () => lensEntries().sort(curLens().sort);
+
 /* Today in three parts: what is on, what is wanted, and what the day came to.
    The live tasks read by deadline exactly as the Journal's do — starred first,
    then the day, then the order you dragged them into. Here that first step is
@@ -1645,10 +1742,7 @@ function onToday(e) {
    Done drops both the star and the deadline for the same reasons it does
    there, reading back from the most recently settled line. */
 function todayBuckets() {
-  const live = new Set(liveBooks().map((b) => b.id));
-  const here = db.entries.filter(
-    (e) => live.has(bookOf(e)) && !onArchivedPage(e) && onToday(e)
-  );
+  const here = lensEntries();
   const star = (a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0);
   const byAge = (a, b) =>
     star(a, b) || (isLive(b) ? 1 : 0) - (isLive(a) ? 1 : 0) || b.created - a.created;
@@ -1964,7 +2058,7 @@ const PAGE_MARK = { notes: "note", qa: "ask", profile: "observation", iou: "tran
 function render() {
   renderHead();
   renderComposer();
-  if (isTodayPage()) renderToday();
+  if (isLensView()) renderLens();
   else if (isCal()) renderCalendar();
   else if (isIndex()) renderIndex();
   else if (isProfilePage(curPage())) renderProfile();
@@ -1993,14 +2087,16 @@ function renderHead() {
   const d = new Date();
   $("#stampDow").textContent = DOW[d.getDay()].slice(0, 3);
   $("#stampDmy").textContent = `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`;
-  /* The date is also the way to Today, and on Today it is the only thing that
-     can say you are there: no tab belongs to that page and the page mark beside
-     the date is hidden on it, so the day takes a tint of its own colour the way
-     a tab takes the card. A screen reader is told in words as well, because
+  /* The date is also the way to Today and to the three other readings of it,
+     and standing on any of them it is the only thing that can say you are
+     there: no tab belongs to that page and the page mark beside the date is
+     hidden on it, so the day takes a tint of its own colour the way a tab takes
+     the card. Which of the four you are reading is said by the segment at the
+     foot, where you set it. A screen reader is told in words as well, because
      "you are here" is not something you can see your way to. */
   const td = $("#todayBtn");
-  td.classList.toggle("is-on", isTodayPage());
-  if (isTodayPage()) td.setAttribute("aria-current", "page");
+  td.classList.toggle("is-on", isLensView());
+  if (isLensView()) td.setAttribute("aria-current", "page");
   else td.removeAttribute("aria-current");
   /* And which page of the notebook those lines are on — on the Journal only,
      because that is the only page a page narrows. The Calendar reads every
@@ -2008,7 +2104,7 @@ function renderHead() {
      and the Index is the list of them, so naming one on any of the three
      would say something untrue about what is below it. */
   $("#stampPageName").textContent = curPage().name;
-  $("#stampPage").hidden = isCal() || isIndex() || isTodayPage();
+  $("#stampPage").hidden = isCal() || isIndex() || isLensView();
 }
 
 /* A day inside Done, over the lines settled on it. Shaped like a bucket
@@ -2307,6 +2403,56 @@ function renderQuestions() {
    line has anywhere, so an afternoon spent arranging the day is not undone by
    turning to the page the line lives on. Events are left out: they drag on no
    page, because a day's events are ordered by the day. */
+/* Which of the four you are reading. The day has three buckets and a fold of
+   its own and the other three are one run each, so this is the one fork in the
+   app that is about a reading rather than a place. */
+function renderLens() {
+  if (isTodayPage()) return renderToday();
+
+  const list = $("#list");
+  list.textContent = "";
+  const lens = curLens();
+  const rows = claimRows();
+
+  /* Every row says where it lives, as the day's do and for the same reason:
+     these read across every notebook, so a line without its address here
+     would be anonymous.
+     The sun is on every task. It is the point of standing here — Late and Soon
+     are where you look to decide what today is going to be, so the way a line
+     gets onto the day has to be under the thumb that found it. It is lit by
+     `onToday` and not by the page, so a late line already pulled in reads as
+     pulled in. A line that is not a task has none, because only a task can be
+     owed on a day — which on Starred is most of the page.
+     Nothing drags here. On the day the order is partly yours, because the sun
+     put the line there and where it sits is where you dragged it; a claim
+     orders itself, by the deadline on two of these and on Starred by nothing
+     the page could move without saying something untrue about one of the five
+     pages its lines came from. */
+  const put = (e) =>
+    list.append(row(e, { where: true, tray: true, sun: e.type === "task", day: !lens.days }));
+
+  if (lens.days) {
+    /* Under the day each is wanted by, the way the Calendar stands its events
+       under the day they fall on. The heading is derived from the line beneath
+       it and nothing is stored, so a day stops printing the moment the last
+       line due on it is finished, dated again or struck out. */
+    let day = null;
+    rows.forEach((e) => {
+      if (e.due !== day) {
+        day = e.due;
+        const h = el("li", "sep sep-day");
+        h.append(el("span", null, dayLabel(day)));
+        list.append(h);
+      }
+      put(e);
+    });
+  } else rows.forEach(put);
+
+  const empty = $("#empty");
+  empty.hidden = rows.length > 0;
+  if (!rows.length) empty.innerHTML = lens.empty;
+}
+
 function renderToday() {
   const list = $("#list");
   list.textContent = "";
@@ -2567,9 +2713,12 @@ function whereOf(e) {
    and either can stand alone, so the row prints nothing at all when it has
    nothing to add to its own words. The lateness sits on the date rather than
    on the line, because it is the date that is late; the place beside it is
-   not news of any colour. */
-function rowMeta(e, where) {
-  const due = e.type === "task" && e.due;
+   not news of any colour.
+   `day` is how a page that already stands its lines under the day they are
+   due says so once instead of on every row — the Calendar's own arrangement,
+   where an event under a heading carries no date either. */
+function rowMeta(e, where, day = true) {
+  const due = day && e.type === "task" && e.due;
   /* The day an amount changed hands, which a page of what is owed prints on
      every row. It is the one list here where the date is part of the line
      rather than a filing of it — a figure with no day against it is a figure
@@ -2706,7 +2855,7 @@ function row(e, opts = {}) {
     txt.append(ans);
   }
   // only a task carries a deadline, and most of them do not
-  const meta = rowMeta(e, opts.where ? whereOf(e) : "");
+  const meta = rowMeta(e, opts.where ? whereOf(e) : "", opts.day !== false);
   if (meta) txt.append(meta);
   /* Tapping the words opens the line. On a question with no answer yet it
      opens onto the answer, keyboard up: that is the one thing the line is
@@ -3124,6 +3273,7 @@ const kindSeg = $("#kindSeg");
 const signSeg = $("#signSeg");
 const amtValue = $("#amtValue");
 const owedDate = $("#owedDate");
+const lensSeg = $("#lensSeg");
 
 /* What the field asks for, by the kind of line it is about to write. */
 const PROMPT = {
@@ -3139,19 +3289,18 @@ const PROMPT = {
    question, the Calendar writes an event and asks for the day it falls on, and
    the Index writes the name of a new page — what a page holds there is pages,
    so that is what the field takes.
-   Today is the exception only in that it has no page to ask, and it answers
-   for itself: it writes a task. A day is made of work, and a task is the one
-   kind the day can then show you — anything else written here would have
-   dropped onto a page you were not looking at, so the field had to say where
-   it had gone, which is a line you wrote and then had to read a receipt for.
-   The row of kinds that used to stand above the field is gone with that. It
-   was the one place in the app where the field asked what you were writing
-   instead of the page saying it, and the two answers it offered beyond the
-   task were both "put this somewhere else" — which is what turning to the
-   page is for, and the page is one tap away.
-   The notebook button in the header still says where the line will go, since
-   Today reads across every notebook and the task has to land in one of them.
-   It lands on that notebook's default page of work.
+   The four readings of the day are the exception, and the exception is that
+   there is no field on them at all. Every other page in this app answers
+   "where does this line go?" by being somewhere; these four are nowhere — no
+   notebook, no page — so a line written on one had to be sent off to a page
+   you were not looking at, and the only honest thing left to do was tell you
+   where it had gone. That is a line you wrote and then had to read a receipt
+   for. The marks are the way onto these pages instead: the sun puts a line on
+   the day, the star says it is the work, a date says when it is owed, and all
+   three are things you do to a line that already exists, on the page it
+   already lives on. So the field and its button are hidden there and the
+   segment of readings is the whole of the composer — the one place in the app
+   where the bar at the foot is a control rather than a pen.
    The Index grows a row of its own for the same shape of reason — a page has
    to say what it holds before it can exist, the way the Calendar's event has
    to say which day it falls on — but what it picks is the kind of *page*, not
@@ -3166,7 +3315,7 @@ function renderComposer() {
      Calendar grows a date and the Index a kind. Only on the Journal: the
      other three views are not reading that page even when it is the page you
      left the Journal on. */
-  const owed = isIouPage(curPage()) && !isCal() && !isIndex() && !isTodayPage();
+  const owed = isIouPage(curPage()) && !isCal() && !isIndex() && !isLensView();
   $("#when").hidden = !isCal();
   if (isCal() && !isDate($("#whenDate").value)) $("#whenDate").value = TODAY();
   /* And the day it changed hands, beside the figure for the same reason the
@@ -3179,18 +3328,35 @@ function renderComposer() {
   [...kindSeg.children].forEach((b) =>
     b.classList.toggle("on", (b.dataset.kind || null) === S.indexKind)
   );
+  /* Which of the four readings of the day you are on. It is a filter on the
+     list above and the one thing the field below cannot read off a page —
+     there is no page here — so it belongs in the composer for both of the
+     reasons the Index's kind does: the segment and the field are making one
+     statement, and the statement is under the thumb that will type the line.
+     It takes the foot of the screen rather than the header because the header
+     has three tabs, a notebook and a menu on it, and a fourth thing up there
+     is paid for out of the notebook's five characters. */
+  $("#lens").hidden = !isLensView();
+  [...lensSeg.children].forEach((b) => b.classList.toggle("on", b.dataset.lens === S.lens));
+  /* And on Soon, the day — the same move the Calendar makes, for the same
+     reason: the page is read by the day each line is wanted by, and that is
+     the one thing about a line written here that the page cannot say for
+     itself. Tomorrow to begin with, the soonest day that is still coming, and
+     it keeps whatever you set it to for the session the way the other two date
+     fields do. */
+  /* And on these four, the pen itself. The segment above stays — it is how
+     you change which reading you are on — but there is nothing to write here
+     and so nothing to write it with. The row keeps its height from the
+     segment, so the page does not jump as you arrive. */
+  input.hidden = isLensView();
+  $("#composer .send").hidden = isLensView();
   $("#amount").hidden = !owed;
   [...signSeg.children].forEach((b) => b.classList.toggle("on", +b.dataset.sign === S.sign));
   input.placeholder = isCal()
     ? "what happens that day?"
     : isIndex()
       ? "name a new page"
-      : isTodayPage()
-        ? /* A task on Today asks differently from one on the Journal: there the
-             line is work for the day you are standing in, and the question
-             names it. */
-          "what are you doing today?"
-        : PROMPT[typeOn(curPage())];
+      : PROMPT[typeOn(curPage())];
   /* The Index is naming a page, which is lower case by rule, so the keyboard
      stops offering a capital it would only have to take back on submit. */
   input.setAttribute("autocapitalize", isIndex() ? "none" : "sentences");
@@ -3207,6 +3373,24 @@ kindSeg.onclick = (ev) => {
   if (!b) return;
   S.indexKind = b.dataset.kind || null;
   render();
+};
+
+/* Which of the four readings of the day. The whole view answers to it — the
+   list, the words the field asks with, the date field Soon grows — so it
+   redraws everything and slides the way turning to any other page does, in the
+   order LENS_ORDER lays them out. It names itself on arrival for the reason
+   the tabs do: the segment shows which way it is set, but the page saying its
+   own name is what tells you you have arrived somewhere. */
+lensSeg.onclick = (ev) => {
+  const b = ev.target.closest("button");
+  if (!b || b.dataset.lens === S.lens) return;
+  const back = LENS_ORDER.indexOf(b.dataset.lens) < LENS_ORDER.indexOf(S.lens);
+  S.lens = b.dataset.lens;
+  buzz(6);
+  render();
+  note(curLens().name);
+  slide(back);
+  $("#page").scrollTop = 0;
 };
 
 /* Which way the amount in the field beside it goes. Only the composer is
@@ -3243,7 +3427,13 @@ composer.addEventListener("submit", (ev) => {
   /* Today is asked before the page is, because Today is on no page: there is
      no page there to say what the field writes, so the view says it, and what
      it says is a task — the one kind of line a day is owed. */
-  const type = isCal() ? "event" : isTodayPage() ? "task" : typeOn(curPage());
+  /* Nothing is written on the four readings of the day — the field is not
+     even on screen there — so a submit arriving from one is a submit from a
+     page that cannot say where the line goes. It is dropped rather than
+     guessed at, which is the whole reason the pen is hidden. */
+  if (isLensView()) return;
+
+  const type = isCal() ? "event" : typeOn(curPage());
   const e = {
     id: uid(),
     type,
@@ -3260,7 +3450,7 @@ composer.addEventListener("submit", (ev) => {
      showing is an accident of where you were and not an answer to where this
      line goes. That landing is what makes the default worth being able to
      choose. */
-  if (type !== "event") putPage(e, isTodayPage() ? defPage(db.book).id : db.page);
+  if (type !== "event") putPage(e, db.page);
   /* Written on Today, the line is put on Today: standing on the page and
      answering "what are you doing today?" is the same statement the sun makes,
      so it writes the same mark — the hand mark, dated, and not a star. A star
@@ -3270,7 +3460,6 @@ composer.addEventListener("submit", (ev) => {
      of what a notebook is given is put down to be got to later. This mark
      lapses tomorrow with every other plan for today, and if the line is still
      the work then, star it then. */
-  if (type === "task" && isTodayPage()) e.today = TODAY();
   if (type === "event") e.date = isDate($("#whenDate").value) ? $("#whenDate").value : TODAY();
   /* And how much, the field giving the figure and the segment the direction.
      Whatever is typed is read as a size, so a minus typed into the number is
@@ -4991,8 +5180,12 @@ function goTo(view) {
   buzz(6);
   render();
   /* The tabs are icons, so the page says its own name on arrival and then
-     gets out of the way — the header keeps the width instead. */
-  note(VIEW_NAME[view]);
+     gets out of the way — the header keeps the width instead. On the page that
+     belongs to no notebook the name is the reading you left it on, which is
+     the one it comes back showing: the lens keeps its setting for the session
+     exactly as the Index's kind does, and only tapping the date puts it back
+     on the day. */
+  note(view === "today" ? curLens().name : VIEW_NAME[view]);
   slide(back);
   $("#page").scrollTop = 0;
 }
@@ -5039,7 +5232,21 @@ $("#tabs").onclick = (ev) => {
 /* Tap the day and you get the day. The tabs switch which page of the notebook
    you are reading; this one leaves the notebook behind entirely, which is why
    it is the date that carries it and not a fourth tab up there. */
-$("#todayBtn").onclick = () => goTo("today");
+$("#todayBtn").onclick = () => {
+  /* Tap the day and you get the day — including when you are already standing
+     on the page but reading one of its other three. The lens goes back to the
+     day first, so the date is never a tap that lands you on something that is
+     not today. */
+  const was = S.lens;
+  S.lens = "today";
+  if (!isLensView()) return goTo("today");
+  if (was === "today") return;
+  buzz(6);
+  render();
+  note(LENS.today.name);
+  slide(true);
+  $("#page").scrollTop = 0;
+};
 
 $("#bookBtn").onclick = openBooks;
 $("#menuBtn").onclick = openMenu;
