@@ -2011,16 +2011,6 @@ function renderHead() {
   $("#stampPage").hidden = isCal() || isIndex() || isTodayPage();
 }
 
-/* A bucket heading that does not fold, and the only one left: Today's own.
-   Everything on that page is there because of the day, which is not a pile
-   you put away — and it carries no chevron for the same reason the Journal's
-   Done does, that the mark means a fold and nothing else. */
-function bucketHeading(label, n) {
-  const h = el("li", "sep sep-bucket");
-  h.append(el("span", null, label), el("span", "sep-n", String(n)));
-  return h;
-}
-
 /* A day inside Done, over the lines settled on it. Shaped like a bucket
    heading and not like the Calendar's day — it sits *under* a heading rather
    than closing off the lines before it, and the date is a stamp here, so it
@@ -2250,7 +2240,7 @@ function renderLedger() {
 }
 
 /* The balance, standing over the page it is the whole point of: what every
-   line below comes to. Shaped like a bucket heading and it does not fold,
+   line below comes to. Shaped like any other heading and it does not fold,
    because what it heads is the page itself — there is nothing under it to put
    away, and a number you had to open a fold to read would be the one number
    this page exists for, hidden.
@@ -2258,7 +2248,7 @@ function renderLedger() {
    The heading is where you look to find out where you stand; the column below
    is where you follow how you got there. */
 function balanceHeading(total) {
-  const h = el("li", "sep sep-bucket sep-bal");
+  const h = el("li", "sep sep-bal");
   h.append(el("span", null, "Balance"), el("span", "sep-amt" + signClass(total), signed(total)));
   return h;
 }
@@ -2352,9 +2342,15 @@ function renderToday() {
      speaks again.
      The runs a drag stays inside are the star and the due date, the same two
      the Journal's work draws — so the starred lines, carrying no date between
-     them, drag end to end. */
+     them, drag end to end.
+     They carry no heading, for the Journal's reason: naming the stack "Today"
+     on the page you reached by tapping the date only told you that the lines
+     under the name were the lines you were already looking at, and the count
+     beside it was the size of a day you can see. A hairline stands in for it
+     where the day's events run into the work, exactly as on the Journal,
+     because without one the dated and the undated read as a single stack. */
   if (now.length) {
-    list.append(bucketHeading("Today", now.length));
+    if (events.length) list.append(el("li", "sep-rule"));
     now.forEach((e) =>
       put(e, {
         tray: true,

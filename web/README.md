@@ -260,7 +260,9 @@ is simply there, under the date, in deadline order — naming that pile would
 only have told you the lines under the name were the lines you were already
 reading, and a fold over it would have hidden the one thing you came for.
 Today's events still lead, with a hairline closing them off from the work
-where both are on the page.
+where both are on the page. Today reads the same way, and for the same reason:
+the lines it gathers are simply there, with the hairline under the day's
+events where there are any.
 
 **One stack of open work.** There is no second pile for the lines you are not
 getting to yet. A task you have not finished with is a task you have, whatever
@@ -286,9 +288,8 @@ takes back.
 to put its lines away, and the chevron beside it turns to say which way it is
 set. The count stays either way, so a closed bucket still says how much is in
 it. Done opens each time you come back; what you fold away is forgotten when
-you leave, since a fold you did not set this session is a trap. Today's own
-heading does not fold — what is on that page is there because of the day,
-which is not a pile to put away.
+you leave, since a fold you did not set this session is a trap. *Done* on
+Today folds the same way, and is the only heading that page has.
 
 **Due dates.** A task does not need one — most are just things to do — but
 open a line and you can give it a day it is wanted **by**, and take it off
@@ -349,8 +350,11 @@ page the size of the day. A task you wrote today on some other page is **not**
 here — a notebook is where things are put down, and most of what you put down
 you put down to get to later, so a page that gathered all of it would be a
 copy of the journal rather than a plan for the day. The events lead, under the date stamp that names the day
-they fall on; then *Today*, the starred at its head and the overdue behind
-them with their dates in orange, then a folded *Done* — what the day came to.
+they fall on; then the day's work, the starred at its head and the overdue
+behind them with their dates in orange, then a folded *Done* — what the day
+came to. Nothing between them is named: a heading saying "Today" on the page
+you turned to by tapping the date would only have named what you can see, so a
+hairline closes the events off from the work instead.
 You can also write on it: see **Writing on Today** above.
 
 **What carries over, and what does not.** A deadline is a claim on every day
