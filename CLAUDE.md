@@ -184,38 +184,42 @@ to none, so it is reached by tapping the date in the header instead — the one 
 thing up there that no notebook owns. It is still only a
 read; `onToday`/`todayBuckets` in `app.js` select, and nothing is copied or moved.
 
-**Four claims put a line on Today**: a date that has come (`due <= t`), `e.star`,
-`madeDay(e) === t` — the day the line was written — and `e.today === t`, the day you
-put it there by hand. **Every one of them is a star or a day; none is a flag.** The
-hand mark was a flag once and the page it filled was every morning's choices at once,
-which is the page nobody reads; as a day it lapses on its own, so there is nothing to
-sweep and nothing to rewrite. It earns a mark separate from the star because the other
-three are claims the *line* makes — it is late, it is the work, it is new — and a plan
-for the morning is none of those: it is about a line in no hurry that was never the
-work you would have picked, and without it that plan has to be told as a deadline the
-line does not have or a star you did not mean. An old `today: true` from the build
-where the mark was briefly retired is not a date, so `adopt` drops it the way it drops
-any malformed field.
+**Three claims put a line on Today**: a date that has come (`due <= t`), `e.star`, and
+`e.today === t`, the day it was put there by hand. **Every one of them is a star or a
+day; none is a flag.** The hand mark was a flag once and the page it filled was every
+morning's choices at once, which is the page nobody reads; as a day it lapses on its
+own, so there is nothing to sweep and nothing to rewrite. It earns a mark separate
+from the star because the other two are claims the *line* makes — it is late, it is
+the work — and a plan for the morning is neither: it is about a line in no hurry that
+was never the work you would have picked, and without it that plan has to be told as
+a deadline the line does not have or a star you did not mean. An old `today: true`
+from the build where the mark was briefly retired is not a date, so `adopt` drops it
+the way it drops any malformed field.
+`madeDay(e) === t` — the day the line was written — **was a fourth claim and is
+deliberately not one**. It put every task of the day on the page wherever it was
+written, and most of what a notebook is given is put down to be got to later, so the
+page became a copy of the journal rather than a plan for the day. What survives of it
+is in the composer: a task written while `isTodayPage()` gets `e.today = TODAY()`, so
+writing a line *on* Today is the same statement the sun makes and ends the same way,
+while a line written on any other page waits to be asked for. Do not reinstate the
+`created`-based claim in `onToday`; writing the mark at the composer is the whole of
+it, and `madeDay` now only serves profiles and `amountDay`.
 `onToday` is only ever asked about a task — `e.type !== "task"` returns false straight
 after the event clause — because a star on a note or an amount is the lift it is
-everywhere and not a claim on a day. The first two claims **roll forward**; the last
-two do not, and that is their whole worth: a line is on the page the day you wrote it
-because it is new, and on the day you chose it because you chose it, and tomorrow
-neither is true, so it goes. Neither needs a sweep — `created` already says which day
-it was, the hand mark says which day you chose it, and the day turning over is what
-ends both — so the page sheds the new and the chosen by the morning and holds the
-starred and the late by the work. All four read
-`isLive(e) || settledDay(e) === t`, so a line holds the page until it is settled and
-for the rest of the day it was settled on. Writing a line **on** Today marks nothing:
-the day the line arrived already holds it there, and a mark would hold it there for
-every day after as well.
+everywhere and not a claim on a day. The first two claims **roll forward**; the hand
+mark does not, and that is its whole worth: a line is on the page the day you chose it
+because you chose it, and tomorrow that is not true, so it goes. It needs no sweep —
+the mark says which day you chose it and the day turning over is what ends it — so the
+page sheds the chosen by the morning and holds the starred and the late by the work.
+All three read `isLive(e) || settledDay(e) === t`, so a line holds the page until it is
+settled and for the rest of the day it was settled on.
 `e.notToday` is the mirror of `e.today`: the day you took a line *off*. It exists
-because three of the four claims are not the view's to drop — a deadline has to be
-dismissable for the day without `due` being rewritten, the day a line was written
-cannot be rewritten at all, and the star says the line is the work, which is a fact
-about the line and not about this morning. So `toggleToday` lifts the hand mark first
-and only then asks whether the line is *still* on, writing `notToday` for the claims
-the hand mark cannot answer — and touching `due`, `created` and `star` never. Outside
+because two of the three claims are not the view's to drop — a deadline has to be
+dismissable for the day without `due` being rewritten, and the star says the line is
+the work, which is a fact about the line and not about this morning. So `toggleToday`
+lifts the hand mark first and only then asks whether the line is *still* on, writing
+`notToday` for the claims the hand mark cannot answer — and touching `due` and `star`
+never. Outside
 Search it is the one view that crosses notebooks, so its rows print where a line
 actually lives.
 
