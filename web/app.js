@@ -579,15 +579,15 @@ const putPage = (e, pid) => {
 
 /* ── store ─────────────────────────────────────────────────────────── */
 
-/* The first journal teaches the app with its own lines. `today` marks the ones
+/* The first journal teaches the app with its own lines. The star marks the ones
    that should also be waiting on the page a fresh install opens on — the two
    gestures and the line explaining the mark itself — so Today is not an empty
    page the first time it is seen, and the gestures are learnable right where
    you land. */
 const WELCOME = [
-  { type: "task", text: "Swipe a line left for its actions, right to finish it", star: false, today: true },
-  { type: "task", text: "Hold a line, then drag it to reorder", star: true, today: true },
-  { type: "task", text: "Put a line on Today from its sheet, or give it a day it is due", star: false, today: true },
+  { type: "task", text: "Swipe a line left for its actions, right to finish it", star: true },
+  { type: "task", text: "Hold a line, then drag it to reorder", star: true },
+  { type: "task", text: "Star a line to put it on Today, or give it a day it is due", star: true },
   { type: "task", text: "Tap the text for notes, a due date and the rest", star: false },
   { type: "event", text: "Events live on the Calendar" },
   { type: "task", text: "The Index turns to another page of this notebook", star: false },
@@ -618,7 +618,6 @@ function fresh() {
         created: now + i,
       };
       if (w.type === "event") e.date = TODAY();
-      if (w.today) e.today = true;
       return e;
     }),
   };
@@ -829,18 +828,18 @@ function adopt(raw, i, books) {
        page for it — so it lands on today rather than vanishing. */
     e.date = isDate(raw.date) ? raw.date : TODAY();
     delete e.time; // an event is placed by its day, never by a clock
-    /* An event already says which day it is on. A hand mark for today would
-       either repeat its date or contradict it, so only a task carries one —
-       and neither, then, the mark that takes one off. */
-    delete e.today;
+    /* An event already says which day it is on, so the one mark a task can
+       carry for the day — not on this one — would either repeat its date or
+       argue with it. Only a line owed on a day it did not name itself has
+       anything to dismiss. */
     delete e.notToday;
   } else if (isProse(e)) {
-    /* None of them is owed on a day. Nothing a deadline brings with it belongs to
-       one, and that includes both marks for Today — the hand mark, which would
-       be saying a line you keep is a line you are doing, and the dismissal,
-       which only exists to argue with a deadline that is not there. */
+    /* None of them is owed on a day. Nothing a deadline brings with it belongs
+       to one, and that includes the dismissal, which exists only to argue with
+       a deadline that is not there. The star stays — on these pages it is the
+       lift it has always been, and never a claim on a day, because Today reads
+       no line but a task. */
     delete e.due;
-    delete e.today;
     delete e.notToday;
     delete e.date;
     delete e.time;
@@ -854,8 +853,8 @@ function adopt(raw, i, books) {
     if (e.state === "done") e.state = "open";
   } else if (e.type === "transaction") {
     /* An amount is not owed on a day and is not carried out: it is a thing
-       that happened, so nothing a deadline brings with it belongs to one,
-       either mark for Today included. A file saying one was done has the line
+       that happened, so nothing a deadline brings with it belongs to one, the
+       dismissal included. A file saying one was done has the line
        put back on its page: open is the only state an amount can be read in,
        and striking one out is how a figure that should never have counted
        stops counting.
@@ -872,7 +871,6 @@ function adopt(raw, i, books) {
        absence has one meaning in the file, and writing it down would be
        writing the default. */
     delete e.due;
-    delete e.today;
     delete e.notToday;
     delete e.time;
     if (isDate(raw.date) && raw.date !== madeDay(e)) e.date = raw.date;
@@ -882,27 +880,23 @@ function adopt(raw, i, books) {
     // a task's deadline is optional — most tasks are just things to do
     if (isDate(raw.due)) e.due = raw.due;
     else delete e.due;
-    /* The hand mark for Today is `true` and stays until the line is done or you
-       take it off. It needs no clock and no sweep for that: what ends it is the
-       line being settled, not the day turning over, so `onToday` reads it
-       against the state and nothing is written back.
-       A day stamp is the older mark, from when it expired at midnight, and it
-       is still read on exactly those terms — it counts while it reads as today
-       and no longer. That is why the mark that sticks is a different value
-       rather than a looser test of the old one: a journal full of stale stamps
-       loads untouched instead of waking every line ever marked, and not one
-       entry is rewritten to get there. */
-    if (raw.today === true) e.today = true;
-    else if (isDate(raw.today)) e.today = raw.today;
-    else delete e.today;
-    /* Its opposite, and the one of the two that is still a day: the day you
-       said a line was not for today. It needs its own field because the thing
-       it argues with is a deadline, and a deadline is not ours to move — a
-       line owed since last week has to be dismissable without the date it is
-       late against being rewritten. So it ends at midnight where the mark no
-       longer does, and the two stop being mirrors for a reason: a dismissal
-       answers a date, which speaks again tomorrow, while a mark answers only
-       to you and waits to be taken back. */
+    /* `today` — the hand mark this app used to carry, and the day stamp before
+       it — is read by nothing now. What puts a line on Today is the star, which
+       already meant the line you are doing next, and two marks saying one thing
+       in two words is how the page came to hold a morning's worth of choices
+       from some other week. An old journal keeps the field: `...raw` spreads it
+       through untouched, so a phone still on the cached build reads its marks
+       as it always did, and nothing here rewrites an entry to get out from
+       under it. The lines it held drop off Today, which is the point of the
+       change rather than a casualty of it — a line neither starred nor late is
+       not owed on this day.
+       The dismissal stays, and it is still a day: the day you said a line was
+       not for today. It needs its own field because the thing it argues with is
+       a deadline, and a deadline is not ours to move — a line owed since last
+       week has to be dismissable without the date it is late against being
+       rewritten. It ends at midnight because the date it answers speaks again
+       tomorrow, where dropping a star needs no record at all: nothing but you
+       would put it back. */
     if (isDate(raw.notToday)) e.notToday = raw.notToday;
     else delete e.notToday;
     delete e.date;
@@ -1575,43 +1569,51 @@ const todayEvents = () => {
    thing archiving promises untrue. */
 
 /* A line is on today if it falls on today, is wanted by today, was wanted by a
-   day already gone, or you put it there by hand. The last two roll forward, and
-   for the same reason: neither is about the day it was made. A deadline is a
-   claim on every day after it until it is met, and a hand mark is a line you
-   chose to be doing — a late line hidden on its own page two notebooks away is
-   the line most likely to be forgotten, and so is the one you picked yesterday
-   morning and did not finish. The day you are standing in is where both are
-   owed. Either stays while it is open, or was settled today — finishing it is
-   what the day came to, so it lands in Done with the rest, and tomorrow it is
-   gone. So the page empties by the work and by what you take off it, and by
-   nothing else: that is the price of never picking the same lines twice, and
-   it is why the sun sits on every open row here rather than in the sheet
-   alone — taking a line off has to be the lighter of the two gestures. */
+   day already gone, or it is starred. Two claims and no third: a date that has
+   come, and the one mark in this app that says a line is the work you mean to
+   be doing. There was a mark of its own for this page once, and what it made
+   was a page you stopped reading — everything either mark had ever said,
+   gathered in one list, is mostly what you chose on some morning you no longer
+   remember. So the page answers the narrow question instead: what is late, and
+   what matters.
+   Both claims roll forward, and for the same reason: neither is about the day
+   the line was made. A deadline is a claim on every day after it until it is
+   met, and a star is a claim with no day in it at all — the late line hidden on
+   its own page two notebooks away is the one most likely to be forgotten, and
+   so is the one you called important and left there. The day you are standing
+   in is where both are owed. Either stays while the line is open, or while it
+   was settled today — finishing it is what the day came to, so it lands in Done
+   with the rest, and tomorrow it is gone. The page empties by the work, by what
+   you dismiss and by the stars you drop, and by nothing else. That is why the
+   sun sits on every open row here rather than in the sheet alone: taking a line
+   off has to be the lighter of the two gestures. */
 function onToday(e) {
   const t = TODAY();
   if (e.type === "event") return e.date === t;
-  /* Taken off by hand, today. It beats the deadline because it is the newer
+  /* Every other kind is read where a day means nothing — a note, a question,
+     an observation, an amount — so a star there is the lift it has always been
+     and not a claim on this day. Only a task can be owed on one. */
+  if (e.type !== "task") return false;
+  /* Taken off by hand, today. It beats both claims because it is the newer
      statement and the more specific one: the date says the line is owed, you
-     say not on this day, and tomorrow the date says it again. It beats a mark
-     the same way, by deleting it — a mark being taken off is not a thing that
-     needs recording for the day, because nothing would put it back. */
+     say not on this day, and tomorrow the date says it again. */
   if (e.notToday === t) return false;
   if (e.due === t) return true;
-  /* Marked by hand, or late: both until the line is settled, and then for the
-     rest of the day it was settled on. */
-  if (e.today === true || (!!e.due && e.due < t)) return isLive(e) || settledDay(e) === t;
-  /* A day stamp is the mark as it was written before it stuck, and it expires
-     as it always did rather than being quietly promoted. */
-  return e.today === t;
+  /* Starred, or late: both until the line is settled, and then for the rest of
+     the day it was settled on. */
+  if (e.star || (!!e.due && e.due < t)) return isLive(e) || settledDay(e) === t;
+  return false;
 }
 
 /* Today in three parts: what is on, what is wanted, and what the day came to.
    The live tasks read by deadline exactly as the Journal's do — starred first,
-   then the day, then the order you dragged them into, which puts the overdue
-   at the head of the list without a heading of their own, the orange date on
-   each saying all a heading would — and Done drops both
-   the star and the deadline for the same reasons it does there, reading back
-   from the most recently settled line. */
+   then the day, then the order you dragged them into. Here that first step is
+   doing more than it does there: the star is one of the two things that put a
+   line on this page at all, so what it separates is the work you chose from
+   the work the calendar sent, and the overdue head that second run without a
+   heading of their own, the orange date on each saying all a heading would.
+   Done drops both the star and the deadline for the same reasons it does
+   there, reading back from the most recently settled line. */
 function todayBuckets() {
   const live = new Set(liveBooks().map((b) => b.id));
   const here = db.entries.filter(
@@ -1790,18 +1792,21 @@ function toggleDropped(id) {
   mutate(back ? "Restored" : "Struck out", () => setState(e, back ? "open" : "dropped"));
 }
 
-/* On Today and off it. Putting a line on writes the mark and taking it off
-   deletes it — there is no third state, and no day to stamp it with: the mark
-   says you chose the line, not which morning you chose it on.
+/* On Today and off it. The mark it writes is the star, because the star is what
+   the page reads: putting a line on Today and saying it is the work you mean to
+   be doing are one statement, and they were two marks for as long as it took to
+   notice the page was fuller than the day.
    Putting one on is silent: it is a thing you just did to a line in front of
    you. Taking it off earns a toast, because from Today itself the row goes
    away as you press, and a row that vanishes should leave an Undo behind. */
 /* The sun is whether the line is on Today, not whether you put it there —
    so tapping it off takes the line off the page whatever carried it on.
-   Dropping the hand mark is enough for a line you marked. A line the
-   calendar sent needs saying out loud, because the deadline that put it
-   there is still true and would simply put it there again; `notToday`
-   records that for the day, and nothing touches the deadline itself. */
+   Dropping the star is enough for a line you starred. A line the calendar
+   sent needs saying out loud, because the deadline that put it there is
+   still true and would simply put it there again; `notToday` records that
+   for the day, and nothing touches the deadline itself. A starred line that
+   is also late needs both, which is why the page is asked again after the
+   star comes off. */
 function toggleToday(id) {
   const e = byId(id);
   if (!e || e.type !== "task") return;
@@ -1809,11 +1814,11 @@ function toggleToday(id) {
   buzz(on ? 9 : 7);
   mutate(on ? "Taken off Today" : null, () => {
     if (on) {
-      delete e.today;
+      e.star = false;
       if (onToday(e)) e.notToday = TODAY();
     } else {
       delete e.notToday;
-      e.today = true;
+      e.star = true;
     }
   });
 }
@@ -2269,7 +2274,7 @@ function renderQuestions() {
    own. Then what is wanted, then what the day came to.
    A task lifts and drags here as it does on the Journal, and for the same
    reason: the deadline is still not yours to set, but among the lines a
-   deadline does not separate — the ones you marked by hand, the ones owed on
+   deadline does not separate — the ones you starred, the ones owed on
    the same day — the order is the plan for the day, and this is the page you
    make that plan on. What it writes is the line's own `pos`, the one order a
    line has anywhere, so an afternoon spent arranging the day is not undone by
@@ -2299,18 +2304,16 @@ function renderToday() {
   events.forEach((e) => put(e, { sun: true }));
 
   /* The wanted lines carry the same swipe-open tray as the Journal's live
-     work, since this is the other list you work from, and the same sun.
-     It is not the tautology it looks like: a line reaches this page three
-     ways — you marked it today, it is due today, or it is late — and only
-     the first is a mark you made. So the sun is lit on the lines you chose
-     and unlit on the ones the calendar sent, which is the one thing this
-     page cannot otherwise tell you, and tapping it is how you choose or
-     unchoose. A line held here only by its mark does leave when you take
-     the mark off; that is the honest result, and the sheet has always done
-     the same.
+     work, since this is the other list you work from, and the same sun — lit
+     on every row here, because every row here is on today. It is the way off
+     the page rather than a thing it tells you: what a line came for is said by
+     the star at the end of its words and the date under them, the one starred,
+     the other due today or late. A line held here by its star alone does leave
+     when you take it off; that is the honest result, and the sheet has always
+     done the same.
      The runs a drag stays inside are the star and the due date, the same two
-     the Journal's work draws — so the lines you marked by hand, carrying no
-     date between them, drag end to end. */
+     the Journal's work draws — so the starred lines, carrying no date between
+     them, drag end to end. */
   if (now.length) {
     list.append(bucketHeading("Today", now.length));
     now.forEach((e) =>
@@ -2339,7 +2342,7 @@ function renderToday() {
   if (bare) {
     empty.innerHTML =
       "<b>Nothing on today</b>" +
-      "Open a line and put it on Today, or give it a day it is wanted by.";
+      "Star a line to put it on Today, or give it a day it is wanted by.";
   }
 }
 
@@ -3223,10 +3226,11 @@ composer.addEventListener("submit", (ev) => {
      choose. */
   if (type !== "event") putPage(e, isTodayPage() ? defPage(db.book).id : db.page);
   /* Written on Today, so it is a line you are doing — nothing else would put it
-     there — and it keeps the mark until it is done or taken off, like any marked
-     line. The mark is a claim about work owed, which is the same reason Today
-     writes nothing but tasks: no other kind could carry it. */
-  if (isTodayPage()) e.today = true;
+     there — and the star is what says so, keeping it on the page until it is
+     done or the star comes off, like any starred line. That mark is a claim
+     about work owed, which is the same reason Today writes nothing but tasks:
+     no other kind could carry it. */
+  if (isTodayPage()) e.star = true;
   if (type === "event") e.date = isDate($("#whenDate").value) ? $("#whenDate").value : TODAY();
   /* And how much, the field giving the figure and the segment the direction.
      Whatever is typed is read as a size, so a minus typed into the number is
@@ -3553,18 +3557,13 @@ function openEntry(id, opts = {}) {
       acts.append(dr);
     }
 
-    /* Only a task: an event already carries the day it falls on, and a mark
-       saying "today" beside it would either repeat that or argue with it. */
-    if (e.type === "task") {
-      const on = onToday(e);
-      acts.append(
-        actRow(ICON.today, on ? "On Today" : "Put on Today", () => {
-          toggleToday(id);
-          openEntry(id);
-        }, { on })
-      );
-    }
-
+    /* The star, and no row beside it for the day: on a task this is what puts
+       the line on Today, so a second row offering that would be the same mark
+       under another name. On every other kind it is the lift it has always
+       been, there being no day for it to be a claim on. Taking it off here
+       does not reach for `notToday` the way the sun on the row does — this row
+       is about the mark, and a line still held by its deadline is dismissed
+       from the day you are standing in, on the page that is standing in it. */
     acts.append(
       actRow(ICON.star, e.star ? "Starred" : "Star it", () => {
         mutate(null, () => (e.star = !e.star));
