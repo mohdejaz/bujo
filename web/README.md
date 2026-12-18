@@ -1,7 +1,9 @@
 # bujo
 
 A touch-first bullet journal in four pages. **Today** gathers what this day
-holds, from every notebook at once; tasks sit on a page of the **Journal** and
+holds, from every notebook at once — and the same page reads three other ways,
+showing what is **late**, what is **starred** and what is **coming**; tasks sit
+on a page of the **Journal** and
 may carry a due date; events have a date and live on the **Calendar**; the
 **Index** lists the pages of the notebook and turns to any of them. A page of
 the notebook can also be a **page of notes**, for the things you want to keep
@@ -157,7 +159,9 @@ notebook's own contents, and the way to turn to another of its pages.
 **Today** is the one page that is not about a place at all: every other page
 narrows the journal by where a line lives — which notebook, which page, which
 kind of line — and Today narrows it by *when*, so it reads straight across
-all of them.
+all of them. It is read four ways — the day, **Late**, **Starred** and
+**Soon** — and the four are one deadline and one star told apart rather than
+four new things: see **Today, and the other three readings of it**.
 
 **A task and an event carry their own notes** — open one and write underneath
 it — so the detail behind a thing lives with the thing rather than floating
@@ -191,22 +195,18 @@ set for an event is never the day an amount lands on. The Calendar reads back
 from the furthest day towards the oldest; several events on one day sit
 newest-written first.
 
-**Writing on Today.** Today is on no page, so there is nothing there to say
-what the field writes — and it writes a **task**, which is the one kind of line
-a day is owed. It is **put on Today** as it is written — the same mark the sun
-writes, dated — because standing on this page and answering the question it
-asks is choosing the line for this day. So it lapses tomorrow with every other
-plan for today: if you still want it there, tap the sun then; if it is the
-work, star it. It lands
-on the notebook's **default page of work**: Today belongs to no page, and whichever one the Journal was
-last showing is where you happened to be, not an answer to where the line goes.
-Which notebook it goes to is the one named in the header — on this page that
-button means not what you are reading but where a line you write now will go.
+**You do not write on Today, or on the other three readings of it.** The bar
+at the foot of those pages holds the segment of readings and nothing else — no
+field, no button. Every other page in the app answers *where does this line
+go?* by being somewhere; these four are nowhere, no notebook and no page, so a
+line written on one would have to be sent off to a page you were not looking
+at, and the only honest thing left would be to tell you where it had gone — a
+line you wrote and then had to read a receipt for.
 
-Nothing else can be written here. Anything that is not a task would land on a
-page you are not looking at, and the field would have to tell you where it had
-gone — a line you wrote and then had to read a receipt for. Turning to the page
-is what that is for, and the page is one tap away.
+The marks are the way onto these pages instead, and all three are things you do
+to a line that already exists, on the page it already lives on: **the sun**
+puts it on the day, **the star** says it is the work, **a due date** says when
+it is owed. Write the line on its page, then say which of those it is.
 
 **Gestures.** Tap a line's mark to complete it or, on one already finished,
 to reopen it. Tap the text to open everything else — on a question with no
@@ -343,8 +343,7 @@ end of that row, the light runs the whole width of it with the day standing in
 the middle. Five things land on it: an **event dated today**, a **task due
 today**, an **overdue task** — one whose day has passed and is still open — a
 **starred task**, and a **task you put there by hand**, from whichever page it
-lives on — which includes every task you write while standing on Today itself.
-Nothing else: a line that is not starred, not owed on a day that has come and
+lives on. Nothing else: a line that is not starred, not owed on a day that has come and
 not one you chose for this morning is not on today, which is what keeps the
 page the size of the day. A task you wrote today on some other page is **not**
 here — a notebook is where things are put down, and most of what you put down
@@ -355,7 +354,39 @@ behind them with their dates in orange, then a folded *Done* — what the day
 came to. Nothing between them is named: a heading saying "Today" on the page
 you turned to by tapping the date would only have named what you can see, so a
 hairline closes the events off from the work instead.
-You can also write on it: see **Writing on Today** above.
+Nothing is written here: see **You do not write on Today** above.
+
+**The other three readings.** The segment at the foot of the page — *today ·
+late · starred · soon* — is what you are looking at. It is not four new pages:
+Today's claims are a date that has come, the star, and the day you said so by
+hand, and **Late** and **Starred** are two of those told apart while **Soon**
+is the one claim the day cannot carry, a date that has not come yet. One
+deadline and one star, read four ways.
+
+- **Late** is every open task whose day has gone, the furthest past at the
+  head of it. The dates read in orange, as they do on the day.
+- **Starred** is everything you have starred and not finished — and it is the
+  one page that reads the star as itself rather than as a lift above the lines
+  beside it, so a starred **note** or question is here beside the tasks. An
+  amount is not: a figure is only true inside the running sum it was read in.
+- **Soon** is every open task whose day has not come, under the day it is
+  wanted by — the Calendar's own arrangement, so a row under a heading does not
+  repeat the date above it.
+
+They read across every notebook and page exactly as the day does, and every row
+says where the line lives on the same terms. The **sun** is on every task here,
+and that is the point of standing on one: Late and Soon are where you look to
+decide what today is going to be, so the way a line gets onto the day is under
+the thumb that found it. Nothing here is a bucket and nothing here folds — a
+settled line simply leaves, because a claim is something a line stops making
+once it is done, while a day has a record of what it came to. Nothing drags,
+either: the deadline orders two of them and the third has nothing to say about
+which starred line comes first.
+
+Which reading you are on is yours for the session and nothing is written down —
+there is no such page in the journal file, the way there is no record of a
+group. **Tapping the date always gives you the day**, from any page and from
+any of the other three.
 
 **What carries over, and what does not.** A deadline is a claim on every day
 after it until it is met, so a late task follows you onto Today from whichever
@@ -369,9 +400,7 @@ A line you **put here by hand** is the opposite, and that is the whole of its
 worth: it is here because this morning you decided to get to it, and tomorrow
 that is not true any more, so it falls off. Nothing is swept and nothing is
 rewritten — the day you chose it is the mark itself, and the day turning over
-is what ends the claim. A line written **on Today** carries the same mark and
-goes the same way, for the same reason: answering "what are you doing today?"
-is choosing it for today. A line you want on the page after that says so again:
+is what ends the claim. A line you want on the page after that says so again:
 tap the sun again, star it, or give it a day it is due.
 
 Finished, any of them moves to Today's *Done* and is gone tomorrow. So this
@@ -394,8 +423,7 @@ only among the lines owed on the same day.
 Archived notebooks are left out — archiving is putting a journal away — and so
 are archived pages, one level down and for the same reason.
 
-**Putting a line on Today.** A line written on Today is already there and
-carries the mark for it. For any other, **tap the sun on its row** — or open
+**Putting a line on Today.** **Tap the sun on its row** — or open
 the line and press *Put on Today*, which is the same act, and is the way to it from a search
 or the Index, where a row carries no sun. That asks nothing else of the line:
 no deadline it does not have, no star you did not mean. The mark it writes is
@@ -565,9 +593,8 @@ has a **default page of work**, and a **default page of notes** and **of q&a**
 once it has pages of those kinds. A page about a person and a page of IOU have
 none, because nothing ever lands on either by absence: an observation is
 written on that person's page or not at all, an amount on the page of the
-person it passed between, and Today can write neither. Each is where a line of that kind lands when nothing else says
-where to put it: a task written on Today, a line moved in from another
-notebook, and — for the work — where the notebook opens and where a line that
+person it passed between. Each is where a line of that kind lands when nothing else says
+where to put it: a line moved in from another notebook, and — for the work — where the notebook opens and where a line that
 names no page at all lives. The first page of a
 kind holds the role until you move it: *Make … the default* on any page's
 sheet, where the heading says which kind you are setting. The three do not

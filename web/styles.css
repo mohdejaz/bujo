@@ -283,48 +283,22 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   transition: transform 0.12s;
 }
 .stamp-today:active { transform: scale(0.97); }
-/* The band and the day it holds, on Today only. The press takes the rest of
-   the row and centres its words in it; the row's own right-hand padding is
-   matched to its left so that what the press's mirrored give comes to is a
-   band inset by the same hair at both ends — a highlight running the width of
-   the page has to be square with the page, and 8px against 2px at the far end
-   would lean it. */
-.stamp:has(.stamp-today.is-on) { padding-right: 8px; }
-.stamp-today.is-on {
-  flex: 1 1 auto;
-  justify-content: center;
-  margin-right: -6px;
-}
-/* On Today the tint is the only thing saying so: the tab strip has no tab to
-   light for a page that belongs to no notebook, and the page mark at the far
-   end of the row is hidden there too, so without this the one view that reads
-   every notebook looks exactly like the page you just left. It is the accent
+/* A line under the whole header, on the four readings of the day. It went
+   through two shapes before this one: a band the width of the row with the
+   day centred in it, which moved the date about — left on the Journal, the
+   middle of a painted row here — and then a tint around the words, which held
+   the date still but marked the day rather than the page. What is being said
+   is "you are on the page with no tab", and a tab says that with a line under
+   itself, so this does too. It runs the width of the header because the page
+   is what it marks, and it is drawn inside the row rather than added to it, so
+   nothing below moves when it arrives. */
+.stamp:has(.stamp-today.is-on) { box-shadow: inset 0 -2px 0 var(--accent); }
+/* Why it needs saying at all: the tab strip has no tab to light for a page
+   that belongs to no notebook, and the page mark at the far end of the date's
+   row is hidden there too, so without this the one view that reads every
+   notebook looks exactly like the page you just left. The line is the accent
    the day is already written in, not the tabs' card and lift, because that
-   would make the date the fourth tab after all.
-   It is drawn inside the press rather than on it. The padding above is what
-   makes the day a thumb's worth of target, and it reaches far enough up and
-   down to touch the tabs and the top of the page — invisible while it is only
-   a target, a box wedged between them the moment it is painted. So the tint
-   takes the press's own box and leaves that reach clear, which is also the
-   shape a highlight has: tight to the line, open at both ends.
-   And here the press is the whole row. Today is the one page with nothing in
-   the far end of that row — no page of a notebook to name — so the day has it
-   to spend, and a band the width of the page says "a different kind of page"
-   where a patch the width of two words only tinted a date. The day stands in
-   the middle of it rather than on the page's column, because centred is the
-   one position that reads as belonging to the band and not to the column of
-   lines below: nothing on this page is written on that column anyway — every
-   row here is a line from somewhere else. It does move on arrival, which is
-   the plainest thing the header can say about where you have landed. */
-.stamp-today.is-on::before {
-  content: "";
-  position: absolute;
-  inset: 5px 0;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  /* behind the day and the month, in front of the header's own paper */
-  z-index: -1;
-}
+   would make the date the fourth tab after all. */
 
 .stamp-d {
   flex: none;
@@ -1106,6 +1080,12 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
   :root:not([data-theme="light"]) .send.armed { color: #21140c; }
 }
 .send:active { transform: scale(0.88); }
+/* Gone where the bar at the foot is not a pen: the four readings of the day
+   are read and not written on, so the field and this button leave and the
+   segment of readings is the whole of the row. It needs a rule of its own
+   because .send gives itself a display, and an attribute cannot take back
+   what a class has said. */
+.send[hidden] { display: none; }
 
 /* The row the composer grows above the field: the day on the Calendar, the
    kind of page on the Index. It starts on the same 8px as the field under it,
@@ -1351,19 +1331,20 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 .s-seg button.on { background: var(--card); color: var(--ink); box-shadow: var(--lift-1); }
 .s-seg-wide { margin-left: 0; width: 100%; }
 .s-seg-wide button { flex: 1; min-width: 0; padding: 10px 0; line-height: 1; }
-/* A composer row whose segment is the width of the row rather than a control
-   at the end of it. Naming a page takes five kinds now, and five words sized
-   to themselves walked off the end of a phone at the larger text steps; five
-   equal columns fit at every step, because what they share is the width of
-   the screen rather than the length of the words.
-   That width has to be the whole row, which is why the label stands over the
-   segment here rather than beside it like the Calendar's "on". At the largest
-   text step the label alone took a third of the row, and five columns sharing
-   what was left could not hold "people" — the words ran into one another,
-   which is the same failure one size up from the one this row already fixed
-   once. A label on its own line costs the Index composer a few pixels of
-   height and nothing else. */
-.when-seg { align-items: center; gap: 8px; row-gap: 5px; flex-wrap: wrap; }
+/* A composer row that is a segment and nothing else — the Index's kinds, the
+   readings of the day — rather than a label with a control at the end of it.
+   Naming a page takes five kinds, and five words sized to themselves walked
+   off the end of a phone at the larger text steps; equal columns fit at every
+   step, because what they share is the width of the screen rather than the
+   length of the words.
+   That width is the whole row, which is why these rows carry no label. One
+   standing beside the segment took a third of the row at the largest text
+   step and left five columns that could not hold "people"; one standing over
+   it fit, but only to announce that a row of names is a row of names. The
+   rows that keep a label are the ones whose value cannot speak for itself —
+   the Calendar's "on", the amount, the day on Soon — where the word is the
+   only thing saying what the date is for. */
+.when-seg { align-items: center; }
 .when-seg .s-seg { flex: 1 0 100%; min-width: 0; }
 
 /* The amount in a sheet: which way it went and how much, on one line under

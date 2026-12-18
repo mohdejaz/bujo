@@ -102,9 +102,31 @@
     </main>
 
     <form id="composer" class="composer" autocomplete="off">
+      <!-- Which of the four readings of the day you are on: the day itself,
+           what is behind it, what is starred, what is ahead. It is a filter on
+           the list above and it sets what the field below writes — one
+           statement, the way the Index's row of kinds is — and it lives down
+           here rather than in the header because every character up there is
+           one the notebook's name cannot have. It is all the composer shows
+           there: these four pages are read and not written on, so the field
+           and its button are hidden and the segment is the whole of the row.
+           It carries no label. The four words are the whole of what the row
+           says, and a word standing over them to announce that a row of names
+           is a row of names only takes a line of the screen to say it. The
+           rows that keep a label are the ones whose value cannot speak — a
+           date, a figure — where "on" or "by" is the only thing saying what
+           the day is for. -->
+      <div class="when when-seg" id="lens" hidden>
+        <div class="s-seg s-seg-wide" id="lensSeg">
+          <button type="button" class="on" data-lens="today">today</button>
+          <button type="button" data-lens="late">late</button>
+          <button type="button" data-lens="starred">starred</button>
+          <button type="button" data-lens="soon">soon</button>
+        </div>
+      </div>
       <!-- On the Calendar an event needs the day it falls on, so the composer
-           grows a date field there. It is the first child so it wraps onto its
-           own row above the input rather than squeezing it. -->
+           grows a date field there. It wraps onto its own row above the input
+           rather than squeezing it. -->
       <div class="when" id="when" hidden>
         <label for="whenDate" id="whenLabel">on</label>
         <input type="date" id="whenDate" class="s-field when-date" />
@@ -114,9 +136,11 @@
            grows a second row there, exactly as it grows a date on the
            Calendar and for the same reason. It is not a picker for a line:
            on every page the field below still writes the one kind of thing
-           that page is made of, and this is the page made of pages. -->
+           that page is made of, and this is the page made of pages.
+           Unlabelled, like the lens row and for the same reason: five kinds
+           named in their own words, over a field asking you to name a new
+           page, have already said what the row is. -->
       <div class="when when-seg" id="pageKind" hidden>
-        <label>page of</label>
         <div class="s-seg s-seg-wide" id="kindSeg">
           <button type="button" class="on" data-kind="">tasks</button>
           <button type="button" data-kind="notes">notes</button>
