@@ -380,10 +380,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   padding: 0 12px;
 }
 
-/* A section heading in the list: a day on the Calendar, Today's own bucket,
-   the Done fold on the Journal, and inside Done a day again — the one it was
-   settled on. The Journal's live work has no heading; it is what the page
-   is. */
+/* A section heading in the list: a day on the Calendar, the balance over a
+   page of what is owed, the Done fold on the Journal, and inside Done a day
+   again — the one it was settled on. Neither the Journal's live work nor
+   Today's has a heading; it is what the page is. */
 .sep {
   list-style: none;
   padding: 16px 14px 6px;
@@ -396,14 +396,13 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .sep-day { color: var(--ink-2); }
 .sep-day.is-today { color: var(--accent); }
 .sep-day .sep-n,
-.sep-bucket .sep-n,
 .sep-settled .sep-n { float: right; letter-spacing: 0.04em; color: var(--dim); font-weight: 600; }
-/* The balance standing over a page of what is owed. The heading itself is a
-   bucket heading like Today's — same stroke, same place — but what it carries
-   is the page's whole point rather than a count of the rows beneath it, so
-   the figure is set in the size and weight of a number you read rather than
-   one you glance past. It takes its colour from the sign (.is-plus,
-   .is-minus, below) and nothing here overrides that. */
+/* The balance standing over a page of what is owed. The heading is a plain
+   `.sep` like the rest — same stroke, same place — but what it carries is the
+   page's whole point rather than a count of the rows beneath it, so the figure
+   is set in the size and weight of a number you read rather than one you
+   glance past. It takes its colour from the sign (.is-plus, .is-minus, below)
+   and nothing here overrides that. */
 .sep-bal .sep-amt {
   float: right;
   font-size: 0.875rem;
