@@ -544,14 +544,17 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
      is as narrow as the widest shape in it — so what pays for the tightness
      on the left is the row's own padding, 8px there against 12px at the end,
      where the star and the notes mark are furniture rather than a column.
-     Up and down it is half a rem, which is less than it was. What separates
-     one line from the next here is the rule between them, not the air — so
-     the padding only has to keep the words off that rule and give the row a
-     thumb's worth of height, and every pixel past that is a line of the
-     journal pushed off the bottom of the screen. In `rem` like the words it
-     holds, so a page set larger opens up with them. */
+     Up and down it is 0.38rem, which is a good deal less than it was. What
+     separates one line from the next here is the rule between them, not the
+     air — so the padding only has to keep the words clear of that rule, and
+     every pixel past that is a line of the journal pushed off the bottom of
+     the screen. It is the words that make the row a thumb's worth of target,
+     not the padding: 1.03rem of text at a 1.36 line gives most of the height,
+     and the two things you aim at inside the row — the bullet and the sun —
+     carry hit areas of their own that this does not touch. In `rem` like the
+     words it holds, so a page set larger opens up with them. */
   gap: 5px;
-  padding: 0.5rem 12px 0.5rem 8px;
+  padding: 0.38rem 12px 0.38rem 8px;
   background: var(--paper);
   border-radius: 14px;
   will-change: transform;

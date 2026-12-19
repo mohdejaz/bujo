@@ -2486,19 +2486,26 @@ function renderToday() {
      They carry no heading, for the Journal's reason: naming the stack "Today"
      on the page you reached by tapping the date only told you that the lines
      under the name were the lines you were already looking at, and the count
-     beside it was the size of a day you can see. A hairline stands in for it
-     where the day's events run into the work, exactly as on the Journal,
-     because without one the dated and the undated read as a single stack. */
-  if (now.length) {
-    if (events.length) list.append(el("li", "sep-rule"));
-    now.forEach((e) =>
-      put(e, {
-        tray: true,
-        sun: true,
-        group: "now" + (e.star ? ":star" : "") + (e.due ? ":" + e.due : ""),
-      })
-    );
-  }
+     beside it was the size of a day you can see.
+     And nothing stands between them and the events above, either. A hairline
+     did, on the grounds that the day's fixed points are a different sort of
+     thing from the work — but on this page they are not: both are what today
+     holds, which is the one question the page answers, and a rule across it
+     said there were two answers. On the Journal the rule stays, because there
+     the events are a *read* of the Calendar standing over a page of work that
+     is somewhere else; here they are at home. What tells the two apart is the
+     bullet, which is what the bullet is for: an event rings its dot, so a
+     fixed point of the day is one glance down the column rather than a run
+     fenced off at the top of it. The events still lead — a thing happening at
+     a set hour is not something you reorder around, and nothing in a journal
+     that keeps no times could say where among the work it falls. */
+  now.forEach((e) =>
+    put(e, {
+      tray: true,
+      sun: true,
+      group: "now" + (e.star ? ":star" : "") + (e.due ? ":" + e.due : ""),
+    })
+  );
   /* Done drags within the day it was settled on, as the Journal's does, even
      though there is no heading here to show the day: `pos` and the settled
      stamp share one scale, and a rank carried over from another day would sort

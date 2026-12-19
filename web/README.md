@@ -246,23 +246,24 @@ rows that step in. The mark itself is always the same step from the words it
 belongs to, which is why the sun leads rather than sitting between them.
 
 The sun says whether the line is on Today, not whether you put it there — so
-it is lit on every line of the **Today** page, and tapping it takes that line
-off, whatever carried it on. For a line you put there yourself — by the sun or
-by writing it on that page — lifting your own mark is enough. For one the
-calendar sent — due today, or late — or one you starred, what put it there is
-still true and would simply put it back, so the tap records that you said *not
-today*, and that is all it records: **the deadline and the star are never
-touched**. The dismissal keeps the day it was made, so midnight ends it
-and a line still owed, or still starred, is back tomorrow.
+it is lit on every line of the **Today** page, and on every line of Late,
+Starred and Soon that is already on the day. Tapping it takes the line off,
+whatever carried it on. For a line you put there yourself, lifting your own
+mark is enough. For one **due today**, the deadline is still true and would
+simply put it back, so the tap records that you said *not today*, and that is
+all it records: **the deadline is never touched**. The dismissal keeps the day
+it was made, so midnight ends it — by which time the line is owed by a day
+that has gone, and it is on Late.
 
 **The work has no heading.** Open the Journal and every open task on the page
 is simply there, under the date, in deadline order — naming that pile would
 only have told you the lines under the name were the lines you were already
 reading, and a fold over it would have hidden the one thing you came for.
-Today's events still lead, with a hairline closing them off from the work
-where both are on the page. Today reads the same way, and for the same reason:
-the lines it gathers are simply there, with the hairline under the day's
-events where there are any.
+Today reads the same way, and for the same reason: the lines it gathers are
+simply there. On the Journal a hairline still closes today's events off from
+the work below, because there they are a read of the Calendar standing over a
+page that is somewhere else; on Today they are at home among the work and
+nothing divides them.
 
 **One stack of open work.** There is no second pile for the lines you are not
 getting to yet. A task you have not finished with is a task you have, whatever
@@ -353,11 +354,16 @@ over, in the morning, by thumb. A task you wrote today on some other page is
 you put down you put down to get to later, so a page that gathered all of it
 would be a copy of the journal rather than a plan for the day.
 
-The events lead, under the date stamp that names the day
-they fall on; then the day's work, the dated at its head, then a folded
-*Done* — what the day came to. Nothing between them is named: a heading saying "Today" on the page
-you turned to by tapping the date would only have named what you can see, so a
-hairline closes the events off from the work instead.
+The events lead, under the date stamp that names the day they fall on, and
+the day's work follows them in one list — the dated at its head, then a folded
+*Done*, what the day came to. **Nothing divides the events from the work.**
+Both are what today holds, which is the one question this page answers, and a
+rule across it said there were two answers. What tells them apart is the
+bullet: an event rings its dot, so a fixed point of the day is one glance down
+the column rather than a run fenced off at the top of it. The events still
+lead, because a thing happening at a set hour is not something you reorder
+around. Nothing is named either: a heading saying "Today" on the page you
+turned to by tapping the date would only have named what you can see.
 Nothing is written here: see **You do not write on Today** above.
 
 **The other three readings.** The segment at the foot of the page — *today ·
