@@ -177,8 +177,9 @@ question always name their page — all that changes is where the next one lands
 **Today** is the other, and the sharper one: it is the only page that filters by *when*
 rather than by where, so it reads straight past all three filters above — every
 notebook (bar archived ones) and every page, tasks and events alike — never a
-question, which carries no deadline and no star that could mean a day, because nothing
-on a page of questions is owed on one. That is also why it
+question, which carries no deadline and whose star is a lift rather than a claim on a
+day, because nothing on a page of questions is owed on one. (`starred` is the one
+reading that does take it, and the rest of that paragraph says why.) That is also why it
 has no tab: the tab strip switches between pages *of the notebook*, and Today belongs
 to none, so it is reached by tapping the date in the header instead — the one other
 thing up there that no notebook owns. It is still only a
@@ -204,18 +205,18 @@ were not looking at and then announced, which is a line you wrote and had to rea
 receipt for. The marks are the way in instead, and every one of them is done to a line
 that already exists where it lives: the sun, the star, a due date.
 
-**Three claims put a line on Today**: a date that has come (`due <= t`), `e.star`, and
-`e.today === t`, the day it was put there by hand. Two of the three are the other
-readings: `late` is the date that has gone, `starred` is the star, and `soon` is the
-one claim the day cannot carry — so the four pages are one deadline and one star told
-apart, not four new ideas. **Every one of them is a star or a
-day; none is a flag.** The hand mark was a flag once and the page it filled was every
+**Two claims put a line on Today**: `due === t`, the day it is owed on, and
+`e.today === t`, the day it was put there by hand. **Both are a day, and neither is a
+flag.** It was four claims once and then three; `e.star` and `due < t` were the two
+that went, and they went the day they were given readings of their own. Taking them
+off the day is the whole point of those pages: while they landed here too, the morning
+opened holding last month's slipped deadline and everything ever called important, and
+a page that can never be emptied is a page you stop reading to the end. **Do not put
+them back.** The sun on every row of `late`, `starred` and `soon` is the way across,
+and that it is a *decision each morning* rather than a standing rule is the feature.
+The hand mark was a flag once and the page it filled was every
 morning's choices at once, which is the page nobody reads; as a day it lapses on its
-own, so there is nothing to sweep and nothing to rewrite. It earns a mark separate
-from the star because the other two are claims the *line* makes — it is late, it is
-the work — and a plan for the morning is neither: it is about a line in no hurry that
-was never the work you would have picked, and without it that plan has to be told as
-a deadline the line does not have or a star you did not mean. An old `today: true`
+own, so there is nothing to sweep and nothing to rewrite. An old `today: true`
 from the build where the mark was briefly retired is not a date, so `adopt` drops it
 the way it drops any malformed field.
 `madeDay(e) === t` — the day the line was written — **was a fourth claim and is
@@ -229,19 +230,18 @@ being chosen there rather than by being written anywhere. Do not reinstate the
 it from; `madeDay` now only serves profiles and `amountDay`.
 `onToday` is only ever asked about a task — `e.type !== "task"` returns false straight
 after the event clause — because a star on a note or an amount is the lift it is
-everywhere and not a claim on a day. The first two claims **roll forward**; the hand
-mark does not, and that is its whole worth: a line is on the page the day you chose it
-because you chose it, and tomorrow that is not true, so it goes. It needs no sweep —
-the mark says which day you chose it and the day turning over is what ends it — so the
-page sheds the chosen by the morning and holds the starred and the late by the work.
-All three read `isLive(e) || settledDay(e) === t`, so a line holds the page until it is
-settled and for the rest of the day it was settled on.
+everywhere and not a claim on a day. **Neither claim rolls forward**, which is why the
+page can be emptied: a deadline speaks on the one day it names and is Late's business
+after that, and the hand mark says which day you chose the line, so the day turning
+over ends it. The hand mark reads `isLive(e) || settledDay(e) === t`, so a line you
+chose holds the page until it is settled and for the rest of the day it was settled
+on; `due === t` stands on its own, because a line owed today is owed today whatever
+became of it.
 `e.notToday` is the mirror of `e.today`: the day you took a line *off*. It exists
-because two of the three claims are not the view's to drop — a deadline has to be
-dismissable for the day without `due` being rewritten, and the star says the line is
-the work, which is a fact about the line and not about this morning. So `toggleToday`
+because the deadline is not the view's to drop — a line owed today has to be
+dismissable for the day without `due` being rewritten. So `toggleToday`
 lifts the hand mark first and only then asks whether the line is *still* on, writing
-`notToday` for the claims the hand mark cannot answer — and touching `due` and `star`
+`notToday` only when the deadline is what is holding it — and touching `due` and `star`
 never. Outside
 Search it is the one view that crosses notebooks, so its rows print where a line
 actually lives.
