@@ -337,31 +337,34 @@ four pages of two notebooks to find out what today holds would be a worse
 notebook, not a tidier one. The date carries it rather than a tab: the tabs
 switch between pages *of the notebook*, and Today is the one page that belongs
 to no notebook, so it hangs off the one other thing in the header that belongs
-to none either. It lights while you are on it, the way a tab does — and
-because Today is the one page with no page of a notebook to name at the far
-end of that row, the light runs the whole width of it with the day standing in
-the middle. Five things land on it: an **event dated today**, a **task due
-today**, an **overdue task** — one whose day has passed and is still open — a
-**starred task**, and a **task you put there by hand**, from whichever page it
-lives on. Nothing else: a line that is not starred, not owed on a day that has come and
-not one you chose for this morning is not on today, which is what keeps the
-page the size of the day. A task you wrote today on some other page is **not**
-here — a notebook is where things are put down, and most of what you put down
-you put down to get to later, so a page that gathered all of it would be a
-copy of the journal rather than a plan for the day. The events lead, under the date stamp that names the day
-they fall on; then the day's work, the starred at its head and the overdue
-behind them with their dates in orange, then a folded *Done* — what the day
-came to. Nothing between them is named: a heading saying "Today" on the page
+to none either. It says you are on it with a line under the
+header, the way a tab says it with a line under itself — and it needs to,
+because the tab strip has no tab for a page that belongs to no notebook.
+
+**Three things land on it**: an **event dated today**, a **task due today**,
+and a **task you put there by hand**, from whichever page it lives on. Nothing
+else — and in particular not a **starred** task and not an **overdue** one.
+Those were on it once, and taking them off is what the other readings are for:
+a page that opens holding last month's slipped deadline and everything you ever
+called important is a page you stop reading to the end. They are a tap away on
+**Late** and **Starred**, and the sun on every row there is how one crosses
+over, in the morning, by thumb. A task you wrote today on some other page is
+**not** here either — a notebook is where things are put down, and most of what
+you put down you put down to get to later, so a page that gathered all of it
+would be a copy of the journal rather than a plan for the day.
+
+The events lead, under the date stamp that names the day
+they fall on; then the day's work, the dated at its head, then a folded
+*Done* — what the day came to. Nothing between them is named: a heading saying "Today" on the page
 you turned to by tapping the date would only have named what you can see, so a
 hairline closes the events off from the work instead.
 Nothing is written here: see **You do not write on Today** above.
 
 **The other three readings.** The segment at the foot of the page — *today ·
 late · starred · soon* — is what you are looking at. It is not four new pages:
-Today's claims are a date that has come, the star, and the day you said so by
-hand, and **Late** and **Starred** are two of those told apart while **Soon**
-is the one claim the day cannot carry, a date that has not come yet. One
-deadline and one star, read four ways.
+one deadline and one star, read four ways — the day it is owed on, the day
+after it has gone, the day before it arrives, and the mark with no day in it
+at all.
 
 - **Late** is every open task whose day has gone, the furthest past at the
   head of it. The dates read in orange, as they do on the day.
@@ -381,32 +384,27 @@ the thumb that found it. Nothing here is a bucket and nothing here folds — a
 settled line simply leaves, because a claim is something a line stops making
 once it is done, while a day has a record of what it came to. Nothing drags,
 either: the deadline orders two of them and the third has nothing to say about
-which starred line comes first.
+which starred line comes first. Between them and the day they hold everything
+the day used to hold on its own.
 
 Which reading you are on is yours for the session and nothing is written down —
 there is no such page in the journal file, the way there is no record of a
 group. **Tapping the date always gives you the day**, from any page and from
 any of the other three.
 
-**What carries over, and what does not.** A deadline is a claim on every day
-after it until it is met, so a late task follows you onto Today from whichever
-notebook and page it lives on, and stays until you finish it, strike it out or
-take it off for the day. A starred task carries over on the same terms, and for
-the same reason — it is a line you called the work you mean to be doing, and
-one you starred last week and did not finish is the line most likely to be
-forgotten on a page two notebooks away.
+**What carries over, and what does not.** Nothing does, and that is the point
+of the page. A deadline is a claim on **one** day — the day it names — and when
+that day has gone the line is Late's business, not the morning's. A line you
+**put here by hand** goes the same way: it is here because this morning you
+decided to get to it, and tomorrow that is not true any more, so it falls off.
+Nothing is swept and nothing is rewritten — the day you chose it is the mark
+itself, and the day turning over is what ends the claim. A line you want on the
+page again says so again: tap the sun again, or give it the day it is due.
 
-A line you **put here by hand** is the opposite, and that is the whole of its
-worth: it is here because this morning you decided to get to it, and tomorrow
-that is not true any more, so it falls off. Nothing is swept and nothing is
-rewritten — the day you chose it is the mark itself, and the day turning over
-is what ends the claim. A line you want on the page after that says so again:
-tap the sun again, star it, or give it a day it is due.
-
-Finished, any of them moves to Today's *Done* and is gone tomorrow. So this
-page empties by the work, by what you take off it, by the marks you drop and by
-the morning: what the morning takes is the lines you chose for it and did
-nothing about, and never a line you starred or a day you are late for.
+Finished, either of them moves to Today's *Done* and is gone tomorrow. So this
+page empties by the work, by what you take off it, and by the morning — and
+unlike the three readings beside it, it can be emptied, which is the whole
+reason to open it first.
 
 Because it reads across everything, every row says where the line actually
 lives: the notebook, and the page of it, but only the part you could not have
@@ -431,17 +429,18 @@ no deadline it does not have, no star you did not mean. The mark it writes is
 the size of a day again; if you still want the line there tomorrow, say so
 tomorrow.
 
-To keep one there for longer than a day, **star it** — that is the other mark,
-and it says something different: this is the work you mean to be doing, which
-does not stop being true overnight. A starred line stays on Today until it is
-done, struck out, or the star comes off.
+There is no way to keep one there for longer than a day, and there is not
+meant to be. **Star it** and it says something different and more useful —
+this is the work you mean to be doing, which does not stop being true
+overnight — and it is then on **Starred**, where you will find it tomorrow
+without it filling up the morning in the meantime.
 
-Taking a line off is one gesture whichever mark put it there. If it was your
-own, lifting it is enough. If a deadline or a star is still holding the line,
-the tap records **the day you dismissed it** instead,
-and records nothing else — which is what lets an overdue line be put aside for
-a day without the deadline being rewritten, and a starred one without the star
-coming off. Tomorrow they speak again and that line is back.
+Taking a line off is one gesture whichever claim put it there. If it was your
+own mark, lifting it is enough. If the line is **due today**, the tap records
+**the day you dismissed it** instead, and records nothing else — which is what
+lets a line owed today be put aside without its deadline being rewritten. If
+the day then goes by, the line is on Late tomorrow, which is where a missed day
+belongs.
 
 **Today, at the top of the Journal.** Whatever is on the Calendar for today is
 also printed at the head of the Journal, under the date stamp that names the day, with a
