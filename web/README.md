@@ -49,8 +49,9 @@ through: that is a line you decided against, not a state of the work.
 
 Six kinds of line, and the page you are on decides which you are writing. A
 **task** goes on a page of work in the Journal, newest first, until you drag it
-somewhere else or give it a day it is wanted by. The row prints only its words and that day,
-if it has one; the day the line was written is in its sheet. A row is **one
+somewhere else or give it a day it is wanted by. The row prints only its words,
+that day if it has one, and the day a reminder brings it back on if it is still
+ahead; the day the line was written is in its sheet. A row is **one
 line high whatever is on it** — words longer than the width end in `…` rather
 than wrapping, so what a line costs on the page does not depend on how much
 was typed into it, and the whole of it is one tap away in its sheet. An **event**
@@ -415,10 +416,13 @@ just a due date set early. A deadline is a claim: miss it and the line is Late,
 with its date printed against it from then on. Most of what a notebook holds is
 owed on no day at all — ring the plumber, look at the insurance in March — and
 a reminder is how one of those comes back without being given a deadline it
-never had. Set the day in the line's sheet and nothing happens until it: the
-line stays where it lives, on its own page, looking exactly as it did. On that
-morning it is on Today, and it stays there every morning after until you deal
-with it, because a reminder you were away for is a reminder that failed. **The
+never had. Set the day in the line's sheet and nothing happens until it: the line stays
+where it lives, on its own page, printing **back Sat 21 Nov** under its words
+the way a deadline prints **by** — quiet, never red, since a reminder cannot be
+late. On that morning the line is on Today and the printed day stops, having
+said all it had to say; the lit sun is the cue from then on. It stays on Today
+every morning after until you deal with it, because a reminder you were away
+for is a reminder that failed. **The
 sun is what ends it** — tapping it off spends the reminder outright rather than
 dismissing it for the day, so the page still empties, and asking again means
 naming another day. Nothing rings: the app cannot make your phone buzz, and a

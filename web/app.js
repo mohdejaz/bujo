@@ -2768,10 +2768,10 @@ function whereOf(e) {
   return out.join(" · ");
 }
 
-/* The second line of a row: the day a task is wanted by, and — where the page
-   reads across notebooks — where the line actually lives. Both are optional
-   and either can stand alone, so the row prints nothing at all when it has
-   nothing to add to its own words. The lateness sits on the date rather than
+/* The second line of a row: the day a task is wanted by, the day it is coming
+   back on, and — where the page reads across notebooks — where the line
+   actually lives. All three are optional and any can stand alone, so the row
+   prints nothing at all when it has nothing to add to its own words. The lateness sits on the date rather than
    on the line, because it is the date that is late; the place beside it is
    not news of any colour.
    `day` is how a page that already stands its lines under the day they are
@@ -2779,18 +2779,35 @@ function whereOf(e) {
    where an event under a heading carries no date either. */
 function rowMeta(e, where, day = true) {
   const due = day && e.type === "task" && e.due;
+  /* A reminder still ahead of itself, which is the one state it has that the
+     page cannot otherwise show. Until its day comes a line carrying one looks
+     exactly like a line carrying nothing — it sits where it lives, unmarked,
+     and only the sheet knows — so the day is printed here, where the deadline
+     is, and says the one thing there is to say about it: this is coming back.
+     It stops the morning it arrives. A reminder that has come has said its
+     piece and the line is on Today, which announces it better than a date
+     could; leaving it to print on would be a past day sitting under a line
+     looking like a deadline it missed, which is the one thing a reminder is
+     not. Only on a live line, for the same reason — a reminder cannot bring
+     back a line that is already settled, so saying it would come is untrue. */
+  const back = e.type === "task" && isLive(e) && e.wake && e.wake > TODAY() ? e.wake : "";
   /* The day an amount changed hands, which a page of what is owed prints on
      every row. It is the one list here where the date is part of the line
      rather than a filing of it — a figure with no day against it is a figure
      you cannot check against anything — and it is the day the line says it
      happened on, which is the day it was written unless you said otherwise. */
   const made = e.type === "transaction" ? dayLabel(amountDay(e)) : "";
-  if (!due && !made && !where) return null;
+  if (!due && !back && !made && !where) return null;
   const m = el("span", "row-meta");
   if (due) {
     const late = isLive(e) && e.due < TODAY();
     m.append(el("span", late ? "is-late" : null, `by ${dayLabel(e.due)}`));
   }
+  /* After the deadline, which leads wherever both are true: the day a line is
+     owed by is the claim on it and the reminder only says when you will see it
+     again. Never coloured either — a reminder cannot be late, so it can never
+     take the accent the deadline takes when its day has gone. */
+  if (back) m.append(el("span", null, `back ${dayLabel(back)}`));
   if (made) m.append(el("span", null, made));
   if (where) m.append(el("span", "row-where", safeHtml(where)));
   return m;

@@ -247,8 +247,12 @@ whether the line is still on, rather than writing `notToday` — a dismissal las
 and a reminder does not, so recording one against the other would bring the line back
 every morning after and rebuild the page that cannot be emptied. Asking again means
 naming another day, and that cost is the feature. It is a *reminder and not a
-deadline*, which is the whole reason it is its own field: nothing but `onToday` reads
-it, so a line is never late for one and its date is never printed on a row. Do not
+deadline*, which is the whole reason it is its own field: no reading but Today takes
+it, so a line is never late for one. `rowMeta` is the one other thing that looks —
+printing `back <day>` under the words while the day is still ahead, after the deadline
+and never in the accent — and it stops the morning the reminder arrives, because a past
+day sitting under a line is what a missed deadline looks like and that is the one thing
+a reminder is not. The lit sun is the cue from then on. Do not
 give it a reading of its own, do not let Late or Soon see it, and do not fold it back
 into `due`.
 `e.notToday` is the mirror of `e.today`: the day you took a line *off*. It exists
