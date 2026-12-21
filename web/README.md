@@ -4,7 +4,8 @@ A touch-first bullet journal in four pages. **Today** gathers what this day
 holds, from every notebook at once — and the same page reads three other ways,
 showing what is **late**, what is **starred** and what is **coming**; tasks sit
 on a page of the **Journal** and
-may carry a due date; events have a date and live on the **Calendar**; the
+may carry a due date and a day to be reminded on; events have a date and live
+on the **Calendar**; the
 **Index** lists the pages of the notebook and turns to any of them. A page of
 the notebook can also be a **page of notes**, for the things you want to keep
 rather than do, a **page of q&a**, where you write what you want to know and
@@ -203,10 +204,11 @@ line written on one would have to be sent off to a page you were not looking
 at, and the only honest thing left would be to tell you where it had gone — a
 line you wrote and then had to read a receipt for.
 
-The marks are the way onto these pages instead, and all three are things you do
+The marks are the way onto these pages instead, and all four are things you do
 to a line that already exists, on the page it already lives on: **the sun**
 puts it on the day, **the star** says it is the work, **a due date** says when
-it is owed. Write the line on its page, then say which of those it is.
+it is owed, and **a reminder** says which day to put it back in front of you.
+Write the line on its page, then say which of those it is.
 
 **Gestures.** Tap a line's mark to complete it or, on one already finished,
 to reopen it. Tap the text to open everything else — on a question with no
@@ -342,8 +344,9 @@ to none either. It says you are on it with a line under the
 header, the way a tab says it with a line under itself — and it needs to,
 because the tab strip has no tab for a page that belongs to no notebook.
 
-**Three things land on it**: an **event dated today**, a **task due today**,
-and a **task you put there by hand**, from whichever page it lives on. Nothing
+**Four things land on it**: an **event dated today**, a **task due today**, a
+**task you put there by hand**, and a **task whose reminder has come**, from
+whichever page it lives on. Nothing
 else — and in particular not a **starred** task and not an **overdue** one.
 Those were on it once, and taking them off is what the other readings are for:
 a page that opens holding last month's slipped deadline and everything you ever
@@ -398,14 +401,28 @@ there is no such page in the journal file, the way there is no record of a
 group. **Tapping the date always gives you the day**, from any page and from
 any of the other three.
 
-**What carries over, and what does not.** Nothing does, and that is the point
-of the page. A deadline is a claim on **one** day — the day it names — and when
+**What carries over, and what does not.** Only a reminder does, and nothing
+else, which is the point of the page. A deadline is a claim on **one** day — the day it names — and when
 that day has gone the line is Late's business, not the morning's. A line you
 **put here by hand** goes the same way: it is here because this morning you
 decided to get to it, and tomorrow that is not true any more, so it falls off.
 Nothing is swept and nothing is rewritten — the day you chose it is the mark
 itself, and the day turning over is what ends the claim. A line you want on the
 page again says so again: tap the sun again, or give it the day it is due.
+
+A **reminder** is the one thing that waits for you, and it is why it is not
+just a due date set early. A deadline is a claim: miss it and the line is Late,
+with its date printed against it from then on. Most of what a notebook holds is
+owed on no day at all — ring the plumber, look at the insurance in March — and
+a reminder is how one of those comes back without being given a deadline it
+never had. Set the day in the line's sheet and nothing happens until it: the
+line stays where it lives, on its own page, looking exactly as it did. On that
+morning it is on Today, and it stays there every morning after until you deal
+with it, because a reminder you were away for is a reminder that failed. **The
+sun is what ends it** — tapping it off spends the reminder outright rather than
+dismissing it for the day, so the page still empties, and asking again means
+naming another day. Nothing rings: the app cannot make your phone buzz, and a
+reminder here is a line waiting on the day you open it.
 
 Finished, either of them moves to Today's *Done* and is gone tomorrow. So this
 page empties by the work, by what you take off it, and by the morning — and
@@ -442,7 +459,10 @@ overnight — and it is then on **Starred**, where you will find it tomorrow
 without it filling up the morning in the meantime.
 
 Taking a line off is one gesture whichever claim put it there. If it was your
-own mark, lifting it is enough. If the line is **due today**, the tap records
+own mark, lifting it is enough. If a **reminder** brought it, the tap spends
+the reminder — it has been read, which is all a reminder ever wanted — and the
+line goes back to being an ordinary line on its page. If the line is **due
+today**, the tap records
 **the day you dismissed it** instead, and records nothing else — which is what
 lets a line owed today be put aside without its deadline being rewritten. If
 the day then goes by, the line is on Late tomorrow, which is where a missed day
@@ -709,6 +729,7 @@ journal there is a second row, **Export encrypted**, which writes the sealed
   "entries": [
     { "id": "k3f9a1", "type": "task", "text": "Book the flights",
       "state": "open", "star": true, "due": "2026-10-27",
+      "wake": "2026-10-20",
       "notes": "Check the consulate hours first", "created": 1756000000000 },
     { "id": "k3f9a2", "type": "event", "text": "Flight to Dubai",
       "date": "2026-11-02", "state": "open", "star": false,
@@ -754,7 +775,8 @@ the default.
 `due` is a deadline rather than a day something falls on: optional on a task,
 absent when it has none, and never on a question, a note, an observation or an
 amount — nothing on any of those pages is owed on a day. `star` is one of the
-three things Today reads, `due` another and `today` the third: on a task the
+four things Today reads, `due` another, `today` the third and `wake` the
+fourth: on a task the
 star is both the lift it is everywhere and the mark that holds a line on that
 page for as long as it is the work. `today` is the other half of that pair and
 the lighter one — **the day the line was put on Today**, by the sun or by
@@ -765,7 +787,16 @@ malformed field is: it had already stopped being read.
 `notToday` is its mirror, the day you dismissed a line from the page, which is
 how an overdue or starred one is put aside without its deadline or its star
 being touched: it ends at midnight, because everything it argues with speaks
-again tomorrow. `settled` is when a line was finished or struck out, and is both
+again tomorrow.
+`wake` is **the day you asked for the line back** — a reminder, optional on a
+task and absent when there is none. It is not a deadline and nothing but Today
+reads it: a line is never late for a reminder, and its date is never printed
+against the line. It is also the one claim a day turning over does not end — a
+line whose `wake` has gone by is still on Today, because a reminder you were
+away for is a reminder that failed. What ends it is the sun, which **deletes
+the field** on any day the reminder has put the line in front of you rather
+than writing `notToday`: a dismissal lasts a day and a reminder does not, so
+recording one against the other would bring the line back every morning after. `settled` is when a line was finished or struck out, and is both
 what orders the Done stack, most recent
 first, and the day its heading there prints; it is absent while a line is open,
 and absent as well on a journal written before the field existed — such a line

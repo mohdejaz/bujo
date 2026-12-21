@@ -828,21 +828,26 @@ function adopt(raw, i, books) {
        page for it — so it lands on today rather than vanishing. */
     e.date = isDate(raw.date) ? raw.date : TODAY();
     delete e.time; // an event is placed by its day, never by a clock
-    /* An event already says which day it is on, so the one mark a task can
-       carry for the day — not on this one — would either repeat its date or
-       argue with it. Only a line owed on a day it did not name itself has
-       anything to dismiss, and nothing to be put on a day it is already on. */
+    /* An event already says which day it is on, so every mark a task can
+       carry about a day — on this one, not on this one, back to me on this
+       one — would either repeat its date or argue with it. Only a line owed
+       on a day it did not name itself has anything to dismiss, nothing to be
+       put on a day it is already on, and nothing to be brought back to a day
+       it is standing on. */
     delete e.today;
     delete e.notToday;
+    delete e.wake;
   } else if (isProse(e)) {
     /* None of them is owed on a day. Nothing a deadline brings with it belongs
        to one, and that includes the dismissal, which exists only to argue with
-       a deadline that is not there. The star stays — on these pages it is the
+       a deadline that is not there, and the reminder, which brings a line back
+       to a day — there being no day here for either to be about. The star stays — on these pages it is the
        lift it has always been, and never a claim on a day, because Today reads
        no line but a task. */
     delete e.due;
     delete e.today;
     delete e.notToday;
+    delete e.wake;
     delete e.date;
     delete e.time;
     /* Done is a task's ending. These are struck out when they stop being worth
@@ -860,8 +865,9 @@ function adopt(raw, i, books) {
        put back on its page: open is the only state an amount can be read in,
        and striking one out is how a figure that should never have counted
        stops counting. The hand mark goes with the dismissal: a page read as a
-       sum is not a day's work, and neither mark could ever be true of a line
-       on it.
+       sum is not a day's work, and none of those marks could ever be true of a
+       line on it — the reminder least of all, a figure being a thing that has
+       already happened rather than a thing still to be got to.
        The day it happened on is its own field, because an amount is usually
        written down after the fact — the receipt is in your pocket on Tuesday
        for the dinner on Saturday, and a page that filed it under Tuesday
@@ -877,6 +883,7 @@ function adopt(raw, i, books) {
     delete e.due;
     delete e.today;
     delete e.notToday;
+    delete e.wake;
     delete e.time;
     if (isDate(raw.date) && raw.date !== madeDay(e)) e.date = raw.date;
     else delete e.date;
@@ -905,6 +912,23 @@ function adopt(raw, i, books) {
     else delete e.today;
     if (isDate(raw.notToday)) e.notToday = raw.notToday;
     else delete e.notToday;
+    /* `wake` — the day you asked for the line back. A reminder and not a
+       deadline, which is the whole reason it is its own field and not a second
+       reading of `due`: a deadline is a claim the line makes on a day, so
+       missing one puts the line on Late and prints its date in red for ever
+       after, while a reminder makes no claim at all. Most of what a notebook
+       holds is owed on no day — ring the plumber, look at the insurance in
+       March — and before this the only way to have one of them back in front
+       of you on a chosen morning was to give it a deadline it never had and
+       then be nagged by it.
+       So nothing but Today reads this. A line whose reminder has come is on
+       the day; a line whose reminder has gone by is still on the day, because
+       a reminder you were away for is a reminder that failed, and this is the
+       one of the three a day turning over does not spend. What spends it is
+       the sun — see toggleToday — which is why the page it fills can still be
+       emptied by thumb. */
+    if (isDate(raw.wake)) e.wake = raw.wake;
+    else delete e.wake;
     delete e.date;
     delete e.time;
   }
@@ -1593,9 +1617,10 @@ const todayEvents = () => {
    down. They share everything said above: no place, no notebook, no page, and
    a line written on any of them landing on the default page of work. */
 
-/* A line is on today if it falls on today or you put it there. **Two claims**:
-   the day a line is wanted by, come round at last, and the day you said so by
-   hand.
+/* A line is on today if it falls on today, you put it there, or you asked for
+   it back today. **Three claims**: the day a line is wanted by, come round at
+   last; the day you said so by hand; and the day you set it to come back to
+   you.
    It was four for a while and then three, and what took the other two away was
    giving them pages of their own. A deadline that has gone is Late and a star
    is Starred — both read from every notebook, both a tap from here — and while
@@ -1606,6 +1631,10 @@ const todayEvents = () => {
    now, and the sun on every row of those readings is how a line crosses from
    one to this one — which is a thing you decide in the morning rather than a
    thing the file decides for you.
+   The reminder is the newest of the three and the only one that is not about
+   this morning at all: it is a day you named some other morning for a line to
+   come back on, and it makes no claim on that day the way a deadline does —
+   see `wake` in adopt for why that distinction earns a field of its own.
    What is left is the day itself: what is owed on it, and what you chose for
    it. Neither rolls forward. A deadline is a claim on one day here — the day it
    names — and after that it is Late's business; the hand mark is a *day* and
@@ -1617,7 +1646,15 @@ const todayEvents = () => {
    wherever it had been written — but a notebook is where things are put down,
    and most of what you put down you put down to get to later, so a page that
    gathered all of it was a copy of the journal rather than a plan for the day.
-   Either claim stays while the line is open, or while it was settled today —
+   The reminder is the one exception, and deliberately: it does not lapse at
+   midnight, because a reminder you were away for is a reminder that failed,
+   and a line asked for on Tuesday is still a line you asked for on Thursday.
+   That is the shape the other two are kept away from for good reason, so it
+   has the one way off they do not need: the sun spends it outright instead of
+   dismissing it for the day. A reminder is answered by being read, so the page
+   it fills is still a page you can empty, and a line nobody reads it on comes
+   back for as long as that is true.
+   Any claim stays while the line is open, or while it was settled today —
    finishing it is what the day came to, so it lands in Done with the rest. The
    page empties by the work, by what you dismiss, and by the day turning over,
    and by nothing else. That is why the sun sits on every open row here and on
@@ -1640,6 +1677,11 @@ function onToday(e) {
   /* Or put here by hand today: until the line is settled, and then for the
      rest of the day it was settled on. */
   if (e.today === t) return isLive(e) || settledDay(e) === t;
+  /* Or asked for back on a day that has come — and on every day after it,
+     until the line is settled or the sun spends the reminder. `<=` and not
+     `===` is the whole difference between a reminder and an alarm you slept
+     through. */
+  if (e.wake && e.wake <= t) return isLive(e) || settledDay(e) === t;
   return false;
 }
 
@@ -1927,6 +1969,14 @@ function toggleDropped(id) {
    you starred needs saying out loud, because what put it there is still true
    and would simply put it there again — so the page is asked a second time
    once the mark is off, and `notToday` records the dismissal for the day.
+   A reminder is the one thing it does not merely dismiss but spends. The
+   dismissal lasts a day and a reminder does not, so recording one against the
+   other would put the line back tomorrow and every morning after, which is the
+   page that can never be emptied — the thing Late and Starred were given
+   readings of their own to prevent. A reminder is a question the line asked
+   you and reading it is the answer, so the sun deletes the day outright and
+   the line goes back to being an ordinary line on its page. Asking again means
+   naming another day, which is the right amount of work for saying it again.
    What it does not do is touch the deadline. The day a line is owed by is a
    thing about the line and not about this morning, so a sun that quietly moved
    it would be two marks folded back into one — and the line is not late until
@@ -1941,6 +1991,9 @@ function toggleToday(id) {
   mutate(on ? "Taken off Today" : null, () => {
     if (on) {
       delete e.today;
+      /* Spent before the page is asked again, so a line held by nothing else
+         simply leaves and one still owed today is dismissed for the day. */
+      if (e.wake && e.wake <= TODAY()) delete e.wake;
       if (onToday(e)) e.notToday = TODAY();
     } else {
       delete e.notToday;
@@ -1982,6 +2035,12 @@ const ICON = {
   star: '<svg viewBox="0 0 24 24" class="fill"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.7 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.5l6.6-.9z"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
   cal: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  /* the deadline's own calendar with a line carried forward across it: the day
+     a task comes back to you. Deliberately not a bell — nothing in this app
+     can ring, and a glyph promising a sound it will never make is a worse
+     label than no label. The two rows sit one above the other in the sheet and
+     are meant to read as a pair, which is why it is the same sheet. */
+  wake: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 16h7M12.5 13.5l3 2.5-3 2.5"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>',
   up: '<svg viewBox="0 0 24 24"><path d="M12 20V8M6 13l6-6 6 6M4 4h16"/></svg>',
@@ -3785,6 +3844,36 @@ function openEntry(id, opts = {}) {
       clear.hidden = !e.due;
       dr.append(df, clear);
       acts.append(dr);
+    }
+
+    /* The day the line comes back to you, under the day it is owed by and
+       shaped exactly like it, because the pair is one question asked twice:
+       when is this wanted, and when do you want to see it again. Optional both
+       ways like the deadline, and cleared the same way — and cleared by the
+       sun as well, on any morning the reminder has put the line in front of
+       you, which is the ordinary way one ends. */
+    if (e.type === "task") {
+      const rr = el("div", "s-act", ICON.wake);
+      rr.append(el("span", null, "Remind on"));
+      const rf = el("input", "s-field");
+      rf.type = "date";
+      rf.value = e.wake || "";
+      const rclear = el("button", "s-clear", "Clear");
+      const setWake = (v) => {
+        mutate(null, () => {
+          if (isDate(v)) e.wake = v;
+          else delete e.wake;
+        });
+        rclear.hidden = !e.wake;
+      };
+      rf.onchange = () => setWake(rf.value);
+      rclear.onclick = () => {
+        rf.value = "";
+        setWake("");
+      };
+      rclear.hidden = !e.wake;
+      rr.append(rf, rclear);
+      acts.append(rr);
     }
 
     /* On Today, by hand — the claim on the day that is nobody's but yours, and

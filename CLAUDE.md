@@ -203,11 +203,11 @@ submit handler returns straight away if one ever reaches it. These pages are now
 no notebook, no page — so a line written on one would have to be sent to a page you
 were not looking at and then announced, which is a line you wrote and had to read a
 receipt for. The marks are the way in instead, and every one of them is done to a line
-that already exists where it lives: the sun, the star, a due date.
+that already exists where it lives: the sun, the star, a due date, a reminder.
 
-**Two claims put a line on Today**: `due === t`, the day it is owed on, and
-`e.today === t`, the day it was put there by hand. **Both are a day, and neither is a
-flag.** It was four claims once and then three; `e.star` and `due < t` were the two
+**Three claims put a line on Today**: `due === t`, the day it is owed on,
+`e.today === t`, the day it was put there by hand, and `e.wake <= t`, the day you
+asked for it back. **All three are a day, and none is a flag.** It was four claims once and then three; `e.star` and `due < t` were the two
 that went, and they went the day they were given readings of their own. Taking them
 off the day is the whole point of those pages: while they landed here too, the morning
 opened holding last month's slipped deadline and everything ever called important, and
@@ -230,18 +230,33 @@ being chosen there rather than by being written anywhere. Do not reinstate the
 it from; `madeDay` now only serves profiles and `amountDay`.
 `onToday` is only ever asked about a task — `e.type !== "task"` returns false straight
 after the event clause — because a star on a note or an amount is the lift it is
-everywhere and not a claim on a day. **Neither claim rolls forward**, which is why the
-page can be emptied: a deadline speaks on the one day it names and is Late's business
-after that, and the hand mark says which day you chose the line, so the day turning
-over ends it. The hand mark reads `isLive(e) || settledDay(e) === t`, so a line you
+everywhere and not a claim on a day. **Neither of the first two rolls forward**, which
+is why the page can be emptied: a deadline speaks on the one day it names and is Late's
+business after that, and the hand mark says which day you chose the line, so the day
+turning over ends it. The hand mark reads `isLive(e) || settledDay(e) === t`, so a line you
 chose holds the page until it is settled and for the rest of the day it was settled
 on; `due === t` stands on its own, because a line owed today is owed today whatever
 became of it.
+`e.wake` — **the reminder** — is the one claim that *does* stand past its day, and the
+only one, which is why it is read `<=` and not `===`. It is a day you asked for the
+line back on, and a reminder you were away for is a reminder that failed, so it holds
+the page from that morning on. That is precisely the shape `due < t` and `e.star` were
+taken off the day for, so it is given the one way out they do not need: **the sun
+spends it**. `toggleToday` deletes `wake` outright when it has come, before it asks
+whether the line is still on, rather than writing `notToday` — a dismissal lasts a day
+and a reminder does not, so recording one against the other would bring the line back
+every morning after and rebuild the page that cannot be emptied. Asking again means
+naming another day, and that cost is the feature. It is a *reminder and not a
+deadline*, which is the whole reason it is its own field: nothing but `onToday` reads
+it, so a line is never late for one and its date is never printed on a row. Do not
+give it a reading of its own, do not let Late or Soon see it, and do not fold it back
+into `due`.
 `e.notToday` is the mirror of `e.today`: the day you took a line *off*. It exists
 because the deadline is not the view's to drop — a line owed today has to be
 dismissable for the day without `due` being rewritten. So `toggleToday`
-lifts the hand mark first and only then asks whether the line is *still* on, writing
-`notToday` only when the deadline is what is holding it — and touching `due` and `star`
+lifts the hand mark first, spends any reminder that has come, and only then asks
+whether the line is *still* on, writing `notToday` only when the deadline is what is
+holding it — and touching `due` and `star`
 never. Outside
 Search it is the one view that crosses notebooks, so its rows print where a line
 actually lives.
@@ -250,7 +265,7 @@ actually lives.
 notebook's default page **of work** — and only that one, so a note on its own default
 page still writes the page down: absence has exactly one meaning in the file, and the
 other phone's cached build already reads it that way — `group` for a page under no group, `kind` for a page of work,
-`archived` for a page you have not put away, `due`/`backlog` when they do not apply. This is the migration
+`archived` for a page you have not put away, `due`/`wake`/`backlog` when they do not apply. This is the migration
 strategy, not an optimisation: a journal written before notebooks or pages existed gains
 a record and not one entry is rewritten. Writing an explicit default (`putPage` guards
 this) breaks the invariant that makes old files load untouched.
