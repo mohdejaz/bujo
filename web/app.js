@@ -3864,14 +3864,15 @@ function openEntry(id, opts = {}) {
     }
 
     /* The day the line comes back to you, under the day it is owed by and
-       shaped exactly like it, because the pair is one question asked twice:
-       when is this wanted, and when do you want to see it again. Optional both
+       shaped exactly like it and named to rhyme with it, because the pair is
+       one question asked twice: when is this wanted, and when do you want to
+       see it again. Optional both
        ways like the deadline, and cleared the same way — and cleared by the
        sun as well, on any morning the reminder has put the line in front of
        you, which is the ordinary way one ends. */
     if (e.type === "task") {
       const rr = el("div", "s-act", ICON.wake);
-      rr.append(el("span", null, "Remind on"));
+      rr.append(el("span", null, "Back by"));
       const rf = el("input", "s-field");
       rf.type = "date";
       rf.value = e.wake || "";
