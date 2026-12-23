@@ -228,16 +228,26 @@ a group is a name a page carries. `cleanWho` is the only door one comes in throu
 name `"42"`. `knownWho(book)` derives the sheet's chips from live tasks and that
 notebook's pages about people — nothing stored, nothing to prune — matched without
 case so one person spelled two ways is one chip. The row says it in `rowMeta`,
-leading that line (`Ravi | 21 Nov | work · log`) because it is the one
+leading that line (`Ravi   21 Nov   work · log`) because it is the one
 thing there that is not about a day — **not** as a tag before the words, which was
 tried and took the first line away from what the line actually says. It is the bare
-name, and the row's whole second line is now **divided by a bar and labelled by
+name, and the row's whole second line is **divided by the gap and labelled by
 nothing**: a bare date is the deadline, which is the day nearly every dated line
 carries, and only `back` keeps a word, two bare dates being untellable apart. A
-`with` before the name and a `by` before the deadline were both tried and both went,
-each being a word read on every row to say what its value had already said. The bar
-is a `::before` on `.row-meta > span + span`, so it stays out of the markup, out of a
-screen reader and out of a selection. Never the accent,
+`with` before the name, a `by` before the deadline and a `|` between the pieces were
+all tried and all went — each a fifth thing on the line saying what the gap and the
+values had already said.
+
+**`db.hideWaiting`** is ⋯ → Waiting lines → Hide, the valve `hideLogged` is one shelf
+along: `hiddenWaiting(e)` drops live tasks carrying a `who` from `journalBuckets` and
+`todayBuckets` and from nowhere else. Settled ones stay (the state it names has
+ended), the readings of a claim are untouched (they list lines making a claim, not
+the work in front of you), and **`pendingOn`/`openWorkOn` are untouched on purpose** —
+the Index must go on counting hidden chases or a page full of them would look
+archivable when `canArchive` will refuse. `journalBuckets` returns `held` so the empty
+state can say how many are hidden instead of calling the page empty; that sentence is
+what squares the count with the page, and it is the reason this is a safe thing to
+hide at all. Never the accent,
 which is lateness and nothing else; the bullet stays the dot. The search hit says the same thing in the same place,
 which is why its second line is now joined as HTML — the name has to carry a
 `<mark>`. Delegated lines are **not** penned
