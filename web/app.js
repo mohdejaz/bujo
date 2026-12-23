@@ -123,20 +123,27 @@ const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
 const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MON = "January February March April May June July August September October November December".split(" ");
 
-/* "Sat 21 Nov", with the year only when it isn't this one. Every date in the
-   app reads this way — dd MMM, never "Today" or "Tomorrow", so a line means
-   the same thing whenever you read it back. */
+/* "21 Nov", with the year only when it isn't this one. Every date in the app
+   reads this way — dd MMM, never "Today" or "Tomorrow", so a line means the
+   same thing whenever you read it back.
+   No weekday. It was there for as long as a date was read as a sentence —
+   "Sat 21 Nov" — and what it cost was the width of two more characters on
+   every row carrying a day, in the one line of a row where three things
+   already compete: whose it is, when it is wanted, where it lives. A weekday
+   is a thing you work out from a date when you need it, and you need it on
+   the day you are standing in rather than on every line of the page. That one
+   is still named in full, in the header, which is the one place in the app a
+   date is the thing being read rather than a fact about something else. */
+const dmy = (d) =>
+  `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}` +
+  (d.getFullYear() === new Date().getFullYear() ? "" : ` ${d.getFullYear()}`);
 function dayLabel(s) {
-  const d = parse(s);
-  return (
-    `${DOW[d.getDay()].slice(0, 3)} ${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}` +
-    (d.getFullYear() === new Date().getFullYear() ? "" : ` ${d.getFullYear()}`)
-  );
+  return dmy(parse(s));
 }
 
 /* The same day as a stamp rather than a sentence: "11/05". For a heading that
-   repeats down the page — the days inside Done — where the weekday and the
-   month's name are three words saying what two numbers already say. It is the
+   repeats down the page — the days inside Done — where the month's name is a
+   word saying what a number already says. It is the
    one place in the app a date is not read as dd MMM, and it is still absolute:
    the reason for that rule is that a line should mean the same thing whenever
    it is read back, and a number for the month keeps that promise. The year
@@ -150,14 +157,11 @@ function shortDay(s) {
   );
 }
 
-/* When a line was written, short, for a search hit's metadata line. */
+/* When a line was written, for a search hit's second line. The same shape as
+   every other date, off a stamp rather than a written day — which is the only
+   difference between the two, now that neither names a weekday. */
 function writtenLabel(ms) {
-  if (!Number.isFinite(ms)) return "";
-  const d = new Date(ms);
-  return (
-    `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}` +
-    (d.getFullYear() === new Date().getFullYear() ? "" : ` ${d.getFullYear()}`)
-  );
+  return Number.isFinite(ms) ? dmy(new Date(ms)) : "";
 }
 
 /* ── money ─────────────────────────────────────────────────────────── */
