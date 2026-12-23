@@ -711,6 +711,28 @@ not over the LAN dev server — the same boundary as *Add to Home Screen* and
 offline mode. Safari has had it since 16.4, so iPhones are covered, in the
 browser and installed.
 
+**The timer.** **⋯ → Timer** sets an interval to work in — **15**, **25** or
+**45 minutes** — and the press that picks one starts it. There are no breaks,
+long or short, and no count of how many you have sat through: the whole of it
+is a length and an end. While one is running the time left shows beside the
+date at the top of every page, and tapping that figure opens the menu again,
+where **off** stops it.
+
+When the interval is up you get a two-note chime, a buzz on a phone that has
+one, and *25 minutes up* across the foot of the screen; the figure by the date
+goes with it. Nothing is written down — the timer touches no line, no page and
+no notebook, and Undo has never heard of it.
+
+It is counted from the clock rather than ticked down, so leaving bujo and
+coming back finds it exactly where it should be, and closing the app
+mid-interval and opening it again picks the same interval back up. What it
+cannot do is ring from a sleeping phone: a page the system has frozen runs
+nothing, so an interval that ends while the screen is off is announced the
+next time you look rather than on the minute. **⋯ → Screen → Stay on** is what
+keeps it awake enough to chime on time. The chime also goes through the ringer,
+so a muted iPhone makes no sound — the words and the empty space where the
+figure was are the other two ways it tells you.
+
 **Keys.** `←` `→` switch pages, `/` focuses the composer, `f` searches, `Esc`
 closes a sheet.
 
@@ -725,6 +747,7 @@ journal there is a second row, **Export encrypted**, which writes the sealed
 
 ```json
 { "v": 2, "theme": "auto", "text": 1, "awake": false, "view": "today",
+  "timer": { "mins": 25, "end": 1756000900000 },
   "books": [{ "id": "b1", "name": "bujo" }],
   "book": "b1",
   "pages": [{ "id": "p1", "book": "b1", "name": "log" },
@@ -750,6 +773,14 @@ journal there is a second row, **Export encrypted**, which writes the sealed
       "created": 1756000000003 }
   ]}
 ```
+
+`timer` is an interval still running, and **absent unless one is** — which it
+is in nearly every file, because it only lasts minutes. What is stored is the
+*end*, as a stamp, rather than how much is left: the countdown is worked out
+from the clock each tick, so it cannot drift and it survives a reload. One
+that has already run out when the journal loads is dropped without a word —
+the app was not open to ring it, so announcing it on the way in would be a lie
+about the moment.
 
 `state` is `open`, `done` or `dropped`. `type` is `task`, `event`, `note`,
 `question`, `observation` or `transaction` — nothing else, and only a `task`
