@@ -228,12 +228,13 @@ a group is a name a page carries. `cleanWho` is the only door one comes in throu
 name `"42"`. `knownWho(book)` derives the sheet's chips from live tasks and that
 notebook's pages about people — nothing stored, nothing to prune — matched without
 case so one person spelled two ways is one chip. The row says it in `rowMeta`,
-leading that line (`with Ravi · by Sat 21 Nov · work · log`) because it is the one
+leading that line (`Ravi · by 21 Nov · work · log`) because it is the one
 thing there that is not about a day — **not** as a tag before the words, which was
-tried and took the first line away from what the line actually says. `with` and not
-"Who" for the reason the deadline is `by` and not "Due by": a sheet row is labelled
-and a row of the journal is a phrase. Never the accent, which is lateness and nothing
-else; the bullet stays the dot. The search hit says the same thing in the same place,
+tried and took the first line away from what the line actually says. It is the bare
+name: `by` and `back` are there because a date alone cannot say which of the two it
+is, and a name needs no such word, being the only thing on that line that is not a
+date or a page. A `with` was tried there too and went the same way. Never the accent,
+which is lateness and nothing else; the bullet stays the dot. The search hit says the same thing in the same place,
 which is why its second line is now joined as HTML — the name has to carry a
 `<mark>`. Delegated lines are **not** penned
 off on the Journal or on Today — splitting them would overrule the one ordering tier
@@ -366,12 +367,16 @@ cached one. Pushes to `main` touching `web/` deploy to GitHub Pages automaticall
   *why* a thing is the way it is, not what the line does. Removing or changing a feature
   means rewriting the comments around it, not just the code — a stale comment here is a
   worse defect than a stale line. Match the density and voice of the surrounding file.
-- **Dates read `dd MMM`** everywhere ("Sat 21 Nov"), never "Today"/"Tomorrow"/
-  "Yesterday", so a line means the same thing whenever it is read back. The one
-  exception is the day headings inside the Journal's Done fold, which read
-  `MM/dd` (`shortDay`) because there the date is a stamp repeating down the page
-  rather than a day being named. Still absolute, which is the half of the rule
-  that carries the reasoning.
+- **Dates read `dd MMM`** everywhere ("21 Nov"), with **no weekday** and never
+  "Today"/"Tomorrow"/"Yesterday", so a line means the same thing whenever it is read
+  back. `dmy` is the one place that shape lives and `dayLabel`/`writtenLabel` are its
+  two doors. A weekday is worked out from a date when it is wanted, and it is wanted
+  on the day you are standing in rather than on every row — so the **header stamp**
+  keeps its `Wed`, being the one place in the app where a date is the thing being read
+  rather than a fact about something else. There is one other exception: the day
+  headings inside the Journal's Done fold read `MM/dd` (`shortDay`) because there the
+  date is a stamp repeating down the page rather than a day being named. Still
+  absolute, which is the half of the rule that carries the reasoning.
 - **Portrait, one thumb, phone widths.** The layout is portrait-locked by design. The
   notebook's 5-character name cap is the feature, not a limit to work around: it shares
   the header row with three tabs and a menu, and a tab that gets truncated is not a tab.

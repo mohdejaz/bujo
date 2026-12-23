@@ -311,7 +311,7 @@ day each line was settled on.
 most recent first, with each day's own heading and how many lines it holds.
 The date reads short there — `11/05`, and `11/05/2025` once it is not this
 year — because it is a stamp repeating down the page rather than a day being
-named; everywhere else in the app a date still reads `Sat 21 Nov`. Within a
+named; everywhere else in the app a date still reads `21 Nov`. Within a
 day the lines read back from the one settled last, the order the day actually
 went in. A line finished before the app recorded settling dates is filed under
 the day it was written, which is where it already sorted.
@@ -337,17 +337,18 @@ detail, the questions behind it. Strike a line out when it stops being worth
 keeping; delete it when it was never worth writing.
 
 **Waiting on somebody.** Not every task on a page of work is yours to do.
-Open a line and put a name under *Who*, and the row says **with Ravi** under
-its words, where a deadline and a line's address already go:
+Open a line and put a name under *Who*, and the row says it under its words,
+where a deadline and a line's address already go:
 
 > chase the signed SOW
-> `with Ravi · by Mon 14 Dec · work · log`
+> `Ravi · by 14 Dec · work · log`
 
-The name is the whole of the mark — there is no second glyph to learn, and the
-bullet stays the dot it is on every task. It reads `with Ravi` for the reason
-the deadline reads `by Mon 14 Dec` rather than *Due by*: the sheet's rows are
-labelled and a row of the journal is a phrase. It leads that line, being the
-one thing on it that is not about a day. The words themselves keep the first
+The name is the whole of the mark — there is no second glyph to learn, no word
+before it, and the bullet stays the dot it is on every task. A deadline needs
+its *by* because a date on its own does not say which of the two days a line
+can carry it is; a name needs nothing, being the only thing on that line that
+is not a date or a page. It leads the line, being the one thing on it that is
+not about a day. The words themselves keep the first
 line to themselves, so a page of work still scans down its left edge as a list
 of what there is to do, and everything said *about* a line stands under it in
 one place rather than two.
@@ -466,7 +467,7 @@ with its date printed against it from then on. Most of what a notebook holds is
 owed on no day at all — ring the plumber, look at the insurance in March — and
 a reminder is how one of those comes back without being given a deadline it
 never had. Set the day in the line's sheet and nothing happens until it: the line stays
-where it lives, on its own page, printing **back Sat 21 Nov** under its words
+where it lives, on its own page, printing **back 21 Nov** under its words
 the way a deadline prints **by** — quiet, never red, since a reminder cannot be
 late. On that morning the line is on Today and the printed day stops, having
 said all it had to say; the lit sun is the cue from then on. It stays on Today
@@ -738,7 +739,7 @@ on. A hit jumps to the page the line lives on, and to the right page of the
 right notebook.
 
 A name counts as a word in the line, so searching a person finds everything
-you are waiting on them for — and a hit says `with Ravi` on its second line
+you are waiting on them for — and a hit prints the name on its second line
 the way the row does, with the match lit, so a hit on a name is a hit you can
 see.
 

@@ -123,20 +123,27 @@ const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
 const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MON = "January February March April May June July August September October November December".split(" ");
 
-/* "Sat 21 Nov", with the year only when it isn't this one. Every date in the
-   app reads this way — dd MMM, never "Today" or "Tomorrow", so a line means
-   the same thing whenever you read it back. */
+/* "21 Nov", with the year only when it isn't this one. Every date in the app
+   reads this way — dd MMM, never "Today" or "Tomorrow", so a line means the
+   same thing whenever you read it back.
+   No weekday. It was there for as long as a date was read as a sentence —
+   "Sat 21 Nov" — and what it cost was the width of two more characters on
+   every row carrying a day, in the one line of a row where three things
+   already compete: whose it is, when it is wanted, where it lives. A weekday
+   is a thing you work out from a date when you need it, and you need it on
+   the day you are standing in rather than on every line of the page. That one
+   is still named in full, in the header, which is the one place in the app a
+   date is the thing being read rather than a fact about something else. */
+const dmy = (d) =>
+  `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}` +
+  (d.getFullYear() === new Date().getFullYear() ? "" : ` ${d.getFullYear()}`);
 function dayLabel(s) {
-  const d = parse(s);
-  return (
-    `${DOW[d.getDay()].slice(0, 3)} ${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}` +
-    (d.getFullYear() === new Date().getFullYear() ? "" : ` ${d.getFullYear()}`)
-  );
+  return dmy(parse(s));
 }
 
 /* The same day as a stamp rather than a sentence: "11/05". For a heading that
-   repeats down the page — the days inside Done — where the weekday and the
-   month's name are three words saying what two numbers already say. It is the
+   repeats down the page — the days inside Done — where the month's name is a
+   word saying what a number already says. It is the
    one place in the app a date is not read as dd MMM, and it is still absolute:
    the reason for that rule is that a line should mean the same thing whenever
    it is read back, and a number for the month keeps that promise. The year
@@ -150,14 +157,11 @@ function shortDay(s) {
   );
 }
 
-/* When a line was written, short, for a search hit's metadata line. */
+/* When a line was written, for a search hit's second line. The same shape as
+   every other date, off a stamp rather than a written day — which is the only
+   difference between the two, now that neither names a weekday. */
 function writtenLabel(ms) {
-  if (!Number.isFinite(ms)) return "";
-  const d = new Date(ms);
-  return (
-    `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}` +
-    (d.getFullYear() === new Date().getFullYear() ? "" : ` ${d.getFullYear()}`)
-  );
+  return Number.isFinite(ms) ? dmy(new Date(ms)) : "";
 }
 
 /* ── money ─────────────────────────────────────────────────────────── */
@@ -2967,9 +2971,13 @@ function whereOf(e) {
    not news of any colour.
    The person leads, because it is the one of them that is not about a day:
    whose the line is, then when it is wanted, then when you want it back —
-   the order the sheet asks for them in. It reads `with Ravi` for the reason
-   the deadline reads `by Sat 21 Nov` rather than "Due by": the sheet's rows
-   are labelled and a row of the journal is a phrase. The words stay the whole
+   the order the sheet asks for them in. It is the bare name and no word
+   before it. The deadline needs its `by` because a date on its own says
+   nothing about which of the two days a line can carry it is, and the
+   reminder needs its `back` for the same reason; a name needs nothing,
+   being the only thing on the line that is not a date or a page. `with`
+   stood there for a day and was a word read on every delegated row to say
+   what the name had already said. The words stay the whole
    of the first line, where the scan is, and everything said *about* a line
    stands under it in one place rather than two.
    `day` and `who` are how a page that already stands its lines under one of
@@ -2999,10 +3007,10 @@ function rowMeta(e, where, day = true, who = true) {
   /* A settled line keeps it, unlike the reminder above: whose hands a thing
      was in is part of what the line came to, where a reminder that cannot
      fire any more is only a day nothing will happen on. */
-  const with_ = who && e.who ? e.who : "";
-  if (!with_ && !due && !back && !made && !where) return null;
+  const held = who && e.who ? e.who : "";
+  if (!held && !due && !back && !made && !where) return null;
   const m = el("span", "row-meta");
-  if (with_) m.append(el("span", null, `with ${with_}`));
+  if (held) m.append(el("span", null, safeHtml(held)));
   if (due) {
     const late = isLive(e) && e.due < TODAY();
     m.append(el("span", late ? "is-late" : null, `by ${dayLabel(e.due)}`));
@@ -5212,7 +5220,7 @@ function openSearch() {
            `<mark>`: you searched a person, and a hit with nothing lit in it
            reads as a hit on nothing. */
         const where = [
-          e.who ? `with ${mark(e.who, term)}` : null,
+          e.who ? mark(e.who, term) : null,
           /* An amount leads with the figure. It is half of what the line says
              — "dinner" on its own is not the line you were looking for — and
              the hit has no column to print it in the way its own page does. */
