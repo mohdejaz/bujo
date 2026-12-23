@@ -1310,6 +1310,20 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
   transition: background 0.14s;
 }
 .s-act:active { background: var(--hair-2); }
+/* A row that *is* the button keeps its 13px. There is no rule under it doing
+   the separating the way there is on the journal, and nothing inside it
+   carrying a hit area of its own the way the bullet and the sun do, so here
+   the padding is the target and 37px of row would be a worse press than a
+   fuller menu is a read.
+   A row that only *holds* a segment is the other thing. The pills are their
+   own 34px of target, the row around them answers no press at all, and the
+   13px above and below was air wrapped round a control that had already paid
+   for itself — the segment rows stood 66px tall for a 34px thing to aim at.
+   Six, and the menu comes back inside one screen at the first two text steps:
+   it was 84px past the card's ceiling at the default, which put the footer
+   that names the build — the one line you read to tell which build a phone is
+   running — below the fold on every phone, every time. */
+.s-act:has(.s-seg) { padding-top: 6px; padding-bottom: 6px; }
 /* a label can now be a page name of any length, so it trails off instead of
    wrapping under the icon or shoving the key at the end off the row */
 .s-act > span:not(.k) {
@@ -1377,14 +1391,18 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 .s-book-edit svg { width: 1.125rem; height: 1.125rem; }
 .s-bookname { font-weight: 700; }
 
-.s-block { padding: 10px 8px 14px; }
+/* The same cut a tier up, for the same reason: a block is a label with its
+   control standing under it — pills, a figure, a name — and the label is not
+   a thing you press, so the air over it, under the control and between the
+   two was all being paid for by the rows further down the sheet. */
+.s-block { padding: 4px 8px 8px; }
 .s-block-h {
   display: flex;
   align-items: center;
   gap: 13px;
   font-size: 1rem;
   font-weight: 500;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 .s-block-h svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--dim); }
 
