@@ -760,31 +760,22 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   to { text-decoration-color: currentColor; }
 }
 /* under a task's words: whose the line is, the day it is due, the day it is
-   coming back, where it lives. The pieces are divided by a bar rather than by
-   a gap alone — a run of facts set in one size and one colour reads as one
-   phrase without something between them, and "Asha 14 Dec work · log" is a
-   phrase nobody wrote. The bar is drawn in and not typed: it is furniture
-   between the words rather than a word, so it stays out of the markup, out of
-   what a screen reader says and out of what a selection copies. It is set
-   lighter than the facts it divides, because a rule that competes with them
-   is a fourth thing to read. The middot inside the address is the level
-   below — the bar divides facts, the middot divides a notebook from its
-   page. */
+   coming back, where it lives. The pieces are divided by the gap and by
+   nothing else. A bar was tried between them and went: at this size, in this
+   colour, a glyph standing between four short facts is a fifth thing on the
+   line, and the eye was already finding the breaks without it. The gap is
+   wider than a word space for that reason — it is doing the dividing on its
+   own. The middot inside the address is the level below, and the only
+   punctuation left here: the gap divides facts, the middot divides a
+   notebook from its page. */
 .row-meta {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
   margin-top: 3px;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--dim);
-}
-.row-meta > span + span::before {
-  content: "|";
-  margin-right: 7px;
-  color: var(--dim);
-  opacity: 0.5;
-  font-weight: 400;
 }
 /* the lateness is the date's, not the line's — the place beside it on Today
    is not news of any colour */

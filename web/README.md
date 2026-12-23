@@ -341,7 +341,7 @@ Open a line and put a name under *Who*, and the row says it under its words,
 where a deadline and a line's address already go:
 
 > chase the signed SOW
-> `Ravi | 14 Dec | work · log`
+> `Ravi    14 Dec    work · log`
 
 The name is the whole of the mark — there is no second glyph to learn, no word
 before it, and the bullet stays the dot it is on every task. It leads that
@@ -351,8 +351,8 @@ line to themselves, so a page of work still scans down its left edge as a list
 of what there is to do, and everything said *about* a line stands under it in
 one place rather than two.
 
-Everything on that line is divided by a bar and labelled by nothing: **a bare
-date is the deadline**, because that is the day nearly every dated line
+Everything on that line is divided by the gap and labelled by nothing: **a
+bare date is the deadline**, because that is the day nearly every dated line
 carries. Only the reminder keeps a word — `back 21 Nov` — since two bare dates
 on one row could not be told apart, and the one worth spelling out is the
 rarer of the two.
@@ -749,6 +749,21 @@ see.
 
 **Logged lines** can be hidden wholesale from **⋯ → Logged lines**, which is
 the pressure valve for an endless page.
+
+**Waiting lines** have one of their own, directly under it: **⋯ → Waiting
+lines → Hide** takes every open task with a name on it off the Journal and off
+Today, leaving your own work. It is the same valve one shelf along — a page of
+work gets too long either because of what is finished on it or because of what
+is not yours — and nothing is lost by it, which is what makes it safe: every
+line it hides is on **who**, under the name of whoever is holding it. Finished
+lines are left alone, because a chase that came back is not waiting on anybody
+any more.
+
+The **Index** keeps counting them, and that is on purpose: a line somebody
+else is holding is still work left on the page, so the number goes on saying
+so and a page full of hidden chases still cannot be archived. A page that is
+bare only because of this says which — it tells you how many are hidden rather
+than calling itself empty.
 
 **Keeping the screen awake.** **⋯ → Screen → Stay on** holds the display lit
 while bujo is open and in front of you — for the afternoon you are working off

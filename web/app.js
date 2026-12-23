@@ -667,6 +667,7 @@ function fresh() {
     theme: "auto",
     text: 1,
     hideLogged: false,
+    hideWaiting: false,
     awake: false,
     view: "today",
     books: [first],
@@ -1175,6 +1176,7 @@ function normalise(raw) {
   if (!["auto", "light", "dark"].includes(raw.theme)) raw.theme = "auto";
   if (!Number.isFinite(raw.text)) raw.text = 1;
   raw.hideLogged = !!raw.hideLogged;
+  raw.hideWaiting = !!raw.hideWaiting;
   raw.awake = !!raw.awake;
   /* The timer is a moment and not a setting, so what is kept is the absolute
      end of it: the countdown is worked out from the clock on every tick rather
@@ -1495,6 +1497,36 @@ const isTodayPage = () => isLensView() && S.lens === "today";
 /* ── selecting what a page shows ───────────────────────────────────── */
 
 const isLive = (e) => e.state === "open";
+/* Whether a line is kept off the two pages that list your own work — the
+   Journal and the day — by **⋯ → Waiting lines → Hide**. It is the valve
+   `hideLogged` is, one shelf along: that one hides what is finished and this
+   one hides what is not yours, and both exist because the one thing a page of
+   work cannot be is too long to read to the end.
+   Only a *live* line is hidden. A chase that came back is not waiting on
+   anybody any more — the state this switch names has ended — and the Done
+   fold is a record of what happened rather than a list of what there is to
+   do, which is what this valve is about.
+   Nothing is lost by hiding one, which is the whole reason it is safe: every
+   line this takes off the page is gathered on `who`, one tap away, under the
+   name of the person holding it. The readings of a claim are left alone —
+   Late, Star and Soon list the lines making a claim rather than the work in
+   front of you, and a deadline is a deadline whoever is holding the line.
+   `pendingOn` and `openWorkOn` are left alone too, so the Index goes on
+   counting every open line and a page full of hidden chases still cannot be
+   archived. That is deliberate and it is the one place the number and the
+   page are allowed to disagree: the count answers "is there work left here",
+   a line somebody else is holding *is* work left, and the archive rule has to
+   go on reading straight off the Index. What squares it for the reader is
+   `renderJournal`'s empty state, which says how many are hidden rather than
+   calling the page empty. */
+const hiddenWaiting = (e) => db.hideWaiting && isLive(e) && !!e.who;
+/* And what an empty page says when the switch is why it is empty. Both pages
+   that hide lines say it in the same words, because it is the same thing that
+   happened to them and the reader should not have to notice it twice. */
+const heldWords = (n) =>
+  `${n === 1 ? "One line is" : n + " lines are"} hidden by ⋯ → Waiting lines. ` +
+  `${n === 1 ? "It is" : "They are"} on who, under the name of whoever is holding ` +
+  `${n === 1 ? "it" : "them"}.`;
 /* What the Journal shows is whatever the page it is reading is written in:
    the pages of work hold tasks, a page of questions holds questions. It was
    only ever
@@ -1537,7 +1569,8 @@ const byDeadline = (a, b) =>
    line settled last — the order it actually happened in, unless you have
    dragged one somewhere else. */
 function journalBuckets() {
-  const tasks = mine().filter(onJournal).filter(onPage);
+  const all = mine().filter(onJournal).filter(onPage);
+  const tasks = all.filter((e) => !hiddenWaiting(e));
   const star = (a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0);
   return {
     progress: tasks
@@ -1546,6 +1579,11 @@ function journalBuckets() {
     done: db.hideLogged
       ? []
       : tasks.filter((e) => !isLive(e)).sort((a, b) => rankOf(b) - rankOf(a)),
+    /* How much open work the switch above is keeping off this page, so a page
+       that is bare only because of it can say so rather than call itself
+       empty. It is counted here because this is where the filtering happens
+       and the alternative was the render running the same pass again. */
+    held: all.length - tasks.length,
   };
 }
 
@@ -1947,10 +1985,14 @@ function todayBuckets() {
     star(a, b) || (isLive(b) ? 1 : 0) - (isLive(a) ? 1 : 0) || b.created - a.created;
   const task = (f) =>
     here
-      .filter((e) => e.type === "task" && f(e))
+      .filter((e) => e.type === "task" && !hiddenWaiting(e) && f(e))
       .sort((a, b) => star(a, b) || byDeadline(a, b) || rankOf(b) - rankOf(a));
   const shown = (e) => !db.hideLogged || isLive(e);
   return {
+    /* As on the Journal, and for the reason given there: a day that is empty
+       only because the switch is on has to say so rather than report a clear
+       morning you have not got. */
+    held: here.filter(hiddenWaiting).length,
     events: here.filter((e) => e.type === "event").filter(shown).sort(byAge),
     now: task(isLive),
     done: db.hideLogged
@@ -2369,7 +2411,7 @@ function renderJournal() {
   list.textContent = "";
 
   const today = todayEvents();
-  const { progress, done } = journalBuckets();
+  const { progress, done, held } = journalBuckets();
 
   /* Today's events lead the page, directly under the date stamp that names the
      day they fall on — so they read as that heading's content and need no
@@ -2427,9 +2469,18 @@ function renderJournal() {
   if (bare) {
     /* The page says its own name: with several in a notebook, "empty" on its
        own leaves you wondering which one you are looking at. */
-    empty.innerHTML =
-      `<b>${safeHtml(curPage().name)} is empty</b>` +
-      "Write a task below. It needs no date — that is what the Calendar is for.";
+    /* And it does not say "empty" when it is not. A page whose whole open
+       list is somebody else's to carry is being hidden, not empty, and
+       telling you to write a task on it would be answering a question you did
+       not ask with work you do not need. So it says what is there and where
+       the switch is.
+       The logged lines want no such sentence, which is the difference between
+       the two valves: what they hide is finished, so a page holding nothing
+       else really has no work left on it. */
+    empty.innerHTML = held
+      ? `<b>${safeHtml(curPage().name)} is all with other people</b>` + heldWords(held)
+      : `<b>${safeHtml(curPage().name)} is empty</b>` +
+        "Write a task below. It needs no date — that is what the Calendar is for.";
   }
 }
 
@@ -2705,7 +2756,7 @@ function renderToday() {
   const list = $("#list");
   list.textContent = "";
 
-  const { events, now, done } = todayBuckets();
+  const { events, now, done, held } = todayBuckets();
 
   /* Every row says where it lives: this is the one page that reads across
      notebooks, so a line without its address here would be anonymous. A row
@@ -2775,10 +2826,11 @@ function renderToday() {
   const bare = !events.length && !now.length && !done.length;
   empty.hidden = !bare;
   if (bare) {
-    empty.innerHTML =
-      "<b>Nothing on today</b>" +
-      "Tap the sun on a line to put it here for the day, or give it the day " +
-      "it is wanted by. Late, Star and Soon are below.";
+    empty.innerHTML = held
+      ? "<b>Today is all with other people</b>" + heldWords(held)
+      : "<b>Nothing on today</b>" +
+        "Tap the sun on a line to put it here for the day, or give it the day " +
+        "it is wanted by. Late, Star and Soon are below.";
   }
 }
 
@@ -2971,10 +3023,9 @@ function whereOf(e) {
    not news of any colour.
    The person leads, because it is the one of them that is not about a day:
    whose the line is, then when it is wanted, then when you want it back —
-   the order the sheet asks for them in. The pieces are divided by a rule
-   (see `.row-meta` in the CSS) rather than by a word apiece: a bar costs the
-   width of a character and says "and another thing" everywhere on the line,
-   where a word has to be read and then set aside.
+   the order the sheet asks for them in. The pieces are divided by the gap
+   between them and by nothing else — no word apiece and no glyph either; see
+   `.row-meta` in the CSS for what a bar between them cost.
    Only the reminder keeps a word, and that is the whole of the rule here —
    **a bare date is the deadline**, the same trick absence plays everywhere
    else in this app. A deadline is the day nearly every dated line carries,
@@ -4458,6 +4509,33 @@ function openMenu() {
       )
     );
 
+    /* And the lines somebody else is holding, directly under it, because the
+       two are one switch asked twice: a page of work is too long either
+       because of what is finished on it or because of what is not yours, and
+       these are the two valves for it.
+       It is in the menu and not on the page for the reason the other is. The
+       Journal's own bar at the foot is the pen — the one place in the app you
+       write a line — and a segment standing there would be taking the field
+       away to hold a mode. The menu is where you would go looking for a thing
+       you had turned on, which is the only honest home for a filter that
+       outlives the session. */
+    acts.append(
+      segRow(
+        ICON.who,
+        "Waiting lines",
+        [
+          [false, "Show"],
+          [true, "Hide"],
+        ],
+        !!db.hideWaiting,
+        (v) => {
+          db.hideWaiting = v;
+          save();
+          render();
+        }
+      )
+    );
+
     /* No row for notebooks or pages: both already have a door on the header —
        the notebook button names the one you are in, the Index is a tab — and a
        second door behind the menu would only be a longer way round to it. */
@@ -5243,21 +5321,15 @@ function openSearch() {
                   ? dayLabel(e.due)
                   : writtenLabel(e.created)
           ),
-          /* The notebook and the page are one piece here, as they are in a
-             row's own `whereOf`: the bar divides the facts about a line and
-             the middot divides an address, so a hit reads exactly as the row
-             it will take you to. */
-          safeHtml(
-            [
-              bookOf(e) !== db.book ? bookName(bookOf(e)) : null,
-              e.type !== "event" && pageOf(e) !== db.page ? pageName(pageOf(e)) : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")
-          ) || null,
+          bookOf(e) !== db.book ? safeHtml(bookName(bookOf(e))) : null,
+          e.type !== "event" && pageOf(e) !== db.page ? safeHtml(pageName(pageOf(e))) : null,
         ]
           .filter(Boolean)
-          .join(" | ");
+          /* A hit's own line keeps the middot, where a row's uses the gap: a
+             row has the width of the page to spread four facts over and this
+             is one line of a list of forty, read at a glance and sized to
+             fit. */
+          .join(" · ");
         body.append(el("div", "h-d", where));
         /* An answer that matched is shown under the question, the way a note
            that matched is — you searched for a thing you half remember, and
