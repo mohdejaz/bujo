@@ -3023,9 +3023,10 @@ function whereOf(e) {
    not news of any colour.
    The person leads, because it is the one of them that is not about a day:
    whose the line is, then when it is wanted, then when you want it back —
-   the order the sheet asks for them in. The pieces are divided by the gap
-   between them and by nothing else — no word apiece and no glyph either; see
-   `.row-meta` in the CSS for what a bar between them cost.
+   the order the sheet asks for them in. The pieces are divided by a comma and
+   by nothing else — no word apiece and no glyph standing between them; the
+   comma is drawn in the CSS, off the end of every piece but the last, which is
+   why nothing here appends one and the order above is the whole of it.
    Only the reminder keeps a word, and that is the whole of the rule here —
    **a bare date is the deadline**, the same trick absence plays everywhere
    else in this app. A deadline is the day nearly every dated line carries,

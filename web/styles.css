@@ -760,21 +760,27 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   to { text-decoration-color: currentColor; }
 }
 /* under a task's words: whose the line is, the day it is due, the day it is
-   coming back, where it lives. The pieces are divided by the gap and by
-   nothing else. A bar was tried between them and went: at this size, in this
-   colour, a glyph standing between four short facts is a fifth thing on the
-   line, and the eye was already finding the breaks without it. The gap is
-   wider than a word space for that reason — it is doing the dividing on its
-   own. The middot inside the address is the level below, and the only
-   punctuation left here: the gap divides facts, the middot divides a
-   notebook from its page. */
+   coming back, where it lives. They are read as a list, so each but the last
+   carries a comma. A bar was tried in the same place first and went: a glyph
+   standing *between* four short facts is a fifth thing on the line, where a
+   comma hangs off the word in front of it and adds nothing to the row that a
+   sentence would not already have. The gap closes to a word space with it
+   there — it was wider than one only while it was doing the dividing alone.
+   The middot inside the address is the level below: the comma divides facts,
+   the middot divides a notebook from its page. */
 .row-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   margin-top: 3px;
   font-size: 0.75rem;
   font-weight: 600;
+  color: var(--dim);
+}
+/* Quiet whatever it follows, because the accent on this line is lateness and
+   nothing else — a comma after a late date is punctuation, not news. */
+.row-meta > span:not(:last-child)::after {
+  content: ",";
   color: var(--dim);
 }
 /* the lateness is the date's, not the line's — the place beside it on Today

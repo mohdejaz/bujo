@@ -341,7 +341,7 @@ Open a line and put a name under *Who*, and the row says it under its words,
 where a deadline and a line's address already go:
 
 > chase the signed SOW
-> `Ravi    14 Dec    work · log`
+> `Ravi, 14 Dec, work · log`
 
 The name is the whole of the mark — there is no second glyph to learn, no word
 before it, and the bullet stays the dot it is on every task. It leads that
@@ -351,11 +351,13 @@ line to themselves, so a page of work still scans down its left edge as a list
 of what there is to do, and everything said *about* a line stands under it in
 one place rather than two.
 
-Everything on that line is divided by the gap and labelled by nothing: **a
+Everything on that line is divided by a comma and labelled by nothing: **a
 bare date is the deadline**, because that is the day nearly every dated line
 carries. Only the reminder keeps a word — `back 21 Nov` — since two bare dates
 on one row could not be told apart, and the one worth spelling out is the
-rarer of the two.
+rarer of the two. The comma is the only thing standing between them, and it
+hangs off the word in front of it rather than sitting between the two: it is a
+list of short facts, and that is how a list is written.
 
 A name is typed, so the field is the one in this app that brings the keyboard
 up, and under it are the people this notebook already knows — everyone it is
