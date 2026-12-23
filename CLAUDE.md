@@ -241,12 +241,21 @@ became of it.
 only one, which is why it is read `<=` and not `===`. It is a day you asked for the
 line back on, and a reminder you were away for is a reminder that failed, so it holds
 the page from that morning on. That is precisely the shape `due < t` and `e.star` were
-taken off the day for, so it is given the one way out they do not need: **the sun
-spends it**. `toggleToday` deletes `wake` outright when it has come, before it asks
-whether the line is still on, rather than writing `notToday` — a dismissal lasts a day
-and a reminder does not, so recording one against the other would bring the line back
-every morning after and rebuild the page that cannot be emptied. Asking again means
-naming another day, and that cost is the feature. It is a *reminder and not a
+taken off the day for, and it is allowed to because **the sun is a snooze here**.
+`onToday` tests nothing against the dismissal: `notToday` is read once, at the top of
+the function, and it names a single day — so a reminded line taken off the page is off
+for that morning and asks again the next. That is what the user wanted of it, said
+plainly: snooze it a day, see it tomorrow. **Nothing is deleted and no day is moved.**
+Two earlier builds got this wrong in the two available directions — one deleted `wake`
+on the sun, which emptied the page and lost the day you had typed; one read the
+dismissal as a lasting answer (`notToday >= wake`), which emptied it for good and left
+no way to be reminded again tomorrow. A reminder ends by the work being done or struck
+out, or by Clear on its row in the sheet, and those are the only three. Do not add a
+fourth that writes something to the line to silence it. The sheet's writer carries the
+one guard: setting `wake` drops a `notToday` that already covers it, because asking for
+a line back *today* after snoozing it *today* would otherwise be hidden until tomorrow
+on the very morning you asked for it — every other way of writing one puts it in the
+future, so that is the single case where the two days arrive in the wrong order. It is a *reminder and not a
 deadline*, which is the whole reason it is its own field: no reading but Today takes
 it, so a line is never late for one. `rowMeta` is the one other thing that looks —
 printing `back <day>` under the words while the day is still ahead, after the deadline
@@ -258,9 +267,8 @@ into `due`.
 `e.notToday` is the mirror of `e.today`: the day you took a line *off*. It exists
 because the deadline is not the view's to drop — a line owed today has to be
 dismissable for the day without `due` being rewritten. So `toggleToday`
-lifts the hand mark first, spends any reminder that has come, and only then asks
-whether the line is *still* on, writing `notToday` only when the deadline is what is
-holding it — and touching `due` and `star`
+lifts the hand mark first and only then asks whether the line is *still* on, writing
+`notToday` when a deadline or an unanswered reminder is what is holding it — and touching `due` and `star`
 never. Outside
 Search it is the one view that crosses notebooks, so its rows print where a line
 actually lives.

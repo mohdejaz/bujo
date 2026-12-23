@@ -422,10 +422,13 @@ the way a deadline prints **by** — quiet, never red, since a reminder cannot b
 late. On that morning the line is on Today and the printed day stops, having
 said all it had to say; the lit sun is the cue from then on. It stays on Today
 every morning after until you deal with it, because a reminder you were away
-for is a reminder that failed. **The
-sun is what ends it** — tapping it off spends the reminder outright rather than
-dismissing it for the day, so the page still empties, and asking again means
-naming another day. Nothing rings: the app cannot make your phone buzz, and a
+for is a reminder that failed. **The sun snoozes it a day** — tapping it off
+takes the line off this morning and the reminder asks again tomorrow, which is
+the shortest honest thing a thumb can say on a morning that is already full.
+Nothing is deleted and no day is moved: the day you typed stays in the sheet.
+What ends a reminder is finishing the line, striking it out, or **Clear** on
+its row in the sheet — all three things you say about the line rather than
+about one morning. Nothing rings: the app cannot make your phone buzz, and a
 reminder here is a line waiting on the day you open it.
 
 Finished, either of them moves to Today's *Done* and is gone tomorrow. So this
@@ -463,9 +466,9 @@ overnight — and it is then on **Starred**, where you will find it tomorrow
 without it filling up the morning in the meantime.
 
 Taking a line off is one gesture whichever claim put it there. If it was your
-own mark, lifting it is enough. If a **reminder** brought it, the tap spends
-the reminder — it has been read, which is all a reminder ever wanted — and the
-line goes back to being an ordinary line on its page. If the line is **due
+own mark, lifting it is enough. If a **reminder** brought it, the tap records
+**the day you dismissed it**, which is a snooze: the line leaves for today and
+the reminder asks again tomorrow, both days still where you left them. If the line is **due
 today**, the tap records
 **the day you dismissed it** instead, and records nothing else — which is what
 lets a line owed today be put aside without its deadline being rewritten. If
@@ -791,16 +794,19 @@ malformed field is: it had already stopped being read.
 `notToday` is its mirror, the day you dismissed a line from the page, which is
 how an overdue or starred one is put aside without its deadline or its star
 being touched: it ends at midnight, because everything it argues with speaks
-again tomorrow.
+again tomorrow — a deadline because the line is still owed by that day, a
+**reminder** because it was asked for, and asking is not a thing one morning
+can finish. That is what makes the sun a snooze on a reminded line.
 `wake` is **the day you asked for the line back** — a reminder, optional on a
 task and absent when there is none. It is not a deadline and nothing but Today
-reads it: a line is never late for a reminder, and its date is never printed
-against the line. It is also the one claim a day turning over does not end — a
-line whose `wake` has gone by is still on Today, because a reminder you were
-away for is a reminder that failed. What ends it is the sun, which **deletes
-the field** on any day the reminder has put the line in front of you rather
-than writing `notToday`: a dismissal lasts a day and a reminder does not, so
-recording one against the other would bring the line back every morning after. `settled` is when a line was finished or struck out, and is both
+reads it, with the row printing the day while it is still ahead: a line is
+never late for a reminder, and its day is never printed against it once it has
+come. It is also the one claim a day turning over does not end — a line whose
+`wake` has gone by is still on Today, because a reminder you were away for is
+a reminder that failed. The sun does not end it either: the `notToday` it
+writes names one day, so taking a reminded line off the page snoozes it until
+tomorrow. What ends it is the line being finished or struck out, or the field
+being cleared in the sheet. Neither day is ever rewritten or deleted. `settled` is when a line was finished or struck out, and is both
 what orders the Done stack, most recent
 first, and the day its heading there prints; it is absent while a line is open,
 and absent as well on a journal written before the field existed — such a line
