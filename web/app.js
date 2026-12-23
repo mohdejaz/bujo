@@ -1738,7 +1738,7 @@ const todayEvents = () => {
    you.
    It was four for a while and then three, and what took the other two away was
    giving them pages of their own. A deadline that has gone is Late and a star
-   is Starred — both read from every notebook, both a tap from here — and while
+   is Star — both read from every notebook, both a tap from here — and while
    they were also landing here, the day was a page you could not empty: every
    morning it opened holding last month's slipped deadline and everything you
    had ever called important, and a page that is never empty is a page you stop
@@ -1820,10 +1820,10 @@ function onToday(e) {
    They are not five new ideas either, which is why they cost so little. Four
    of them are one deadline and one star read four ways: the day it is owed on
    (**Today**), the day after it has gone (**Late**), the day before it arrives
-   (**Soon**), and the mark with no day in it at all (**Starred**). The fifth
+   (**Soon**), and the mark with no day in it at all (**Star**). The fifth
    reads the one mark on a line that is about nobody's day — the name of
-   whoever is holding it (**Waiting**).
-   The day used to hold the lot. Late and Starred were two of `onToday`'s own
+   whoever is holding it (**Who**).
+   The day used to hold the lot. Late and Star were two of `onToday`'s own
    claims until they were given pages of their own, and taking them off the day
    is what the pages are *for*: a page that opens holding last month's slipped
    deadline and everything you ever called important is a page you stop reading
@@ -1838,7 +1838,7 @@ function onToday(e) {
    what it came to — while a claim holds only the lines making it. Two of the
    four stand their lines under headings all the same, and a heading is not a
    bucket: it is derived from the run of rows beneath it, names what they have
-   in common — a day on Soon, a person on Waiting — and stops printing when the
+   in common — a day on Soon, a person on Who — and stops printing when the
    last of them leaves. */
 const LENS = {
   today: {
@@ -1865,8 +1865,8 @@ const LENS = {
      An amount is the exception, for the ledger's own reason: a figure is only
      true inside the running sum it was read in, so a row of one on its own
      would be a number saying nothing. */
-  starred: {
-    name: "Starred",
+  star: {
+    name: "Star",
     pick: (e) => !!e.star && isLive(e) && e.type !== "transaction",
     sort: (a, b) => rankOf(b) - rankOf(a),
     empty: "<b>Nothing starred</b>Star a line and it is the work until you say otherwise.",
@@ -1893,10 +1893,10 @@ const LENS = {
      inside a name, so each person's own list leads with what is owed soonest.
      Tasks only, like Late and Soon — nothing else in the notebook can be in
      anyone's hands; see `who` in adopt. Live only, for the reason Late and
-     Starred are: a claim is something a line stops making the moment it is
+     Star are: a claim is something a line stops making the moment it is
      settled, and a chase that has come back is not a chase. */
-  waiting: {
-    name: "Waiting",
+  who: {
+    name: "Who",
     pick: (e) => e.type === "task" && isLive(e) && !!e.who,
     sort: (a, b) =>
       a.who.localeCompare(b.who, undefined, { sensitivity: "base" }) ||
@@ -1907,11 +1907,12 @@ const LENS = {
   },
 };
 /* The order the segment prints them in, which is also the order they slide
-   past each other in: the day, then what is behind it, then what has no day at
-   all, then what is ahead — and last the one that is about nobody's day,
-   which is where it belongs in a row read left to right by how much the day
-   has to do with it. */
-const LENS_ORDER = ["today", "late", "starred", "soon", "waiting"];
+   past each other in, and it runs from the work that is most yours today to
+   the work that is least: the day you are standing in, then what you have let
+   slip, then what you have called the work, then what is in somebody else's
+   hands — and last what has not come due yet, which is the only one of the
+   five you could close the app on and lose nothing by. */
+const LENS_ORDER = ["today", "late", "star", "who", "soon"];
 const curLens = () => LENS[S.lens] || LENS.today;
 
 /* Every line the current reading picks: the whole journal bar the notebooks
@@ -2141,7 +2142,7 @@ function toggleDropped(id) {
    it would be two marks folded back into one — and the line is not late until
    its day has gone, at which point it is on Late's page whatever this sun
    said. The star is not this gesture's business either, and has not been on
-   this page's business at all since Starred became a reading of its own. */
+   this page's business at all since Star became a reading of its own. */
 function toggleToday(id) {
   const e = byId(id);
   if (!e || e.type !== "task") return;
@@ -2647,10 +2648,10 @@ function renderLens() {
      gets onto the day has to be under the thumb that found it. It is lit by
      `onToday` and not by the page, so a late line already pulled in reads as
      pulled in. A line that is not a task has none, because only a task can be
-     owed on a day — which on Starred is most of the page.
+     owed on a day — which on Star is most of the page.
      Nothing drags here. On the day the order is partly yours, because the sun
      put the line there and where it sits is where you dragged it; a claim
-     orders itself, by the deadline on two of these and on Starred by nothing
+     orders itself, by the deadline on two of these and on Star by nothing
      the page could move without saying something untrue about one of the five
      pages its lines came from. */
   const put = (e) =>
@@ -2669,7 +2670,7 @@ function renderLens() {
      moment the last line under it is finished, dated again, handed back or
      struck out — the same way a group over the Index is nothing but a name its
      pages carry. Soon stands its lines under the day they are wanted by, the
-     way the Calendar stands its events under the day they fall on. Waiting
+     way the Calendar stands its events under the day they fall on. Who
      stands them under the person holding them, matched without case so one
      person spelled two ways is one heading, and titled with the spelling the
      first of their lines carries. */
@@ -2773,7 +2774,7 @@ function renderToday() {
     empty.innerHTML =
       "<b>Nothing on today</b>" +
       "Tap the sun on a line to put it here for the day, or give it the day " +
-      "it is wanted by. Late, Starred and Soon are below.";
+      "it is wanted by. Late, Star and Soon are below.";
   }
 }
 
@@ -2957,16 +2958,25 @@ function whereOf(e) {
   return out.join(" · ");
 }
 
-/* The second line of a row: the day a task is wanted by, the day it is coming
-   back on, and — where the page reads across notebooks — where the line
-   actually lives. All three are optional and any can stand alone, so the row
-   prints nothing at all when it has nothing to add to its own words. The lateness sits on the date rather than
+/* The second line of a row: the person a task is with, the day it is wanted
+   by, the day it is coming back, and — where the page reads across notebooks —
+   where the line actually lives. All of them are optional and any can stand
+   alone, so the row prints nothing at all when it has nothing to add to its
+   own words. The lateness sits on the date rather than
    on the line, because it is the date that is late; the place beside it is
    not news of any colour.
-   `day` is how a page that already stands its lines under the day they are
-   due says so once instead of on every row — the Calendar's own arrangement,
-   where an event under a heading carries no date either. */
-function rowMeta(e, where, day = true) {
+   The person leads, because it is the one of them that is not about a day:
+   whose the line is, then when it is wanted, then when you want it back —
+   the order the sheet asks for them in. It reads `with Ravi` for the reason
+   the deadline reads `by Sat 21 Nov` rather than "Due by": the sheet's rows
+   are labelled and a row of the journal is a phrase. The words stay the whole
+   of the first line, where the scan is, and everything said *about* a line
+   stands under it in one place rather than two.
+   `day` and `who` are how a page that already stands its lines under one of
+   them says so once instead of on every row — the Calendar's own arrangement
+   on Soon, where an event under a heading carries no date either, and the
+   same on Who, where the heading is the name. */
+function rowMeta(e, where, day = true, who = true) {
   const due = day && e.type === "task" && e.due;
   /* A reminder still ahead of itself, which is the one state it has that the
      page cannot otherwise show. Until its day comes a line carrying one looks
@@ -2986,8 +2996,13 @@ function rowMeta(e, where, day = true) {
      you cannot check against anything — and it is the day the line says it
      happened on, which is the day it was written unless you said otherwise. */
   const made = e.type === "transaction" ? dayLabel(amountDay(e)) : "";
-  if (!due && !back && !made && !where) return null;
+  /* A settled line keeps it, unlike the reminder above: whose hands a thing
+     was in is part of what the line came to, where a reminder that cannot
+     fire any more is only a day nothing will happen on. */
+  const with_ = who && e.who ? e.who : "";
+  if (!with_ && !due && !back && !made && !where) return null;
   const m = el("span", "row-meta");
+  if (with_) m.append(el("span", null, `with ${with_}`));
   if (due) {
     const late = isLive(e) && e.due < TODAY();
     m.append(el("span", late ? "is-late" : null, `by ${dayLabel(e.due)}`));
@@ -3101,23 +3116,8 @@ function row(e, opts = {}) {
      lettered q: and a: in place of the bullet they do not carry. */
   const prose = isProse(e);
   if (prose) line.classList.add("wrap");
-  /* The person a task is waiting on, at the head of its own words and in the
-     same shape the question's `q:` takes: a tag, then the line. It leads
-     because a list is read by running down the left of it, and what this mark
-     has to say — this one is not yours to do — is the thing you are scanning
-     for. The name is the whole of the cue; there is no second glyph and
-     nothing to learn, and the bullet is untouched, a dot still meaning a task
-     wherever it turns up.
-     Never in the accent: that colour is lateness and nothing else. A line in
-     somebody else's hands is not news of any colour — it is simply whose.
-     `who` is how a page that already stands its lines under the person
-     holding them says so once instead of on every row — the same move `day`
-     makes on Soon, where an event under a day heading carries no date. */
   if (e.type === "question") {
     line.append(el("span", "row-tag", "q:"));
-    line.append(el("span", "row-body", safeHtml(e.text)));
-  } else if (e.who && opts.who !== false) {
-    line.append(el("span", "row-tag row-who", safeHtml(e.who) + " ·"));
     line.append(el("span", "row-body", safeHtml(e.text)));
   } else line.append(document.createTextNode(e.text));
   txt.append(line);
@@ -3136,7 +3136,7 @@ function row(e, opts = {}) {
     txt.append(ans);
   }
   // only a task carries a deadline, and most of them do not
-  const meta = rowMeta(e, opts.where ? whereOf(e) : "", opts.day !== false);
+  const meta = rowMeta(e, opts.where ? whereOf(e) : "", opts.day !== false, opts.who !== false);
   if (meta) txt.append(meta);
   /* Tapping the words opens the line. On a question with no answer yet it
      opens onto the answer, keyboard up: that is the one thing the line is
@@ -4072,7 +4072,7 @@ function openEntry(id, opts = {}) {
     if (e.type === "task") {
       const bl = el("div", "s-block");
       const bh = el("div", "s-block-h", ICON.who);
-      bh.append(el("span", null, "Waiting on"));
+      bh.append(el("span", null, "Who"));
       bl.append(bh);
       whoField = el("input", "s-field s-who");
       whoField.type = "text";
@@ -5203,34 +5203,38 @@ function openSearch() {
         const hit = el("button", "hit");
         hit.append(bwrap(bulletClass(e)));
         const body = el("div", "h-t");
-        const line = el(
-          "div",
-          null,
-          (e.who ? `<span class="row-who">${mark(e.who + " · ", term)}</span>` : "") +
-            mark(e.text, term)
-        );
+        const line = el("div", null, mark(e.text, term));
         body.append(line);
+        /* The second line of a hit, which is the row's own second line under
+           another name — so it says the same things in the same order. Every
+           piece is escaped on its own and joined as HTML rather than escaped
+           once at the end, because the name has to be able to carry a
+           `<mark>`: you searched a person, and a hit with nothing lit in it
+           reads as a hit on nothing. */
         const where = [
+          e.who ? `with ${mark(e.who, term)}` : null,
           /* An amount leads with the figure. It is half of what the line says
              — "dinner" on its own is not the line you were looking for — and
              the hit has no column to print it in the way its own page does. */
-          e.type === "transaction" ? signed(amountOf(e)) : null,
+          e.type === "transaction" ? safeHtml(signed(amountOf(e))) : null,
           /* An amount is read under the day it changed hands on its own page,
              so that is the day the hit prints too — the day it was typed is
              not the day the line is about. */
-          e.type === "event"
-            ? dayLabel(e.date)
-            : e.type === "transaction"
-              ? dayLabel(amountDay(e))
-              : e.due
-                ? `by ${dayLabel(e.due)}`
-                : writtenLabel(e.created),
-          bookOf(e) !== db.book ? bookName(bookOf(e)) : null,
-          e.type !== "event" && pageOf(e) !== db.page ? pageName(pageOf(e)) : null,
+          safeHtml(
+            e.type === "event"
+              ? dayLabel(e.date)
+              : e.type === "transaction"
+                ? dayLabel(amountDay(e))
+                : e.due
+                  ? `by ${dayLabel(e.due)}`
+                  : writtenLabel(e.created)
+          ),
+          bookOf(e) !== db.book ? safeHtml(bookName(bookOf(e))) : null,
+          e.type !== "event" && pageOf(e) !== db.page ? safeHtml(pageName(pageOf(e))) : null,
         ]
           .filter(Boolean)
           .join(" · ");
-        body.append(el("div", "h-d", safeHtml(where)));
+        body.append(el("div", "h-d", where));
         /* An answer that matched is shown under the question, the way a note
            that matched is — you searched for a thing you half remember, and
            half the time what you half remember is the answer rather than the
