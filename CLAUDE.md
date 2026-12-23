@@ -366,6 +366,20 @@ second would restart every animation and fight the drag. `setTimer` is also the
 only place the chime's `AudioContext` can be unlocked, because iOS only allows
 that inside a gesture.
 
+**Held is the one departure from that**, and `{mins, left}` is its whole shape:
+`holdTimer` swaps `end` for the milliseconds owed and back again, the two fields
+are **exclusive**, and each other's absence is what says which this is — a clock
+that is not running has no moment it arrives at, so there is nothing truthful to
+keep in `end`. A held one is never dropped by `normalise` however long it has
+sat (nothing was missed while it was held) and is rewritten to `{mins, left}`
+there, so the pair can never both survive a load; `armTimer` counts only while
+one is running, so the hold takes the tick with it. The press is the **figure
+beside the date**, which used to open the menu and no longer does — the menu is
+eight pixels along under the ⋯, so that only ever saved one press, and a control
+for a running clock belongs on the one piece of the header that comes and goes
+with one. Setting the length and `off` stay in the menu: holding is not ending,
+and nothing on this path touches `mins`.
+
 **One way to change state.** `mutate(label, fn)` snapshots for Undo, runs `fn`, saves and
 re-renders; `label` makes it undoable, `null` makes it silent. `render()` is a full
 redraw from `db` + `S`. There is no partial update and no component state. `S` is

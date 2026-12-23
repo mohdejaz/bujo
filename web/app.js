@@ -1186,10 +1186,18 @@ function normalise(raw) {
      not open to ring it, and a chime for an interval that ended while the phone
      was in a drawer is a lie about the moment — so it is dropped without a
      word. Absent means no interval running, which is the one thing a journal
-     that has never seen this build says. */
+     that has never seen this build says.
+     A held interval is the one state where there is no end to keep, because a
+     clock that is not running has no moment it arrives at: `left` is what is
+     owed to it and `end` is gone until it is let go. So the two are exclusive,
+     each other's absence is what says which this is, and a held one is never
+     dropped on the way in however long it has been sitting — nothing was
+     missed while it was held, which is the whole of what holding it means. */
   const tm = raw.timer;
-  if (!tm || !Number.isFinite(tm.end) || !Number.isFinite(tm.mins) || tm.mins <= 0 || tm.end <= Date.now())
+  const held = tm && Number.isFinite(tm.left) && tm.left > 0;
+  if (!tm || !Number.isFinite(tm.mins) || tm.mins <= 0 || (!held && !(Number.isFinite(tm.end) && tm.end > Date.now())))
     delete raw.timer;
+  else if (held) raw.timer = { mins: tm.mins, left: tm.left };
   if (!VIEWS.includes(raw.view)) raw.view = "today";
   return raw;
 }
@@ -5774,12 +5782,45 @@ function chime() {
 /* Start one, or stop the one running — the menu's row is a segment with `off`
    at its head, so both are the same press and there is no second control to
    find. Picking a length while one is already running starts that length
-   over, which is the only thing it could sensibly mean. */
+   over, which is the only thing it could sensibly mean — and the record is
+   written whole rather than edited, so a length picked while one is held comes
+   back running rather than inheriting the hold. */
 function setTimer(mins) {
   if (mins) {
     db.timer = { mins, end: Date.now() + mins * 60000 };
     chimeReady(); // unlocked here, inside the press, or it is never unlocked
   } else delete db.timer;
+  save();
+  armTimer();
+  paintTimer();
+  buzz(5);
+}
+
+/* Hold the interval where it stands, or let it go on — the figure beside the
+   date is the press, because a control that only makes sense while one is
+   running wants to live exactly as long as the thing it acts on, and that is
+   the one piece of the header that comes and goes with it. It is why the
+   figure no longer opens the menu: that was a second door to the ⋯ button
+   eight pixels along, where this is the only door there is to the one thing
+   you want of a running clock without changing what you set.
+   What is held is the *remaining time*, which is the single departure from
+   storing an absolute end and the reason the two fields are exclusive — a held
+   clock has no moment it arrives at, so there is nothing truthful to put in
+   `end` until it is let go. Letting it go sets the end from the clock again,
+   so the figure cannot have drifted while it sat. Stopping is still the
+   menu's `off`: holding an interval is not ending one, and nothing here
+   touches the length you set. */
+function holdTimer() {
+  const tm = db.timer;
+  if (!tm) return;
+  if (tm.left != null) {
+    tm.end = Date.now() + tm.left;
+    delete tm.left;
+    chimeReady(); // a press like any other, and the last chance to unlock it
+  } else {
+    tm.left = Math.max(0, tm.end - Date.now());
+    delete tm.end;
+  }
   save();
   armTimer();
   paintTimer();
@@ -5808,21 +5849,36 @@ function endTimer() {
    restart every animation on the page and fight the drag. */
 function paintTimer() {
   const btn = $("#stampTimer");
-  if (!db.timer) return void (btn.hidden = true);
-  const left = db.timer.end - Date.now();
-  if (left <= 0) return endTimer();
+  const tm = db.timer;
+  if (!tm) return void (btn.hidden = true);
+  /* A held one reads its figure straight off the record, which is the whole of
+     the difference: there is no clock to subtract from, so the same text node
+     simply stops changing. It is never up, either — nought can only be reached
+     by a clock that is running, so the end is not asked about here. */
+  const held = tm.left != null;
+  const left = held ? tm.left : tm.end - Date.now();
+  if (!held && left <= 0) return endTimer();
   btn.hidden = false;
+  /* The pill is the only thing that says which this is. A figure that has
+     stopped is not a cue you can see without watching it for a second, so the
+     fill comes off and leaves the shape as an outline of itself — the same
+     figure, held rather than running. */
+  btn.classList.toggle("is-held", held);
+  btn.setAttribute("aria-label", held ? "Resume timer" : "Pause timer");
   const out = $("#stampTimerLeft");
   const txt = clockText(left);
   if (out.textContent !== txt) out.textContent = txt;
 }
 
-/* One interval, running only while there is something to count. Twice a second
-   rather than once, so the figure never appears to skip a second — the write
-   is skipped when nothing changed, so the second tick costs a subtraction. */
+/* One interval, running only while there is something to count — which a held
+   one is not, so the tick goes with the hold and comes back with it. Twice a
+   second rather than once, so the figure never appears to skip a second — the
+   write is skipped when nothing changed, so the second tick costs a
+   subtraction. */
 let timerTick = null;
 function armTimer() {
-  if (!!db.timer === !!timerTick) return;
+  const run = !!db.timer && db.timer.left == null;
+  if (run === !!timerTick) return;
   if (timerTick) {
     clearInterval(timerTick);
     timerTick = null;
@@ -5910,13 +5966,15 @@ $("#todayBtn").onclick = () => {
   $("#page").scrollTop = 0;
 };
 
-/* The figure by the date opens the menu — the one place the interval is set
-   is the one place it is stopped, and an interval you want rid of is wanted
-   rid of now rather than after three presses. It is the same move the page
-   name at the other end of the row makes, pointing at the Index where a page
-   is turned to; the difference is that this one is a button, because stopping
-   is a thing you do mid-work and the page name is not. */
-$("#stampTimer").onclick = openMenu;
+/* The figure by the date holds the interval and lets it go again. It opened
+   the menu once, which was the shorter walk to `off` — but the menu is eight
+   pixels along under the ⋯, so that press only ever saved one, and the thing
+   you actually want of a clock mid-work is to stop it counting for a minute
+   without losing the length you set. Setting and stopping stay in the menu,
+   where everything you choose lives; this is the one press that is about the
+   interval already running, and it is on the only part of the header that
+   comes and goes with one. */
+$("#stampTimer").onclick = holdTimer;
 
 $("#bookBtn").onclick = openBooks;
 $("#menuBtn").onclick = openMenu;

@@ -791,8 +791,16 @@ browser and installed.
 **45 minutes** — and the press that picks one starts it. There are no breaks,
 long or short, and no count of how many you have sat through: the whole of it
 is a length and an end. While one is running the time left shows beside the
-date at the top of every page, and tapping that figure opens the menu again,
-where **off** stops it.
+date at the top of every page.
+
+**Tap that figure to hold the interval**, and tap it again to let it go. A held
+one keeps its figure and loses the pill around it, which becomes an outline of
+itself — the clock is there, it is simply not going. It stays held across a
+reload and for as long as you leave it, since nothing is being missed while it
+waits. Picking a length in the menu starts that length over, running; **off**
+is still what ends one. Holding an interval is not ending one, which is why it
+is a press of its own and why it is on the figure rather than in the menu: it
+is the one thing you want of a clock mid-work without changing what you set.
 
 When the interval is up you get a two-note chime, a buzz on a phone that has
 one, and *25 minutes up* across the foot of the screen; the figure by the date
@@ -857,6 +865,12 @@ from the clock each tick, so it cannot drift and it survives a reload. One
 that has already run out when the journal loads is dropped without a word —
 the app was not open to ring it, so announcing it on the way in would be a lie
 about the moment.
+
+A **held** interval is the exception, and reads `{ "mins": 25, "left": 900000 }`
+— the milliseconds it is owed, and no `end` at all, because a clock that is not
+running has no moment it arrives at. The two fields are exclusive and each
+other's absence says which this is; a held one is never dropped on the way in,
+however long it has been sitting.
 
 `state` is `open`, `done` or `dropped`. `type` is `task`, `event`, `note`,
 `question`, `observation` or `transaction` — nothing else, and only a `task`
