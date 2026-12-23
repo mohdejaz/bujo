@@ -228,12 +228,16 @@ a group is a name a page carries. `cleanWho` is the only door one comes in throu
 name `"42"`. `knownWho(book)` derives the sheet's chips from live tasks and that
 notebook's pages about people — nothing stored, nothing to prune — matched without
 case so one person spelled two ways is one chip. The row says it in `rowMeta`,
-leading that line (`Ravi · by 21 Nov · work · log`) because it is the one
+leading that line (`Ravi | 21 Nov | work · log`) because it is the one
 thing there that is not about a day — **not** as a tag before the words, which was
 tried and took the first line away from what the line actually says. It is the bare
-name: `by` and `back` are there because a date alone cannot say which of the two it
-is, and a name needs no such word, being the only thing on that line that is not a
-date or a page. A `with` was tried there too and went the same way. Never the accent,
+name, and the row's whole second line is now **divided by a bar and labelled by
+nothing**: a bare date is the deadline, which is the day nearly every dated line
+carries, and only `back` keeps a word, two bare dates being untellable apart. A
+`with` before the name and a `by` before the deadline were both tried and both went,
+each being a word read on every row to say what its value had already said. The bar
+is a `::before` on `.row-meta > span + span`, so it stays out of the markup, out of a
+screen reader and out of a selection. Never the accent,
 which is lateness and nothing else; the bullet stays the dot. The search hit says the same thing in the same place,
 which is why its second line is now joined as HTML — the name has to carry a
 `<mark>`. Delegated lines are **not** penned

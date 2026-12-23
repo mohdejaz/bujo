@@ -2971,13 +2971,17 @@ function whereOf(e) {
    not news of any colour.
    The person leads, because it is the one of them that is not about a day:
    whose the line is, then when it is wanted, then when you want it back —
-   the order the sheet asks for them in. It is the bare name and no word
-   before it. The deadline needs its `by` because a date on its own says
-   nothing about which of the two days a line can carry it is, and the
-   reminder needs its `back` for the same reason; a name needs nothing,
-   being the only thing on the line that is not a date or a page. `with`
-   stood there for a day and was a word read on every delegated row to say
-   what the name had already said. The words stay the whole
+   the order the sheet asks for them in. The pieces are divided by a rule
+   (see `.row-meta` in the CSS) rather than by a word apiece: a bar costs the
+   width of a character and says "and another thing" everywhere on the line,
+   where a word has to be read and then set aside.
+   Only the reminder keeps a word, and that is the whole of the rule here —
+   **a bare date is the deadline**, the same trick absence plays everywhere
+   else in this app. A deadline is the day nearly every dated line carries,
+   so it is the one that says nothing; `back` is the departure from it, and a
+   departure only reads as one when there is something plain to depart from.
+   The name needs nothing either, being the only thing on the line that is
+   not a date or a page. The words stay the whole
    of the first line, where the scan is, and everything said *about* a line
    stands under it in one place rather than two.
    `day` and `who` are how a page that already stands its lines under one of
@@ -3013,12 +3017,14 @@ function rowMeta(e, where, day = true, who = true) {
   if (held) m.append(el("span", null, safeHtml(held)));
   if (due) {
     const late = isLive(e) && e.due < TODAY();
-    m.append(el("span", late ? "is-late" : null, `by ${dayLabel(e.due)}`));
+    m.append(el("span", late ? "is-late" : null, dayLabel(e.due)));
   }
   /* After the deadline, which leads wherever both are true: the day a line is
      owed by is the claim on it and the reminder only says when you will see it
-     again. Never coloured either — a reminder cannot be late, so it can never
-     take the accent the deadline takes when its day has gone. */
+     again. It is also why this one keeps a word while the deadline has none —
+     two bare dates on one line could not be told apart, and the one to spell
+     out is the rarer. Never coloured either — a reminder cannot be late, so it
+     can never take the accent the deadline takes when its day has gone. */
   if (back) m.append(el("span", null, `back ${dayLabel(back)}`));
   if (made) m.append(el("span", null, made));
   if (where) m.append(el("span", "row-where", safeHtml(where)));
@@ -5234,14 +5240,24 @@ function openSearch() {
               : e.type === "transaction"
                 ? dayLabel(amountDay(e))
                 : e.due
-                  ? `by ${dayLabel(e.due)}`
+                  ? dayLabel(e.due)
                   : writtenLabel(e.created)
           ),
-          bookOf(e) !== db.book ? safeHtml(bookName(bookOf(e))) : null,
-          e.type !== "event" && pageOf(e) !== db.page ? safeHtml(pageName(pageOf(e))) : null,
+          /* The notebook and the page are one piece here, as they are in a
+             row's own `whereOf`: the bar divides the facts about a line and
+             the middot divides an address, so a hit reads exactly as the row
+             it will take you to. */
+          safeHtml(
+            [
+              bookOf(e) !== db.book ? bookName(bookOf(e)) : null,
+              e.type !== "event" && pageOf(e) !== db.page ? pageName(pageOf(e)) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          ) || null,
         ]
           .filter(Boolean)
-          .join(" · ");
+          .join(" | ");
         body.append(el("div", "h-d", where));
         /* An answer that matched is shown under the question, the way a note
            that matched is — you searched for a thing you half remember, and
