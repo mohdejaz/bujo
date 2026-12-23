@@ -1077,6 +1077,18 @@ function normalise(raw) {
   if (!Number.isFinite(raw.text)) raw.text = 1;
   raw.hideLogged = !!raw.hideLogged;
   raw.awake = !!raw.awake;
+  /* The timer is a moment and not a setting, so what is kept is the absolute
+     end of it: the countdown is worked out from the clock on every tick rather
+     than counted down and written, which is what makes it survive a redraw, a
+     screen going off and midnight alike. One that has already run out by the
+     time the journal loads belongs to an earlier life of the app — the page was
+     not open to ring it, and a chime for an interval that ended while the phone
+     was in a drawer is a lie about the moment — so it is dropped without a
+     word. Absent means no interval running, which is the one thing a journal
+     that has never seen this build says. */
+  const tm = raw.timer;
+  if (!tm || !Number.isFinite(tm.end) || !Number.isFinite(tm.mins) || tm.mins <= 0 || tm.end <= Date.now())
+    delete raw.timer;
   if (!VIEWS.includes(raw.view)) raw.view = "today";
   return raw;
 }
@@ -2052,8 +2064,10 @@ const ICON = {
   trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
   cal: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   /* the deadline's own calendar with a line carried forward across it: the day
-     a task comes back to you. Deliberately not a bell — nothing in this app
-     can ring, and a glyph promising a sound it will never make is a worse
+     a task comes back to you. Deliberately not a bell. The timer does chime,
+     but only because it ends while you are looking at the page; a reminder
+     lands on a morning that may be weeks off and that the app may not be open
+     on, so a bell here would promise a sound nothing can make then — a worse
      label than no label. The two rows sit one above the other in the sheet and
      are meant to read as a pair, which is why it is the same sheet. */
   wake: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 16h7M12.5 13.5l3 2.5-3 2.5"/></svg>',
@@ -2088,6 +2102,9 @@ const ICON = {
   /* a coin face on, with the two strokes of a sum across it: the row in a
      sheet that asks for a figure, and nothing else in the app asks for one */
   coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 10h7M8.5 14h7"/></svg>',
+  /* a clock face with its hands at a quarter past: the interval you are in
+     the middle of, and the one thing in this app that does ring */
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7V12l3.2 2"/></svg>',
   chev: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
 };
 
@@ -2175,6 +2192,10 @@ function renderHead() {
      would say something untrue about what is below it. */
   $("#stampPageName").textContent = curPage().name;
   $("#stampPage").hidden = isCal() || isIndex() || isLensView();
+  /* And the interval, if one is running. Unlike everything else up here it is
+     true of the app rather than of the page, so it is painted on every view
+     alike and the tick repaints it between renders. */
+  paintTimer();
 }
 
 /* A day inside Done, over the lines settled on it. Shaped like a bucket
@@ -4141,6 +4162,28 @@ function openMenu() {
       );
     }
 
+    /* Beside Screen, because the two are the same kind of thing: not how the
+       journal looks or what it holds, but what the app is doing while it is
+       open in front of you. Wide, like the text size and for the same reason —
+       four columns sharing the width of the screen hold their words at every
+       text step, where four sized to themselves walk off the end of the row at
+       the largest.
+       `off` leads it, so stopping is a press on the same control that started
+       it rather than a second row that only exists while one is running. The
+       lit column is the length you are in the middle of, which means the menu
+       answers "how long did I set?" as well as the figure by the date answers
+       "how much is left?" */
+    acts.append(
+      segRow(
+        ICON.clock,
+        "Timer",
+        [[0, "off"], ...TIMER_MINS.map((m) => [m, `${m} min`])],
+        db.timer?.mins || 0,
+        setTimer,
+        true
+      )
+    );
+
     acts.append(
       segRow(
         ICON.eye,
@@ -5300,6 +5343,137 @@ function applyTheme() {
   else document.documentElement.setAttribute("data-theme", t);
 }
 
+/* ── the timer ─────────────────────────────────────────────────────── */
+
+/* An interval to work in, and nothing else: you pick how long and it tells you
+   when that is up. There are no breaks, long or short, and no count of how
+   many you have sat through — a break is a thing you take rather than a thing
+   an app grants you, and a tally of them is a second journal nobody asked to
+   keep. So the whole of it is one number and one end.
+   It is not journal content: it writes no line, touches no page and leaves
+   nothing behind, which is why starting one is not a `mutate` and Undo has
+   never heard of it. It lives in `db` beside the theme and the text size
+   because those are the other things that describe this screen rather than
+   this journal, and because an interval has to outlive a reload — on a phone
+   the page is thrown away the moment you look at something else, and a timer
+   that could not survive that would be a timer you could only have by
+   watching it. */
+const TIMER_MINS = [15, 25, 45];
+
+/* Minutes and seconds, which is the one place in the app that prints a clock
+   rather than a date — the rule about absolute days is about when a line means
+   something, and this is a length rather than a moment. No leading zero on the
+   minutes: it is read as a countdown, and `05:00` is a timetable. */
+const clockText = (ms) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/* The chime, made rather than loaded: two notes on an oscillator cost no file,
+   so the app stays four source files with nothing to fetch, and work offline
+   on the first run like everything else here.
+   The context is built on the press that starts the interval and kept for the
+   life of the page, because iOS will only let one be unlocked inside a gesture
+   — built half an hour later, when the interval is up, it would be born
+   suspended and the chime would never sound. Everything about it is
+   best-effort: there is no audio on an old browser, none behind a mute switch,
+   and none at all while the page is frozen. That is why the chime is never the
+   only thing that says the interval is up — the toast says it too, and the
+   figure beside the date has gone. */
+let chimeCtx = null;
+function chimeReady() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    chimeCtx = chimeCtx || new Ctx();
+    if (chimeCtx.state === "suspended") chimeCtx.resume().catch(() => {});
+    return chimeCtx;
+  } catch {
+    return null;
+  }
+}
+function chime() {
+  const ctx = chimeReady();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime + 0.02;
+    /* Two notes a fourth apart and falling, which is a sound that stops rather
+       than one that asks for attention. An alarm would be the wrong shape: the
+       interval ending is good news. */
+    [880, 659.25].forEach((hz, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      const at = t0 + i * 0.24;
+      o.type = "sine";
+      o.frequency.value = hz;
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(0.18, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.44);
+      o.connect(g).connect(ctx.destination);
+      o.start(at);
+      o.stop(at + 0.46);
+    });
+  } catch {}
+}
+
+/* Start one, or stop the one running — the menu's row is a segment with `off`
+   at its head, so both are the same press and there is no second control to
+   find. Picking a length while one is already running starts that length
+   over, which is the only thing it could sensibly mean. */
+function setTimer(mins) {
+  if (mins) {
+    db.timer = { mins, end: Date.now() + mins * 60000 };
+    chimeReady(); // unlocked here, inside the press, or it is never unlocked
+  } else delete db.timer;
+  save();
+  armTimer();
+  paintTimer();
+  buzz(5);
+}
+
+/* The interval is up. It ends itself: there is nothing to settle and nothing
+   to carry forward, so the record of it goes and what is left is the three
+   ways of saying so — the chime, the buzz on a phone that has one, and the
+   words. Idempotent by construction, because the first thing it does is drop
+   the thing that got it called. */
+function endTimer() {
+  const { mins } = db.timer;
+  delete db.timer;
+  save();
+  armTimer();
+  $("#stampTimer").hidden = true;
+  chime();
+  buzz([90, 70, 90]);
+  toast(`${mins} minutes up`, false);
+}
+
+/* Paint the figure beside the date, and notice when it has reached nought.
+   This is the one thing on screen that redraws without a render: `render()` is
+   a full redraw from `db` and `S` and running one of those every second would
+   restart every animation on the page and fight the drag. */
+function paintTimer() {
+  const btn = $("#stampTimer");
+  if (!db.timer) return void (btn.hidden = true);
+  const left = db.timer.end - Date.now();
+  if (left <= 0) return endTimer();
+  btn.hidden = false;
+  const out = $("#stampTimerLeft");
+  const txt = clockText(left);
+  if (out.textContent !== txt) out.textContent = txt;
+}
+
+/* One interval, running only while there is something to count. Twice a second
+   rather than once, so the figure never appears to skip a second — the write
+   is skipped when nothing changed, so the second tick costs a subtraction. */
+let timerTick = null;
+function armTimer() {
+  if (!!db.timer === !!timerTick) return;
+  if (timerTick) {
+    clearInterval(timerTick);
+    timerTick = null;
+  } else timerTick = setInterval(paintTimer, 500);
+}
+
 /* ── wiring ────────────────────────────────────────────────────────── */
 
 /* Every way of changing page comes through here — the tabs, the date, the
@@ -5381,6 +5555,14 @@ $("#todayBtn").onclick = () => {
   $("#page").scrollTop = 0;
 };
 
+/* The figure by the date opens the menu — the one place the interval is set
+   is the one place it is stopped, and an interval you want rid of is wanted
+   rid of now rather than after three presses. It is the same move the page
+   name at the other end of the row makes, pointing at the Index where a page
+   is turned to; the difference is that this one is a button, because stopping
+   is a thing you do mid-work and the page name is not. */
+$("#stampTimer").onclick = openMenu;
+
 $("#bookBtn").onclick = openBooks;
 $("#menuBtn").onclick = openMenu;
 longPress($("#bookBtn"), () => openBook(db.book));
@@ -5427,7 +5609,13 @@ document.addEventListener("keydown", (e) => {
    Calendar's marker for the current day both go stale, so redraw on return.
    Both ways of the switch touch the vault's clock, which is what makes the
    hour one of being away rather than one of being open: going away is when
-   it starts running, and coming back is when it starts again. */
+   it starts running, and coming back is when it starts again.
+   The redraw is also how an interval that ran out while the screen was off is
+   noticed: a frozen page keeps no interval running, so the chime is late by
+   however long the phone was face down, and the first look is when it is
+   told. That is the honest answer rather than a fixed one — nothing here can
+   wake a page that has been put to sleep, and Screen → Stay on is what keeps
+   it awake enough to chime on the minute. */
 document.addEventListener("visibilitychange", () => {
   if (!vault.ready) return;
   touchKey();
@@ -5442,6 +5630,7 @@ function start() {
   applyTheme();
   applyText();
   applyWake();
+  armTimer(); // nothing to arm unless the journal came back holding one
   render();
   if (db.migrated && !db.migrated.seen) setTimeout(() => openMigrated(), 420);
 }

@@ -82,6 +82,20 @@
           <span class="stamp-d" id="stampDow">Sun</span>
           <span class="stamp-m" id="stampDmy">18 Oct</span>
         </button>
+        <!-- The interval you are in the middle of, between the day and the
+             page. The date is the clock of the day and this is the clock of
+             the hour, so this row is where it belongs — and it is here rather
+             than in the row above because every character up there is one the
+             notebook's name cannot have. It carries a clock of its own so
+             "9:45" cannot be read as a time of day. Absent unless one is
+             running: there is nothing to say about an interval you are not in,
+             and a dormant control on the one row the header keeps quiet would
+             be furniture that is idle all day. Tapping it opens the menu,
+             where it was set and where it is stopped. -->
+        <button class="stamp-t" id="stampTimer" hidden aria-label="Timer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7V12l3.2 2" /></svg>
+          <span id="stampTimerLeft">25:00</span>
+        </button>
         <!-- Which page of the notebook you are writing on, at the far end of
              the date. The Journal is the only page split by pages, so it is
              the only one that can name one — the Calendar reads every page at

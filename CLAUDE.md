@@ -296,6 +296,22 @@ one claim per kind to honour. Nothing is ever left somewhere it cannot be read.
 `adopt()` spreads `...raw` first, so **unknown keys survive** — a file from a newer build
 round-trips through an older one without losing fields.
 
+**The timer is not journal content.** `db.timer` is `{mins, end}` and absent
+unless one is running — an interval to work in, nothing more: no breaks, no
+tally, nothing written to a page. It sits in `db` beside `theme`/`text`/`awake`
+(the things that describe this screen) rather than in `S`, because on a phone
+the page is thrown away the moment you look elsewhere and a timer that could
+not survive that could only be had by watching it. What is stored is the
+**absolute end**, never a remaining count, so the figure is worked out from the
+clock on every tick and cannot drift; `normalise` drops one that has already
+run out, because the app was not open to ring it and a late chime is a lie
+about the moment. Starting one is **not a `mutate`** — there is nothing to undo
+— and `paintTimer` writes one text node rather than calling `render()`, which
+is the only redraw in the app that is not a full one: a full redraw every
+second would restart every animation and fight the drag. `setTimer` is also the
+only place the chime's `AudioContext` can be unlocked, because iOS only allows
+that inside a gesture.
+
 **One way to change state.** `mutate(label, fn)` snapshots for Undo, runs `fn`, saves and
 re-renders; `label` makes it undoable, `null` makes it silent. `render()` is a full
 redraw from `db` + `S`. There is no partial update and no component state. `S` is
