@@ -185,8 +185,15 @@ to none, so it is reached by tapping the date in the header instead — the one 
 thing up there that no notebook owns. It is still only a
 read; `onToday`/`todayBuckets` in `app.js` select, and nothing is copied or moved.
 
-**It is read four ways, and `LENS` is the whole of them**: `today`, `late`, `starred`,
-`soon` — a name, a `pick`, a `sort`, and whether the rows stand under day headings.
+**It is read five ways, and `LENS` is the whole of them**: `today`, `late`, `starred`,
+`soon`, `waiting` — a name, a `pick`, a `sort`, and whether the rows stand under
+headings. Four of them are one deadline and one star read four ways; `waiting` is the
+fifth and the only one about no day at all — every live task carrying `who`, under the
+person holding it. Two of the five head their runs (`days` for Soon's dates, `people`
+for Waiting's names) and `renderLens`'s `runs()` is both: a key off the line, a class,
+a label. A heading is not a bucket — it is derived from the run beneath it and stops
+printing when the last line leaves. Where a heading already says something, the row
+does not repeat it: `day: !lens.days` and `who: !lens.people`.
 There is no record of a reading anywhere — not in `db.pages`, nothing on disk — the
 same trick groups play one level up, so there is nothing to create, nothing to orphan
 and `db.page` can never come to name one. `S.lens` says which, session-only like every
@@ -195,15 +202,33 @@ other filter in `S`, and **tapping the date always puts it back on the day**.
 wants; `isTodayPage()` is now the narrower `isLensView() && S.lens === "today"`, asked
 only by the composer. Only the day keeps buckets and a Done fold: a day has a record of
 what it came to, while a claim is something a line stops making the moment it is
-settled, so on the other three a settled line simply leaves. Nothing drags on them
-either — the deadline orders two and the third has nothing to say about which starred
-line leads. **Nothing is written on any of the four**: `renderComposer` hides the field
+settled, so on the other four a settled line simply leaves. Nothing drags on them
+either — the deadline orders three and Starred has nothing to say about which starred
+line leads. **Nothing is written on any of the five**: `renderComposer` hides the field
 and its button on `isLensView()`, leaving the segment as the whole of the bar, and the
 submit handler returns straight away if one ever reaches it. These pages are nowhere —
 no notebook, no page — so a line written on one would have to be sent to a page you
 were not looking at and then announced, which is a line you wrote and had to read a
 receipt for. The marks are the way in instead, and every one of them is done to a line
-that already exists where it lives: the sun, the star, a due date, a reminder.
+that already exists where it lives: the sun, the star, a due date, a reminder, a name.
+
+**`who` is whose hands a task is in**, absent meaning yours, and it is a mark on a
+task in the same family as `due`, `wake` and `star` — never a sixth type of line,
+which would have demanded a sixth kind of page and let `linkPages` carry your chases
+off the page of work. Only a task has one: an event happens on its day whoever is
+chasing it, nothing in `PROSE` is a job, and an amount's person is the page it is on.
+It is a **name and never an id** pointing at a `profile` page — a page can be renamed
+or deleted and a line holding an id would outlive what it pointed at, the same reason
+a group is a name a page carries. `cleanWho` is the only door one comes in through
+(the sheet and the funnel both), so a non-string arrives as no name rather than as the
+name `"42"`. `knownWho(book)` derives the sheet's chips from live tasks and that
+notebook's pages about people — nothing stored, nothing to prune — matched without
+case so one person spelled two ways is one chip. The cue on the row is the name itself,
+leading the words as `q:` does, in `--ink-2` and **never the accent**, which is
+lateness and nothing else; the bullet stays the dot. Delegated lines are **not** penned
+off on the Journal or on Today — splitting them would overrule the one ordering tier
+that is the user's (the drag), and `pendingOn` would stop matching what the page
+shows. `waiting` is where they gather.
 
 **Three claims put a line on Today**: `due === t`, the day it is owed on,
 `e.today === t`, the day it was put there by hand, and `e.wake <= t`, the day you
@@ -212,7 +237,7 @@ that went, and they went the day they were given readings of their own. Taking t
 off the day is the whole point of those pages: while they landed here too, the morning
 opened holding last month's slipped deadline and everything ever called important, and
 a page that can never be emptied is a page you stop reading to the end. **Do not put
-them back.** The sun on every row of `late`, `starred` and `soon` is the way across,
+them back.** The sun on every row of `late`, `starred`, `soon` and `waiting` is the way across,
 and that it is a *decision each morning* rather than a standing rule is the feature.
 The hand mark was a flag once and the page it filled was every
 morning's choices at once, which is the page nobody reads; as a day it lapses on its
@@ -277,7 +302,8 @@ actually lives.
 notebook's default page **of work** — and only that one, so a note on its own default
 page still writes the page down: absence has exactly one meaning in the file, and the
 other phone's cached build already reads it that way — `group` for a page under no group, `kind` for a page of work,
-`archived` for a page you have not put away, `due`/`wake`/`backlog` when they do not apply. This is the migration
+`archived` for a page you have not put away, `who` for a task that is yours,
+`due`/`wake`/`backlog` when they do not apply. This is the migration
 strategy, not an optimisation: a journal written before notebooks or pages existed gains
 a record and not one entry is rewritten. Writing an explicit default (`putPage` guards
 this) breaks the invariant that makes old files load untouched.

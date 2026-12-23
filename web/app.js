@@ -267,6 +267,13 @@ const PAGE_KEEP_MAX = 160;
 /* Five for a notebook: it shares one header row with three tabs and a menu,
    so every character it takes is one the rest cannot have. */
 const BOOK_NAME_MAX = 5;
+/* Twelve for the person a task is waiting on. It is read as a tag at the head
+   of the line's own words, which clamp to one row, so every character of the
+   name is a character of the task you can no longer read — and what belongs
+   there is what you would say out loud when you chased them, which is a given
+   name. Capped rather than refused, like the notebook's: a longer one is
+   trimmed to fit and the line still says whose it is. */
+const WHO_NAME_MAX = 12;
 /* A page has no such ceiling. The notebook's does its work because the name
    sits in a header row it shares with three tabs and a menu; a page is read on
    a row of its own in the Index, on the stamp above the Journal and in the
@@ -366,15 +373,21 @@ const newPage = (book, name, kind) => {
   return p;
 };
 
-/* Display labels, for a notebook and a page both. Trimmed, collapsed and
-   never empty; `max` caps the length where there is a ceiling, and a page
-   passes none, so `slice(0, undefined)` keeps the whole name. Normalise, or
-   return null. */
+/* Display labels, for a notebook, a page and the person a task is waiting on.
+   Trimmed, collapsed and never empty; `max` caps the length where there is a
+   ceiling, and a page passes none, so `slice(0, undefined)` keeps the whole
+   name. Normalise, or return null.
+   Trimmed again after the cut, because the cut can land in the middle of a
+   space: "Bartholomew Alexander" at twelve characters is "Bartholomew " and
+   the name would have carried a trailing space into every row that printed
+   it. Only the longer caps ever reach the case, and a second trim is cheaper
+   than every reader having to remember it. */
 const cleanLabel = (s, max) => {
   const t = String(s || "")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, max);
+    .slice(0, max)
+    .trim();
   return t || null;
 };
 
@@ -390,6 +403,21 @@ const cleanPage = (s) => {
   const t = cleanLabel(s);
   return t && t.toLowerCase();
 };
+
+/* The person a task is waiting on, as it is written down. Whatever case you
+   typed, unlike a page's: this is somebody's name and not a tab down the edge
+   of the notebook, and a name is spelled the way its owner spells it. Which
+   means two spellings of one person are two names here, and that is the cost
+   of the field being a name at all — see `who` in adopt for why it is not an
+   id. The chips in the sheet are what keep you from paying it.
+   It is also the only door a name comes in through — the sheet's field and the
+   funnel both — the way `money` is the only door an amount comes in through,
+   which is why the string check is here rather than at either end of it. A
+   file carrying a number where a name should be arrives as no name at all,
+   not as the name "42": every other field of words in this app is read
+   `typeof === "string"` and this one is a field of words. */
+const cleanWho = (s) =>
+  typeof s === "string" ? cleanLabel(s, WHO_NAME_MAX) : null;
 
 /* Guarantees the one invariant every reader depends on: at least one notebook
    exists, and db.book names a real one. Called by load() and by import, so the
@@ -542,6 +570,39 @@ const groupsIn = (book) => [...new Set(livePages(book).map((p) => p.group).filte
    heading over nothing, and the archive is one list at the foot rather than a
    thing scattered through the groups. */
 const inGroup = (book, g) => livePages(book).filter((p) => (p.group || null) === g);
+/* Everyone one notebook is already waiting on, for the chips in the sheet.
+   Derived exactly as a group is and kept nowhere: the names come from the
+   lines that carry them and from the pages about people, so there is no list
+   to add to, none to prune, and nothing that can name somebody this journal
+   has no line about any more.
+   Live tasks lead, most recently written first, because the person you are
+   about to chase is nearly always the person you last chased. The pages about
+   people come behind them — a page whose name is somebody's name is this
+   notebook saying it knows them, which is exactly the suggestion wanted here.
+   Their names arrive lower case, because a page's name is, and they are
+   offered as they are written rather than capitalised on the way out: this
+   journal already calls that person `ravi`, and a chip that quietly retitled
+   them `Ravi` would make two spellings of one person out of the one place that
+   knew their name.
+   Matched without case so the same person offered from both ends is one chip,
+   and the spelling kept is the one already on a line. Six at most — it is a
+   row of suggestions under a field you can always type into, and a seventh
+   would wrap it. */
+const knownWho = (book) => {
+  const seen = new Map();
+  const add = (n) => {
+    const k = n.toLowerCase();
+    if (!seen.has(k)) seen.set(k, n);
+  };
+  db.entries
+    .filter((e) => e.who && isLive(e) && bookOf(e) === book)
+    .sort((a, b) => b.created - a.created)
+    .forEach((e) => add(e.who));
+  livePages(book)
+    .filter(isProfilePage)
+    .forEach((pg) => add(pg.name));
+  return [...seen.values()].slice(0, 6);
+};
 /* A task with no `page` is on its notebook's default page — which is how a
    journal written before pages needed no migration. A page that belongs to
    another notebook is no page of this entry's, so it falls back too. */
@@ -837,6 +898,11 @@ function adopt(raw, i, books) {
     delete e.today;
     delete e.notToday;
     delete e.wake;
+    /* And nobody is waiting on an event. What `who` says is that a line is not
+       yours to carry out, and an event is nobody's to carry out — it is a
+       thing that happens on its day, which arrives whoever is or is not
+       chasing it. A meeting with someone is still your own line to keep. */
+    delete e.who;
   } else if (isProse(e)) {
     /* None of them is owed on a day. Nothing a deadline brings with it belongs
        to one, and that includes the dismissal, which exists only to argue with
@@ -850,6 +916,12 @@ function adopt(raw, i, books) {
     delete e.wake;
     delete e.date;
     delete e.time;
+    /* And nobody is waiting on any of them either, for the reason none of them
+       has a done to flip: a thought you kept, a thing you noticed and a thing
+       you want to know are not jobs, so there is no job here to be in anyone
+       else's hands. A question comes nearest and still is not one — what a
+       question waits for is its answer, and the empty field *is* that state. */
+    delete e.who;
     /* Done is a task's ending. These are struck out when they stop being worth
        keeping, asking or remembering and deleted when they were never worth
        writing — there is no third thing to have been carried out, answering a
@@ -885,6 +957,10 @@ function adopt(raw, i, books) {
     delete e.notToday;
     delete e.wake;
     delete e.time;
+    /* The person is the page here, not a field: a page of what is owed is one
+       person's, and every line on it has already passed between the two of
+       you. A name on one of these would be naming them twice. */
+    delete e.who;
     if (isDate(raw.date) && raw.date !== madeDay(e)) e.date = raw.date;
     else delete e.date;
     if (e.state === "done") e.state = "open";
@@ -936,6 +1012,25 @@ function adopt(raw, i, books) {
        typed is never rewritten and never thrown away. */
     if (isDate(raw.wake)) e.wake = raw.wake;
     else delete e.wake;
+    /* `who` — the person this line is waiting on, and absent means you. It is
+       the one thing a task can say about itself that is not about a day: the
+       two dates above say when it is wanted and when you want it back, and
+       this says whose hands it is in meanwhile. Most of a notebook is your own
+       work, so the common line says nothing here and no journal ever written
+       needs a word of it added — the same trick `book` and `page` play a level
+       up.
+       It is a *name*, plain, and never an id pointing at a page about that
+       person. A page can be renamed, archived or deleted, and a line holding
+       an id would have outlived the thing it pointed at: the field would say
+       someone is holding this and the app would have nobody to print. A name
+       cannot be orphaned. That is the same reason a group is a name a page
+       carries rather than a record, and the pages about people are read here
+       only as the chips the sheet offers — a suggestion, never a link.
+       Only a task carries one: see the three branches above for why none of
+       the other kinds can be in anyone's hands. */
+    const held = cleanWho(raw.who);
+    if (held) e.who = held;
+    else delete e.who;
     delete e.date;
     delete e.time;
   }
@@ -1358,10 +1453,10 @@ const S = {
      know was there. After that it is yours for the session, like every other
      thing in S. */
   indexKind: curPage().kind || null,
-  /* Which reading of the day you are standing in: the four lenses of the one
+  /* Which reading of the day you are standing in: the five lenses of the one
      page that belongs to no notebook — see LENS. Session-only like every
-     other filter in here, and for the sharpest version of that reason: three
-     of the four are not the day at all, so a lens left on from last week
+     other filter in here, and for the sharpest version of that reason: four
+     of the five are not the day at all, so a lens left on from last week
      would be a page that says it is today while showing something else.
      Tapping the date puts it back on the day, every time. */
   lens: "today",
@@ -1382,12 +1477,13 @@ const isCal = () => db.view === "calendar";
 const isIndex = () => db.view === "index";
 /* Standing on the page that belongs to no notebook. This is what nearly
    every caller means — not "the day" but "there is no page of a notebook
-   under me", which is true of all four readings alike: nothing to name beside
+   under me", which is true of all five readings alike: nothing to name beside
    the date, and nothing a line could be written to, which is why the field at
    the foot is not on screen there at all. */
 const isLensView = () => db.view === "today";
-/* And the day itself, which is the narrower question: one of the four is the
-   day you are standing in and the other three are claims. Named for the page,
+/* And the day itself, which is the narrower question: one of the five is the
+   day you are standing in and the other four are read off something else.
+   Named for the page,
    not the day — `isToday(e)` would read like a question about a line, and this
    one is only ever about where you are standing. */
 const isTodayPage = () => isLensView() && S.lens === "today";
@@ -1616,7 +1712,7 @@ const todayEvents = () => {
     );
 };
 
-/* ── Today, and the other three readings of it ─────────────────────── */
+/* ── Today, and the other four readings of it ──────────────────────── */
 
 /* The one page that is not about a place. Every other page narrows the journal
    by where a line lives — which notebook, which page of it, which of the two
@@ -1631,8 +1727,8 @@ const todayEvents = () => {
    Archived notebooks are left out. Archiving is putting a journal away, and a
    page that reached in and lifted lines back out of it would make the one
    thing archiving promises untrue.
-   It is one of four such readings now, and the day is only the first of them —
-   see LENS, where the other three and the whole of what one is are written
+   It is one of five such readings now, and the day is only the first of them —
+   see LENS, where the other four and the whole of what one is are written
    down. They share everything said above: no place, no notebook, no page, and
    a line written on any of them landing on the default page of work. */
 
@@ -1677,7 +1773,7 @@ const todayEvents = () => {
    finishing it is what the day came to, so it lands in Done with the rest. The
    page empties by the work, by what you dismiss, and by the day turning over,
    and by nothing else. That is why the sun sits on every open row here and on
-   every open row of the other three readings rather than in the sheet alone:
+   every open row of the other four readings rather than in the sheet alone:
    putting a line on the day and taking it off again are both things done in
    passing, to a line in front of you. */
 function onToday(e) {
@@ -1714,30 +1810,36 @@ function onToday(e) {
   return false;
 }
 
-/* The four readings of the page that belongs to no notebook, and the whole of
+/* The five readings of the page that belongs to no notebook, and the whole of
    what one is: a name, the lines it picks, and how those lines are read. There
    is no record of them anywhere — not in `db.pages`, not in a fourth array,
    nothing on disk at all — the same way a group is nothing but a name a page
    carries. So there is nothing to create before you can turn to one, nothing
    to orphan when a page or a notebook goes, no migration for a journal written
    before they existed, and `db.page` can never come to name one.
-   They are not four new ideas either, which is why they cost so little. One
-   deadline and one star, read four ways: the day it is owed on (**Today**),
-   the day after it has gone (**Late**), the day before it arrives (**Soon**),
-   and the mark with no day in it at all (**Starred**).
+   They are not five new ideas either, which is why they cost so little. Four
+   of them are one deadline and one star read four ways: the day it is owed on
+   (**Today**), the day after it has gone (**Late**), the day before it arrives
+   (**Soon**), and the mark with no day in it at all (**Starred**). The fifth
+   reads the one mark on a line that is about nobody's day — the name of
+   whoever is holding it (**Waiting**).
    The day used to hold the lot. Late and Starred were two of `onToday`'s own
    claims until they were given pages of their own, and taking them off the day
    is what the pages are *for*: a page that opens holding last month's slipped
    deadline and everything you ever called important is a page you stop reading
    to the end. Now the day holds the day, and the sun on every row of the other
-   three is how a line crosses over — in the morning, by thumb.
+   four is how a line crosses over — in the morning, by thumb.
    Only the day keeps a Done fold. A day has a record of what it came to, so a
-   line settled today is part of what today was; the other three are claims a
+   line settled today is part of what today was; the other four are claims a
    line stops making the moment it is settled, so a settled line simply leaves
    the page rather than piling up at the foot of it.
    And only the day is read in buckets. What splits Today into three is that a
    day holds things of different sorts — what falls on it, what is owed on it,
-   what it came to — while a claim holds only the lines making it. */
+   what it came to — while a claim holds only the lines making it. Two of the
+   four stand their lines under headings all the same, and a heading is not a
+   bucket: it is derived from the run of rows beneath it, names what they have
+   in common — a day on Soon, a person on Waiting — and stops printing when the
+   last of them leaves. */
 const LENS = {
   today: {
     name: "Today",
@@ -1779,11 +1881,37 @@ const LENS = {
     days: true,
     empty: "<b>Nothing coming</b>Give a line the day it is wanted by and it waits here until then.",
   },
+  /* What is in somebody else's hands, under their name. The one reading that
+     is not about a day at all — the other four ask when a line is wanted and
+     this one asks whose it is — and it is here rather than on the notebook's
+     own pages for the reason every reading is: following somebody up is a
+     round you make across the whole journal, and the lines you are chasing are
+     scattered over every page you wrote them on.
+     People and not days, because a chase is made by person: you have them on
+     the phone once, and what you want in front of you then is everything of
+     theirs, not the one line whose date came up. The deadline still sorts
+     inside a name, so each person's own list leads with what is owed soonest.
+     Tasks only, like Late and Soon — nothing else in the notebook can be in
+     anyone's hands; see `who` in adopt. Live only, for the reason Late and
+     Starred are: a claim is something a line stops making the moment it is
+     settled, and a chase that has come back is not a chase. */
+  waiting: {
+    name: "Waiting",
+    pick: (e) => e.type === "task" && isLive(e) && !!e.who,
+    sort: (a, b) =>
+      a.who.localeCompare(b.who, undefined, { sensitivity: "base" }) ||
+      byDeadline(a, b) ||
+      rankOf(b) - rankOf(a),
+    people: true,
+    empty: "<b>Nothing waiting</b>Put a name on a task and it stands here until it is back with you.",
+  },
 };
 /* The order the segment prints them in, which is also the order they slide
    past each other in: the day, then what is behind it, then what has no day at
-   all, then what is ahead. */
-const LENS_ORDER = ["today", "late", "starred", "soon"];
+   all, then what is ahead — and last the one that is about nobody's day,
+   which is where it belongs in a row read left to right by how much the day
+   has to do with it. */
+const LENS_ORDER = ["today", "late", "starred", "soon", "waiting"];
 const curLens = () => LENS[S.lens] || LENS.today;
 
 /* Every line the current reading picks: the whole journal bar the notebooks
@@ -1794,7 +1922,7 @@ function lensEntries() {
   return db.entries.filter((e) => live.has(bookOf(e)) && !onArchivedPage(e) && pick(e));
 }
 
-/* The other three, as one run in the order their own claim gives them. */
+/* The other four, as one run in the order their own claim gives them. */
 const claimRows = () => lensEntries().sort(curLens().sort);
 
 /* Today in three parts: what is on, what is wanted, and what the day came to.
@@ -2071,6 +2199,11 @@ const ICON = {
      label than no label. The two rows sit one above the other in the sheet and
      are meant to read as a pair, which is why it is the same sheet. */
   wake: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 16h7M12.5 13.5l3 2.5-3 2.5"/></svg>',
+  /* a head and shoulders: the person a task is waiting on. The plainest glyph
+     in the app and deliberately — it stands over a field that holds somebody's
+     name, and anything with more in it would have been saying something about
+     them. */
+  who: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.6 20.4a6.4 6.4 0 0112.8 0"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>',
   up: '<svg viewBox="0 0 24 24"><path d="M12 20V8M6 13l6-6 6 6M4 4h16"/></svg>',
@@ -2174,11 +2307,11 @@ function renderHead() {
   const d = new Date();
   $("#stampDow").textContent = DOW[d.getDay()].slice(0, 3);
   $("#stampDmy").textContent = `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`;
-  /* The date is also the way to Today and to the three other readings of it,
+  /* The date is also the way to Today and to the four other readings of it,
      and standing on any of them it is the only thing that can say you are
      there: no tab belongs to that page and the page mark beside the date is
      hidden on it, so the day takes a tint of its own colour the way a tab takes
-     the card. Which of the four you are reading is said by the segment at the
+     the card. Which of the five you are reading is said by the segment at the
      foot, where you set it. A screen reader is told in words as well, because
      "you are here" is not something you can see your way to. */
   const td = $("#todayBtn");
@@ -2494,9 +2627,10 @@ function renderQuestions() {
    line has anywhere, so an afternoon spent arranging the day is not undone by
    turning to the page the line lives on. Events are left out: they drag on no
    page, because a day's events are ordered by the day. */
-/* Which of the four you are reading. The day has three buckets and a fold of
-   its own and the other three are one run each, so this is the one fork in the
-   app that is about a reading rather than a place. */
+/* Which of the five you are reading. The day has three buckets and a fold of
+   its own and the other four are a single run each — two of them under
+   headings — so this is the one fork in the app that is about a reading rather
+   than a place. */
 function renderLens() {
   if (isTodayPage()) return renderToday();
 
@@ -2520,24 +2654,42 @@ function renderLens() {
      the page could move without saying something untrue about one of the five
      pages its lines came from. */
   const put = (e) =>
-    list.append(row(e, { where: true, tray: true, sun: e.type === "task", day: !lens.days }));
+    list.append(
+      row(e, {
+        where: true,
+        tray: true,
+        sun: e.type === "task",
+        day: !lens.days,
+        who: !lens.people,
+      })
+    );
 
-  if (lens.days) {
-    /* Under the day each is wanted by, the way the Calendar stands its events
-       under the day they fall on. The heading is derived from the line beneath
-       it and nothing is stored, so a day stops printing the moment the last
-       line due on it is finished, dated again or struck out. */
-    let day = null;
+  /* Headings standing over a run of rows, every one of them derived from the
+     lines beneath it and none of them stored: a heading stops printing the
+     moment the last line under it is finished, dated again, handed back or
+     struck out — the same way a group over the Index is nothing but a name its
+     pages carry. Soon stands its lines under the day they are wanted by, the
+     way the Calendar stands its events under the day they fall on. Waiting
+     stands them under the person holding them, matched without case so one
+     person spelled two ways is one heading, and titled with the spelling the
+     first of their lines carries. */
+  const runs = (keyOf, cls, labelOf) => {
+    let key = null;
     rows.forEach((e) => {
-      if (e.due !== day) {
-        day = e.due;
-        const h = el("li", "sep sep-day");
-        h.append(el("span", null, dayLabel(day)));
+      const k = keyOf(e);
+      if (k !== key) {
+        key = k;
+        const h = el("li", "sep " + cls);
+        h.append(el("span", null, labelOf(e)));
         list.append(h);
       }
       put(e);
     });
-  } else rows.forEach(put);
+  };
+
+  if (lens.days) runs((e) => e.due, "sep-day", (e) => dayLabel(e.due));
+  else if (lens.people) runs((e) => e.who.toLowerCase(), "sep-who", (e) => safeHtml(e.who));
+  else rows.forEach(put);
 
   const empty = $("#empty");
   empty.hidden = rows.length > 0;
@@ -2949,8 +3101,23 @@ function row(e, opts = {}) {
      lettered q: and a: in place of the bullet they do not carry. */
   const prose = isProse(e);
   if (prose) line.classList.add("wrap");
+  /* The person a task is waiting on, at the head of its own words and in the
+     same shape the question's `q:` takes: a tag, then the line. It leads
+     because a list is read by running down the left of it, and what this mark
+     has to say — this one is not yours to do — is the thing you are scanning
+     for. The name is the whole of the cue; there is no second glyph and
+     nothing to learn, and the bullet is untouched, a dot still meaning a task
+     wherever it turns up.
+     Never in the accent: that colour is lateness and nothing else. A line in
+     somebody else's hands is not news of any colour — it is simply whose.
+     `who` is how a page that already stands its lines under the person
+     holding them says so once instead of on every row — the same move `day`
+     makes on Soon, where an event under a day heading carries no date. */
   if (e.type === "question") {
     line.append(el("span", "row-tag", "q:"));
+    line.append(el("span", "row-body", safeHtml(e.text)));
+  } else if (e.who && opts.who !== false) {
+    line.append(el("span", "row-tag row-who", safeHtml(e.who) + " ·"));
     line.append(el("span", "row-body", safeHtml(e.text)));
   } else line.append(document.createTextNode(e.text));
   txt.append(line);
@@ -3403,16 +3570,16 @@ const PROMPT = {
    question, the Calendar writes an event and asks for the day it falls on, and
    the Index writes the name of a new page — what a page holds there is pages,
    so that is what the field takes.
-   The four readings of the day are the exception, and the exception is that
+   The five readings of the day are the exception, and the exception is that
    there is no field on them at all. Every other page in this app answers
-   "where does this line go?" by being somewhere; these four are nowhere — no
+   "where does this line go?" by being somewhere; these five are nowhere — no
    notebook, no page — so a line written on one had to be sent off to a page
    you were not looking at, and the only honest thing left to do was tell you
    where it had gone. That is a line you wrote and then had to read a receipt
    for. The marks are the way onto these pages instead: the sun puts a line on
-   the day, the star says it is the work, a date says when it is owed, and all
-   three are things you do to a line that already exists, on the page it
-   already lives on. So the field and its button are hidden there and the
+   the day, the star says it is the work, a date says when it is owed, a name
+   says whose hands it is in, and every one of them is something you do to a
+   line that already exists, on the page it already lives on. So the field and its button are hidden there and the
    segment of readings is the whole of the composer — the one place in the app
    where the bar at the foot is a control rather than a pen.
    The Index grows a row of its own for the same shape of reason — a page has
@@ -3442,7 +3609,7 @@ function renderComposer() {
   [...kindSeg.children].forEach((b) =>
     b.classList.toggle("on", (b.dataset.kind || null) === S.indexKind)
   );
-  /* Which of the four readings of the day you are on. It is a filter on the
+  /* Which of the five readings of the day you are on. It is a filter on the
      list above and the one thing the field below cannot read off a page —
      there is no page here — so it belongs in the composer for both of the
      reasons the Index's kind does: the segment and the field are making one
@@ -3489,7 +3656,7 @@ kindSeg.onclick = (ev) => {
   render();
 };
 
-/* Which of the four readings of the day. The whole view answers to it — the
+/* Which of the five readings of the day. The whole view answers to it — the
    list, the words the field asks with, the date field Soon grows — so it
    redraws everything and slides the way turning to any other page does, in the
    order LENS_ORDER lays them out. It names itself on arrival for the reason
@@ -3541,7 +3708,7 @@ composer.addEventListener("submit", (ev) => {
   /* Today is asked before the page is, because Today is on no page: there is
      no page there to say what the field writes, so the view says it, and what
      it says is a task — the one kind of line a day is owed. */
-  /* Nothing is written on the four readings of the day — the field is not
+  /* Nothing is written on the five readings of the day — the field is not
      even on screen there — so a submit arriving from one is a submit from a
      page that cannot say where the line goes. It is dropped rather than
      guessed at, which is the whole reason the pen is hidden. */
@@ -3740,6 +3907,9 @@ function openEntry(id, opts = {}) {
        before they are built. */
     let amtField = null;
     let amtSign = amountOf(e) < 0 ? -1 : 1;
+    /* And the name of whoever this line is waiting on, for the same reason:
+       it is typed rather than picked, so it commits with the words on close. */
+    let whoField = null;
     if (!isProse(e)) {
       note = el("textarea", "s-input s-note");
       note.rows = 2;
@@ -3765,6 +3935,10 @@ function openEntry(id, opts = {}) {
       /* The figure and its direction, read the way the composer reads them:
          the field is a size and the segment says which way it went. */
       const amt = amtField ? Math.abs(money(amtField.value)) * amtSign : 0;
+      /* Read through the same door the funnel reads it through, so what is
+         stored is what would survive a reload: collapsed, trimmed and cut to
+         the cap the field already holds the thumb to. */
+      const w = whoField ? cleanWho(whoField.value) || "" : "";
       const live = byId(id);
       if (!live) return;
       if (!text && !n && !a) return; // emptying the sheet is not a delete
@@ -3772,7 +3946,8 @@ function openEntry(id, opts = {}) {
         text === live.text &&
         n === (live.notes || "") &&
         a === (live.answer || "") &&
-        (!amtField || amt === amountOf(live))
+        (!amtField || amt === amountOf(live)) &&
+        (!whoField || w === (live.who || ""))
       )
         return;
       mutate(null, () => {
@@ -3791,6 +3966,12 @@ function openEntry(id, opts = {}) {
         if (amtField) {
           if (amt) live.amount = amt;
           else delete live.amount;
+        }
+        /* Emptying the field is the line coming back to you, which is the one
+           thing absence has ever meant here. */
+        if (whoField) {
+          if (w) live.who = w;
+          else delete live.who;
         }
       });
     };
@@ -3871,6 +4052,68 @@ function openEntry(id, opts = {}) {
       };
       dr.append(df);
       acts.append(dr);
+    }
+
+    /* Who the line is waiting on, above the two days and before them: whose it
+       is, then when it is wanted, then when you want to see it again. Above
+       rather than between, because "Due by" and "Back by" are one question
+       asked twice and nothing belongs in the middle of them.
+       It is a block and not a row at the end of a label, because this is the
+       one thing in a sheet you *type*: the dates are picked, the figure is
+       picked a digit at a time, and a name wants the width of the card and a
+       keyboard under it. There is no Clear beside it either — that button
+       exists because every date picker hides its own clear somewhere
+       different, and a field of letters has one on the keyboard.
+       Under it, everyone this notebook already knows. The chips are the whole
+       answer to the cost of the field being a name: the same person typed two
+       ways is two people here, and the way not to type them twice is not to
+       type them at all. Tapping the lit one takes the line back, which is the
+       one gesture a row of names needs that a field cannot give. */
+    if (e.type === "task") {
+      const bl = el("div", "s-block");
+      const bh = el("div", "s-block-h", ICON.who);
+      bh.append(el("span", null, "Waiting on"));
+      bl.append(bh);
+      whoField = el("input", "s-field s-who");
+      whoField.type = "text";
+      whoField.placeholder = "nobody — this one is yours";
+      whoField.maxLength = WHO_NAME_MAX;
+      whoField.autocomplete = "off";
+      /* A name is a name wherever it is written, so the keyboard offers the
+         capital the field is going to keep — unlike the Index's, which is
+         naming a page and would only have to take one back. */
+      whoField.setAttribute("autocapitalize", "words");
+      whoField.value = e.who || "";
+      bl.append(whoField);
+      /* The line's own notebook, not the one you are standing in: this sheet
+         opens from Search and from the readings of the day, both of which
+         cross notebooks, and the names worth offering are the ones around the
+         line rather than the ones around you. */
+      const names = knownWho(bookOf(e));
+      if (names.length) {
+        const chips = el("div", "s-chips");
+        const lit = () => {
+          const now = whoField.value.trim().toLowerCase();
+          [...chips.children].forEach((c) =>
+            c.classList.toggle("on", c.dataset.who.toLowerCase() === now)
+          );
+        };
+        names.forEach((n) => {
+          const c = el("button", "s-chip", safeHtml(n));
+          c.type = "button";
+          c.dataset.who = n;
+          c.onclick = () => {
+            whoField.value = c.classList.contains("on") ? "" : n;
+            lit();
+            buzz(5);
+          };
+          chips.append(c);
+        });
+        whoField.addEventListener("input", lit);
+        lit();
+        bl.append(chips);
+      }
+      acts.append(bl);
     }
 
     /* A task's deadline is optional both ways: the field starts empty, and
@@ -4942,7 +5185,13 @@ function openSearch() {
           (e) =>
             e.text.toLowerCase().includes(term) ||
             (e.notes || "").toLowerCase().includes(term) ||
-            (e.answer || "").toLowerCase().includes(term)
+            (e.answer || "").toLowerCase().includes(term) ||
+            /* A name counts as a word in the line. Searching a person is how
+               you find what you are waiting on them for when you have not got
+               a page open to look at, and the hit prints the name at the head
+               of its words the way the row does, so a match here is a match
+               you can see. */
+            (e.who || "").toLowerCase().includes(term)
         )
         .sort((a, b2) => b2.created - a.created)
         .slice(0, 40);
@@ -4954,7 +5203,12 @@ function openSearch() {
         const hit = el("button", "hit");
         hit.append(bwrap(bulletClass(e)));
         const body = el("div", "h-t");
-        const line = el("div", null, mark(e.text, term));
+        const line = el(
+          "div",
+          null,
+          (e.who ? `<span class="row-who">${mark(e.who + " · ", term)}</span>` : "") +
+            mark(e.text, term)
+        );
         body.append(line);
         const where = [
           /* An amount leads with the figure. It is half of what the line says
@@ -5541,7 +5795,7 @@ $("#tabs").onclick = (ev) => {
    it is the date that carries it and not a fourth tab up there. */
 $("#todayBtn").onclick = () => {
   /* Tap the day and you get the day — including when you are already standing
-     on the page but reading one of its other three. The lens goes back to the
+     on the page but reading one of its other four. The lens goes back to the
      day first, so the date is never a tap that lands you on something that is
      not today. */
   const was = S.lens;
