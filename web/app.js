@@ -907,7 +907,10 @@ function adopt(raw, i, books) {
        deadline, and a deadline is not ours to move — a line owed since last
        week has to be dismissable without the date it is late against being
        rewritten. It ends at midnight for the same reason its opposite does:
-       the claims it answers all speak again tomorrow. */
+       everything it argues with speaks again tomorrow — a deadline because it
+       is still the day the line is owed by, a reminder because it was asked
+       for and asking is not a thing one morning can finish. Which is what
+       makes the sun a snooze on a reminded line: see `wake` below. */
     if (isDate(raw.today)) e.today = raw.today;
     else delete e.today;
     if (isDate(raw.notToday)) e.notToday = raw.notToday;
@@ -921,12 +924,16 @@ function adopt(raw, i, books) {
        March — and before this the only way to have one of them back in front
        of you on a chosen morning was to give it a deadline it never had and
        then be nagged by it.
-       So nothing but Today reads this. A line whose reminder has come is on
-       the day; a line whose reminder has gone by is still on the day, because
-       a reminder you were away for is a reminder that failed, and this is the
-       one of the three a day turning over does not spend. What spends it is
-       the sun — see toggleToday — which is why the page it fills can still be
-       emptied by thumb. */
+       So nothing but Today reads this, and `rowMeta` to print the day while it
+       is still ahead. A line whose reminder has come is on the day; a line
+       whose reminder has gone by is still on the day, because a reminder you
+       were away for is a reminder that failed, and this is the one of the
+       three a day turning over does not end. The sun does not end it either:
+       the dismissal it writes speaks for one day, so taking a reminded line
+       off the page is a snooze and the reminder asks again tomorrow. What
+       ends it is the work, or clearing this field in the sheet — both of them
+       things said about the line rather than about one morning. So the day you
+       typed is never rewritten and never thrown away. */
     if (isDate(raw.wake)) e.wake = raw.wake;
     else delete e.wake;
     delete e.date;
@@ -1677,10 +1684,20 @@ function onToday(e) {
   /* Or put here by hand today: until the line is settled, and then for the
      rest of the day it was settled on. */
   if (e.today === t) return isLive(e) || settledDay(e) === t;
-  /* Or asked for back on a day that has come — and on every day after it,
-     until the line is settled or the sun spends the reminder. `<=` and not
-     `===` is the whole difference between a reminder and an alarm you slept
-     through. */
+  /* Or asked for back on a day that has come, and on every morning after it
+     until the line is settled or the day is cleared. `<=` and not `===` is the
+     whole difference between a reminder and an alarm you slept through: a
+     reminder you were away for has not happened yet.
+     There is no test against the dismissal here, and that is the feature. The
+     sun on a reminded line is a **snooze**: `notToday` is read once, at the
+     top of this function, and it names one day — so taking the line off puts
+     it off until tomorrow, when the reminder asks again. A reminder is a thing
+     you asked for and a day is the shortest honest way to say "not now", which
+     is what a thumb on the sun means on a morning that is already full.
+     What ends it for good is the work — done, or struck out — or clearing the
+     day in the sheet, which is the one place a reminder was ever made and the
+     right place to unmake it. Nothing is written to a line to end it, so the
+     day you typed stays the day you typed. */
   if (e.wake && e.wake <= t) return isLive(e) || settledDay(e) === t;
   return false;
 }
@@ -1969,14 +1986,16 @@ function toggleDropped(id) {
    you starred needs saying out loud, because what put it there is still true
    and would simply put it there again — so the page is asked a second time
    once the mark is off, and `notToday` records the dismissal for the day.
-   A reminder is the one thing it does not merely dismiss but spends. The
-   dismissal lasts a day and a reminder does not, so recording one against the
-   other would put the line back tomorrow and every morning after, which is the
-   page that can never be emptied — the thing Late and Starred were given
-   readings of their own to prevent. A reminder is a question the line asked
-   you and reading it is the answer, so the sun deletes the day outright and
-   the line goes back to being an ordinary line on its page. Asking again means
-   naming another day, which is the right amount of work for saying it again.
+   That one record is the whole of what the sun does to a reminded line, and
+   it is why the sun is a **snooze** there: the dismissal names one day, so the
+   line goes off this morning and the reminder asks again tomorrow. Nothing is
+   deleted and no day is moved — the day you typed is still in the sheet, where
+   it was always going to be the thing you edit if you want a different one.
+   Ending a reminder for good is the work (done, struck out) or Clear on its
+   row in the sheet, and both of those are things you say about the line rather
+   than about this morning.
+   Putting a line back **on** is the mirror: the mark goes on and the
+   dismissal goes off, which is the way back the same day.
    What it does not do is touch the deadline. The day a line is owed by is a
    thing about the line and not about this morning, so a sun that quietly moved
    it would be two marks folded back into one — and the line is not late until
@@ -1991,9 +2010,6 @@ function toggleToday(id) {
   mutate(on ? "Taken off Today" : null, () => {
     if (on) {
       delete e.today;
-      /* Spent before the page is asked again, so a line held by nothing else
-         simply leaves and one still owed today is dismissed for the day. */
-      if (e.wake && e.wake <= TODAY()) delete e.wake;
       if (onToday(e)) e.notToday = TODAY();
     } else {
       delete e.notToday;
@@ -3881,6 +3897,15 @@ function openEntry(id, opts = {}) {
         mutate(null, () => {
           if (isDate(v)) e.wake = v;
           else delete e.wake;
+          /* Naming a day undoes a snooze that would have swallowed it. Take
+             a line off the day this morning, then ask it back for *today*,
+             and the dismissal — which speaks for today — would hide the line
+             until tomorrow, on a morning you had just said you wanted it. It
+             is the one case where the two days can be written in the wrong
+             order, every other way of setting one putting it in the future. A
+             dismissal older than the day asked for is left alone; it has
+             already lapsed. */
+          if (e.wake && e.notToday >= e.wake) delete e.notToday;
         });
         rclear.hidden = !e.wake;
       };
