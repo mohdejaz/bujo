@@ -178,19 +178,23 @@ question always name their page — all that changes is where the next one lands
 rather than by where, so it reads straight past all three filters above — every
 notebook (bar archived ones) and every page, tasks and events alike — never a
 question, which carries no deadline and whose star is a lift rather than a claim on a
-day, because nothing on a page of questions is owed on one. (`starred` is the one
+day, because nothing on a page of questions is owed on one. (`star` is the one
 reading that does take it, and the rest of that paragraph says why.) That is also why it
 has no tab: the tab strip switches between pages *of the notebook*, and Today belongs
 to none, so it is reached by tapping the date in the header instead — the one other
 thing up there that no notebook owns. It is still only a
 read; `onToday`/`todayBuckets` in `app.js` select, and nothing is copied or moved.
 
-**It is read five ways, and `LENS` is the whole of them**: `today`, `late`, `starred`,
-`soon`, `waiting` — a name, a `pick`, a `sort`, and whether the rows stand under
-headings. Four of them are one deadline and one star read four ways; `waiting` is the
+**It is read five ways, and `LENS` is the whole of them**: `today`, `late`, `star`,
+`who`, `soon` — a name, a `pick`, a `sort`, and whether the rows stand under
+headings. Four of them are one deadline and one star read four ways; `who` is the
 fifth and the only one about no day at all — every live task carrying `who`, under the
-person holding it. Two of the five head their runs (`days` for Soon's dates, `people`
-for Waiting's names) and `renderLens`'s `runs()` is both: a key off the line, a class,
+person holding it. **Each reading is named for the mark it reads**, in one short word
+that has to live in a fifth of a phone's width: `star`, not "starred"; `who`, not
+"waiting on". `LENS_ORDER` runs from the work that is most yours today to the work
+that is least, which is why `soon` is last — it is the one reading you could close the
+app on and lose nothing by. Two of the five head their runs (`days` for Soon's dates,
+`people` for Who's names) and `renderLens`'s `runs()` is both: a key off the line, a class,
 a label. A heading is not a bucket — it is derived from the run beneath it and stops
 printing when the last line leaves. Where a heading already says something, the row
 does not repeat it: `day: !lens.days` and `who: !lens.people`.
@@ -203,7 +207,7 @@ wants; `isTodayPage()` is now the narrower `isLensView() && S.lens === "today"`,
 only by the composer. Only the day keeps buckets and a Done fold: a day has a record of
 what it came to, while a claim is something a line stops making the moment it is
 settled, so on the other four a settled line simply leaves. Nothing drags on them
-either — the deadline orders three and Starred has nothing to say about which starred
+either — the deadline orders three and Star has nothing to say about which starred
 line leads. **Nothing is written on any of the five**: `renderComposer` hides the field
 and its button on `isLensView()`, leaving the segment as the whole of the bar, and the
 submit handler returns straight away if one ever reaches it. These pages are nowhere —
@@ -223,12 +227,18 @@ a group is a name a page carries. `cleanWho` is the only door one comes in throu
 (the sheet and the funnel both), so a non-string arrives as no name rather than as the
 name `"42"`. `knownWho(book)` derives the sheet's chips from live tasks and that
 notebook's pages about people — nothing stored, nothing to prune — matched without
-case so one person spelled two ways is one chip. The cue on the row is the name itself,
-leading the words as `q:` does, in `--ink-2` and **never the accent**, which is
-lateness and nothing else; the bullet stays the dot. Delegated lines are **not** penned
+case so one person spelled two ways is one chip. The row says it in `rowMeta`,
+leading that line (`with Ravi · by Sat 21 Nov · work · log`) because it is the one
+thing there that is not about a day — **not** as a tag before the words, which was
+tried and took the first line away from what the line actually says. `with` and not
+"Who" for the reason the deadline is `by` and not "Due by": a sheet row is labelled
+and a row of the journal is a phrase. Never the accent, which is lateness and nothing
+else; the bullet stays the dot. The search hit says the same thing in the same place,
+which is why its second line is now joined as HTML — the name has to carry a
+`<mark>`. Delegated lines are **not** penned
 off on the Journal or on Today — splitting them would overrule the one ordering tier
 that is the user's (the drag), and `pendingOn` would stop matching what the page
-shows. `waiting` is where they gather.
+shows. `who` is where they gather.
 
 **Three claims put a line on Today**: `due === t`, the day it is owed on,
 `e.today === t`, the day it was put there by hand, and `e.wake <= t`, the day you
@@ -237,7 +247,7 @@ that went, and they went the day they were given readings of their own. Taking t
 off the day is the whole point of those pages: while they landed here too, the morning
 opened holding last month's slipped deadline and everything ever called important, and
 a page that can never be emptied is a page you stop reading to the end. **Do not put
-them back.** The sun on every row of `late`, `starred`, `soon` and `waiting` is the way across,
+them back.** The sun on every row of `late`, `star`, `who` and `soon` is the way across,
 and that it is a *decision each morning* rather than a standing rule is the feature.
 The hand mark was a flag once and the page it filled was every
 morning's choices at once, which is the page nobody reads; as a day it lapses on its

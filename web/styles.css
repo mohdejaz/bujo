@@ -401,7 +401,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 }
 .sep-day { color: var(--ink-2); }
 .sep-day.is-today { color: var(--accent); }
-/* The person a run of lines is waiting on, over the Waiting reading. The same
+/* The person a run of lines is waiting on, over the Who reading. The same
    ink a day heading takes, because it is doing a day heading's job one column
    over: it says what the rows beneath it have in common. The uppercase is the
    headings' own and not the name's — the row below still prints it the way it
@@ -804,15 +804,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   color: var(--dim);
   font-weight: 600;
 }
-/* The person a task is waiting on, leading its words. A shade up from the
-   q:/a: tag that shares this column, because that one is a letter saying which
-   half of a pair you are reading and this is a word you are meant to read —
-   it is the first thing the line says. Still short of the ink the words
-   themselves take: the name says whose the line is, and the line is still what
-   the row is about. The clamp needs no help here — a block that holds its
-   words in spans still trails them off at its own edge, and the name leads, so
-   what an ellipsis eats is always the end of the task and never whose it is. */
-.row-who { color: var(--ink-2); }
 .row-body { min-width: 0; }
 .row-line.wrap:has(.row-tag), .row-answer.wrap:has(.row-tag) { display: flex; }
 /* The figures at the end of a row on a page of what is owed: the words run

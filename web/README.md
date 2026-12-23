@@ -161,8 +161,8 @@ notebook's own contents, and the way to turn to another of its pages.
 **Today** is the one page that is not about a place at all: every other page
 narrows the journal by where a line lives — which notebook, which page, which
 kind of line — and Today narrows it by *when*, so it reads straight across
-all of them. It is read five ways — the day, **Late**, **Starred**, **Soon**
-and **Waiting** — four of them one deadline and one star told apart rather
+all of them. It is read five ways — the day, **Late**, **Star**, **Who** and
+**Soon** — four of them one deadline and one star told apart rather
 than four new things, and the fifth every task that is in somebody else's
 hands: see **Today, and the other four readings of it**.
 
@@ -252,7 +252,7 @@ belongs to, which is why the sun leads rather than sitting between them.
 
 The sun says whether the line is on Today, not whether you put it there — so
 it is lit on every line of the **Today** page, and on every line of Late,
-Starred and Soon that is already on the day. Tapping it takes the line off,
+Star, Who and Soon that is already on the day. Tapping it takes the line off,
 whatever carried it on. For a line you put there yourself, lifting your own
 mark is enough. For one **due today**, the deadline is still true and would
 simply put it back, so the tap records that you said *not today*, and that is
@@ -337,11 +337,20 @@ detail, the questions behind it. Strike a line out when it stops being worth
 keeping; delete it when it was never worth writing.
 
 **Waiting on somebody.** Not every task on a page of work is yours to do.
-Open a line and put a name in *Waiting on*, and the row prints it at the head
-of its own words — **Ravi · chase the signed SOW**. That name is the whole of
-the mark: there is no second glyph to learn, the bullet stays the dot it is on
-every task, and a page of work reads down its left edge with the ones you are
-following up standing out from the ones you are doing.
+Open a line and put a name under *Who*, and the row says **with Ravi** under
+its words, where a deadline and a line's address already go:
+
+> chase the signed SOW
+> `with Ravi · by Mon 14 Dec · work · log`
+
+The name is the whole of the mark — there is no second glyph to learn, and the
+bullet stays the dot it is on every task. It reads `with Ravi` for the reason
+the deadline reads `by Mon 14 Dec` rather than *Due by*: the sheet's rows are
+labelled and a row of the journal is a phrase. It leads that line, being the
+one thing on it that is not about a day. The words themselves keep the first
+line to themselves, so a page of work still scans down its left edge as a list
+of what there is to do, and everything said *about* a line stands under it in
+one place rather than two.
 
 A name is typed, so the field is the one in this app that brings the keyboard
 up, and under it are the people this notebook already knows — everyone it is
@@ -359,7 +368,7 @@ chasing it, and nothing written in prose is a job at all.
 On the page the delegated lines are **not** penned off from your own. They sit
 where you wrote them, in the order you put them in, because the line you are
 chasing and the line it belongs beside are usually next to each other. The
-reading that gathers them is **Waiting**, below.
+reading that gathers them is **Who**, below.
 
 **Today.** Tap the date at the top of any page and you get the day you are
 standing in, read from *every* notebook and *every* page at once — because a
@@ -379,7 +388,7 @@ else — and in particular not a **starred** task and not an **overdue** one.
 Those were on it once, and taking them off is what the other readings are for:
 a page that opens holding last month's slipped deadline and everything you ever
 called important is a page you stop reading to the end. They are a tap away on
-**Late** and **Starred**, and the sun on every row there is how one crosses
+**Late** and **Star**, and the sun on every row there is how one crosses
 over, in the morning, by thumb. A task you wrote today on some other page is
 **not** here either — a notebook is where things are put down, and most of what
 you put down you put down to get to later, so a page that gathered all of it
@@ -398,7 +407,7 @@ turned to by tapping the date would only have named what you can see.
 Nothing is written here: see **You do not write on Today** above.
 
 **The other four readings.** The segment at the foot of the page — *today ·
-late · starred · soon · waiting* — is what you are looking at. It is not five
+late · star · who · soon* — is what you are looking at. It is not five
 new pages: four of them are one deadline and one star read four ways — the day
 it is owed on, the day after it has gone, the day before it arrives, and the
 mark with no day in it at all — and the fifth is the one mark on a line that
@@ -406,20 +415,22 @@ is about nobody's day.
 
 - **Late** is every open task whose day has gone, the furthest past at the
   head of it. The dates read in orange, as they do on the day.
-- **Starred** is everything you have starred and not finished — and it is the
+- **Star** is everything you have starred and not finished — and it is the
   one page that reads the star as itself rather than as a lift above the lines
   beside it, so a starred **note** or question is here beside the tasks. An
   amount is not: a figure is only true inside the running sum it was read in.
-- **Soon** is every open task whose day has not come, under the day it is
-  wanted by — the Calendar's own arrangement, so a row under a heading does not
-  repeat the date above it.
-- **Waiting** is every open task you are waiting on somebody for, under their
+- **Who** is every open task you are waiting on somebody for, under their
   name, soonest deadline first within each. This is the follow-up round: you
   have one person on the phone and what you want in front of you is everything
   of theirs, not the one line whose date happened to come up. The rows carry no
   name of their own here — the heading above them has said it, the way a row
   under a day on Soon carries no date. A line finished or struck out leaves the
   page, and so does one whose name you clear.
+- **Soon** is every open task whose day has not come, under the day it is
+  wanted by — the Calendar's own arrangement, so a row under a heading does not
+  repeat the date above it. It comes last of the five because it is the one
+  reading you could close the app on and lose nothing by: the row runs from the
+  work that is most yours today to the work that is least.
 
 They read across every notebook and page exactly as the day does, and every row
 says where the line lives on the same terms. The **sun** is on every task here,
@@ -429,9 +440,9 @@ the thumb that found it. Nothing here is a bucket and nothing here folds — a
 settled line simply leaves, because a claim is something a line stops making
 once it is done, while a day has a record of what it came to. Two of them stand
 their lines under headings all the same, and a heading is not a bucket: it is
-read off the rows beneath it — a day on Soon, a person on Waiting — and stops
+read off the rows beneath it — a day on Soon, a person on Who — and stops
 printing when the last of them goes. Nothing drags,
-either: the deadline orders three of them and Starred has nothing to say about
+either: the deadline orders three of them and Star has nothing to say about
 which starred line comes first. Between them and the day they hold everything
 the day used to hold on its own.
 
@@ -500,7 +511,7 @@ tomorrow.
 There is no way to keep one there for longer than a day, and there is not
 meant to be. **Star it** and it says something different and more useful —
 this is the work you mean to be doing, which does not stop being true
-overnight — and it is then on **Starred**, where you will find it tomorrow
+overnight — and it is then on **Star**, where you will find it tomorrow
 without it filling up the morning in the meantime.
 
 Taking a line off is one gesture whichever claim put it there. If it was your
@@ -727,8 +738,9 @@ on. A hit jumps to the page the line lives on, and to the right page of the
 right notebook.
 
 A name counts as a word in the line, so searching a person finds everything
-you are waiting on them for — and a hit prints the name at the head of its
-words the way the row does, so a match on it is a match you can see.
+you are waiting on them for — and a hit says `with Ravi` on its second line
+the way the row does, with the match lit, so a hit on a name is a hit you can
+see.
 
 **Logged lines** can be hidden wholesale from **⋯ → Logged lines**, which is
 the pressure valve for an endless page.
