@@ -228,15 +228,18 @@ a group is a name a page carries. `cleanWho` is the only door one comes in throu
 name `"42"`. `knownWho(book)` derives the sheet's chips from live tasks and that
 notebook's pages about people — nothing stored, nothing to prune — matched without
 case so one person spelled two ways is one chip. The row says it in `rowMeta`,
-leading that line (`Ravi   21 Nov   work · log`) because it is the one
+leading that line (`Ravi, 21 Nov, work · log`) because it is the one
 thing there that is not about a day — **not** as a tag before the words, which was
 tried and took the first line away from what the line actually says. It is the bare
-name, and the row's whole second line is **divided by the gap and labelled by
+name, and the row's whole second line is **divided by a comma and labelled by
 nothing**: a bare date is the deadline, which is the day nearly every dated line
 carries, and only `back` keeps a word, two bare dates being untellable apart. A
 `with` before the name, a `by` before the deadline and a `|` between the pieces were
-all tried and all went — each a fifth thing on the line saying what the gap and the
-values had already said.
+all tried and all went — each a fifth thing on the line saying what the values had
+already said. The comma is the one mark left and it is drawn in the CSS, off every
+piece but the last, so `rowMeta` appends nothing and the order of the pieces is the
+whole of what it decides; it is quieted to `--dim` there too, because the accent on
+that line is lateness and nothing else.
 
 **`db.hideWaiting`** is ⋯ → Waiting lines → Hide, the valve `hideLogged` is one shelf
 along: `hiddenWaiting(e)` drops live tasks carrying a `who` from `journalBuckets` and
@@ -362,6 +365,20 @@ is the only redraw in the app that is not a full one: a full redraw every
 second would restart every animation and fight the drag. `setTimer` is also the
 only place the chime's `AudioContext` can be unlocked, because iOS only allows
 that inside a gesture.
+
+**Held is the one departure from that**, and `{mins, left}` is its whole shape:
+`holdTimer` swaps `end` for the milliseconds owed and back again, the two fields
+are **exclusive**, and each other's absence is what says which this is — a clock
+that is not running has no moment it arrives at, so there is nothing truthful to
+keep in `end`. A held one is never dropped by `normalise` however long it has
+sat (nothing was missed while it was held) and is rewritten to `{mins, left}`
+there, so the pair can never both survive a load; `armTimer` counts only while
+one is running, so the hold takes the tick with it. The press is the **figure
+beside the date**, which used to open the menu and no longer does — the menu is
+eight pixels along under the ⋯, so that only ever saved one press, and a control
+for a running clock belongs on the one piece of the header that comes and goes
+with one. Setting the length and `off` stay in the menu: holding is not ending,
+and nothing on this path touches `mins`.
 
 **One way to change state.** `mutate(label, fn)` snapshots for Undo, runs `fn`, saves and
 re-renders; `label` makes it undoable, `null` makes it silent. `render()` is a full

@@ -341,7 +341,7 @@ Open a line and put a name under *Who*, and the row says it under its words,
 where a deadline and a line's address already go:
 
 > chase the signed SOW
-> `Ravi    14 Dec    work · log`
+> `Ravi, 14 Dec, work · log`
 
 The name is the whole of the mark — there is no second glyph to learn, no word
 before it, and the bullet stays the dot it is on every task. It leads that
@@ -351,11 +351,13 @@ line to themselves, so a page of work still scans down its left edge as a list
 of what there is to do, and everything said *about* a line stands under it in
 one place rather than two.
 
-Everything on that line is divided by the gap and labelled by nothing: **a
+Everything on that line is divided by a comma and labelled by nothing: **a
 bare date is the deadline**, because that is the day nearly every dated line
 carries. Only the reminder keeps a word — `back 21 Nov` — since two bare dates
 on one row could not be told apart, and the one worth spelling out is the
-rarer of the two.
+rarer of the two. The comma is the only thing standing between them, and it
+hangs off the word in front of it rather than sitting between the two: it is a
+list of short facts, and that is how a list is written.
 
 A name is typed, so the field is the one in this app that brings the keyboard
 up, and under it are the people this notebook already knows — everyone it is
@@ -789,8 +791,16 @@ browser and installed.
 **45 minutes** — and the press that picks one starts it. There are no breaks,
 long or short, and no count of how many you have sat through: the whole of it
 is a length and an end. While one is running the time left shows beside the
-date at the top of every page, and tapping that figure opens the menu again,
-where **off** stops it.
+date at the top of every page.
+
+**Tap that figure to hold the interval**, and tap it again to let it go. A held
+one keeps its figure and loses the pill around it, which becomes an outline of
+itself — the clock is there, it is simply not going. It stays held across a
+reload and for as long as you leave it, since nothing is being missed while it
+waits. Picking a length in the menu starts that length over, running; **off**
+is still what ends one. Holding an interval is not ending one, which is why it
+is a press of its own and why it is on the figure rather than in the menu: it
+is the one thing you want of a clock mid-work without changing what you set.
 
 When the interval is up you get a two-note chime, a buzz on a phone that has
 one, and *25 minutes up* across the foot of the screen; the figure by the date
@@ -855,6 +865,12 @@ from the clock each tick, so it cannot drift and it survives a reload. One
 that has already run out when the journal loads is dropped without a word —
 the app was not open to ring it, so announcing it on the way in would be a lie
 about the moment.
+
+A **held** interval is the exception, and reads `{ "mins": 25, "left": 900000 }`
+— the milliseconds it is owed, and no `end` at all, because a clock that is not
+running has no moment it arrives at. The two fields are exclusive and each
+other's absence says which this is; a held one is never dropped on the way in,
+however long it has been sitting.
 
 `state` is `open`, `done` or `dropped`. `type` is `task`, `event`, `note`,
 `question`, `observation` or `transaction` — nothing else, and only a `task`
