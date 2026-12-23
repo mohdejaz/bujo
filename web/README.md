@@ -337,17 +337,18 @@ detail, the questions behind it. Strike a line out when it stops being worth
 keeping; delete it when it was never worth writing.
 
 **Waiting on somebody.** Not every task on a page of work is yours to do.
-Open a line and put a name under *Who*, and the row says **with Ravi** under
-its words, where a deadline and a line's address already go:
+Open a line and put a name under *Who*, and the row says it under its words,
+where a deadline and a line's address already go:
 
 > chase the signed SOW
-> `with Ravi · by Mon 14 Dec · work · log`
+> `Ravi · by Mon 14 Dec · work · log`
 
-The name is the whole of the mark — there is no second glyph to learn, and the
-bullet stays the dot it is on every task. It reads `with Ravi` for the reason
-the deadline reads `by Mon 14 Dec` rather than *Due by*: the sheet's rows are
-labelled and a row of the journal is a phrase. It leads that line, being the
-one thing on it that is not about a day. The words themselves keep the first
+The name is the whole of the mark — there is no second glyph to learn, no word
+before it, and the bullet stays the dot it is on every task. A deadline needs
+its *by* because a date on its own does not say which of the two days a line
+can carry it is; a name needs nothing, being the only thing on that line that
+is not a date or a page. It leads the line, being the one thing on it that is
+not about a day. The words themselves keep the first
 line to themselves, so a page of work still scans down its left edge as a list
 of what there is to do, and everything said *about* a line stands under it in
 one place rather than two.
@@ -738,7 +739,7 @@ on. A hit jumps to the page the line lives on, and to the right page of the
 right notebook.
 
 A name counts as a word in the line, so searching a person finds everything
-you are waiting on them for — and a hit says `with Ravi` on its second line
+you are waiting on them for — and a hit prints the name on its second line
 the way the row does, with the match lit, so a hit on a name is a hit you can
 see.
 

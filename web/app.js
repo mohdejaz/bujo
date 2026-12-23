@@ -2967,9 +2967,13 @@ function whereOf(e) {
    not news of any colour.
    The person leads, because it is the one of them that is not about a day:
    whose the line is, then when it is wanted, then when you want it back —
-   the order the sheet asks for them in. It reads `with Ravi` for the reason
-   the deadline reads `by Sat 21 Nov` rather than "Due by": the sheet's rows
-   are labelled and a row of the journal is a phrase. The words stay the whole
+   the order the sheet asks for them in. It is the bare name and no word
+   before it. The deadline needs its `by` because a date on its own says
+   nothing about which of the two days a line can carry it is, and the
+   reminder needs its `back` for the same reason; a name needs nothing,
+   being the only thing on the line that is not a date or a page. `with`
+   stood there for a day and was a word read on every delegated row to say
+   what the name had already said. The words stay the whole
    of the first line, where the scan is, and everything said *about* a line
    stands under it in one place rather than two.
    `day` and `who` are how a page that already stands its lines under one of
@@ -2999,10 +3003,10 @@ function rowMeta(e, where, day = true, who = true) {
   /* A settled line keeps it, unlike the reminder above: whose hands a thing
      was in is part of what the line came to, where a reminder that cannot
      fire any more is only a day nothing will happen on. */
-  const with_ = who && e.who ? e.who : "";
-  if (!with_ && !due && !back && !made && !where) return null;
+  const held = who && e.who ? e.who : "";
+  if (!held && !due && !back && !made && !where) return null;
   const m = el("span", "row-meta");
-  if (with_) m.append(el("span", null, `with ${with_}`));
+  if (held) m.append(el("span", null, safeHtml(held)));
   if (due) {
     const late = isLive(e) && e.due < TODAY();
     m.append(el("span", late ? "is-late" : null, `by ${dayLabel(e.due)}`));
@@ -5212,7 +5216,7 @@ function openSearch() {
            `<mark>`: you searched a person, and a hit with nothing lit in it
            reads as a hit on nothing. */
         const where = [
-          e.who ? `with ${mark(e.who, term)}` : null,
+          e.who ? mark(e.who, term) : null,
           /* An amount leads with the figure. It is half of what the line says
              — "dinner" on its own is not the line you were looking for — and
              the hit has no column to print it in the way its own page does. */

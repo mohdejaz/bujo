@@ -228,12 +228,13 @@ a group is a name a page carries. `cleanWho` is the only door one comes in throu
 name `"42"`. `knownWho(book)` derives the sheet's chips from live tasks and that
 notebook's pages about people — nothing stored, nothing to prune — matched without
 case so one person spelled two ways is one chip. The row says it in `rowMeta`,
-leading that line (`with Ravi · by Sat 21 Nov · work · log`) because it is the one
+leading that line (`Ravi · by Sat 21 Nov · work · log`) because it is the one
 thing there that is not about a day — **not** as a tag before the words, which was
-tried and took the first line away from what the line actually says. `with` and not
-"Who" for the reason the deadline is `by` and not "Due by": a sheet row is labelled
-and a row of the journal is a phrase. Never the accent, which is lateness and nothing
-else; the bullet stays the dot. The search hit says the same thing in the same place,
+tried and took the first line away from what the line actually says. It is the bare
+name: `by` and `back` are there because a date alone cannot say which of the two it
+is, and a name needs no such word, being the only thing on that line that is not a
+date or a page. A `with` was tried there too and went the same way. Never the accent,
+which is lateness and nothing else; the bullet stays the dot. The search hit says the same thing in the same place,
 which is why its second line is now joined as HTML — the name has to carry a
 `<mark>`. Delegated lines are **not** penned
 off on the Journal or on Today — splitting them would overrule the one ordering tier
