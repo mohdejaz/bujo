@@ -161,9 +161,10 @@ notebook's own contents, and the way to turn to another of its pages.
 **Today** is the one page that is not about a place at all: every other page
 narrows the journal by where a line lives — which notebook, which page, which
 kind of line — and Today narrows it by *when*, so it reads straight across
-all of them. It is read four ways — the day, **Late**, **Starred** and
-**Soon** — and the four are one deadline and one star told apart rather than
-four new things: see **Today, and the other three readings of it**.
+all of them. It is read five ways — the day, **Late**, **Starred**, **Soon**
+and **Waiting** — four of them one deadline and one star told apart rather
+than four new things, and the fifth every task that is in somebody else's
+hands: see **Today, and the other four readings of it**.
 
 **A task and an event carry their own notes** — open one and write underneath
 it — so the detail behind a thing lives with the thing rather than floating
@@ -197,19 +198,20 @@ set for an event is never the day an amount lands on. The Calendar reads back
 from the furthest day towards the oldest; several events on one day sit
 newest-written first.
 
-**You do not write on Today, or on the other three readings of it.** The bar
+**You do not write on Today, or on the other four readings of it.** The bar
 at the foot of those pages holds the segment of readings and nothing else — no
 field, no button. Every other page in the app answers *where does this line
-go?* by being somewhere; these four are nowhere, no notebook and no page, so a
+go?* by being somewhere; these five are nowhere, no notebook and no page, so a
 line written on one would have to be sent off to a page you were not looking
 at, and the only honest thing left would be to tell you where it had gone — a
 line you wrote and then had to read a receipt for.
 
-The marks are the way onto these pages instead, and all four are things you do
-to a line that already exists, on the page it already lives on: **the sun**
-puts it on the day, **the star** says it is the work, **a due date** says when
-it is owed, and **a reminder** says which day to put it back in front of you.
-Write the line on its page, then say which of those it is.
+The marks are the way onto these pages instead, and every one of them is
+something you do to a line that already exists, on the page it already lives
+on: **the sun** puts it on the day, **the star** says it is the work, **a due
+date** says when it is owed, **a reminder** says which day to put it back in
+front of you, and **a name** says whose hands it is in. Write the line on its
+page, then say which of those it is.
 
 **Gestures.** Tap a line's mark to complete it or, on one already finished,
 to reopen it. Tap the text to open everything else — on a question with no
@@ -334,6 +336,31 @@ which is the point, not a side effect: you ordered that work once.
 detail, the questions behind it. Strike a line out when it stops being worth
 keeping; delete it when it was never worth writing.
 
+**Waiting on somebody.** Not every task on a page of work is yours to do.
+Open a line and put a name in *Waiting on*, and the row prints it at the head
+of its own words — **Ravi · chase the signed SOW**. That name is the whole of
+the mark: there is no second glyph to learn, the bullet stays the dot it is on
+every task, and a page of work reads down its left edge with the ones you are
+following up standing out from the ones you are doing.
+
+A name is typed, so the field is the one in this app that brings the keyboard
+up, and under it are the people this notebook already knows — everyone it is
+waiting on already, and every **page about a person** in it. Tap one instead of
+typing; tap the lit one and the line comes back to you. Names are kept as you
+write them, and matched without case, so `Ravi` and `ravi` are one person.
+
+Nothing else changes. A delegated task is still open work on its page, still
+counts in the page's number in the Index, still takes a deadline and a
+reminder — **waiting on Ravi, back by Tuesday** is the whole of a follow-up,
+and the reminder puts the line in front of you on the morning you said. Only a
+**task** can be waiting on anyone: an event happens on its day whoever is
+chasing it, and nothing written in prose is a job at all.
+
+On the page the delegated lines are **not** penned off from your own. They sit
+where you wrote them, in the order you put them in, because the line you are
+chasing and the line it belongs beside are usually next to each other. The
+reading that gathers them is **Waiting**, below.
+
 **Today.** Tap the date at the top of any page and you get the day you are
 standing in, read from *every* notebook and *every* page at once — because a
 day is one day whichever journal a line was written in, and having to visit
@@ -370,11 +397,12 @@ around. Nothing is named either: a heading saying "Today" on the page you
 turned to by tapping the date would only have named what you can see.
 Nothing is written here: see **You do not write on Today** above.
 
-**The other three readings.** The segment at the foot of the page — *today ·
-late · starred · soon* — is what you are looking at. It is not four new pages:
-one deadline and one star, read four ways — the day it is owed on, the day
-after it has gone, the day before it arrives, and the mark with no day in it
-at all.
+**The other four readings.** The segment at the foot of the page — *today ·
+late · starred · soon · waiting* — is what you are looking at. It is not five
+new pages: four of them are one deadline and one star read four ways — the day
+it is owed on, the day after it has gone, the day before it arrives, and the
+mark with no day in it at all — and the fifth is the one mark on a line that
+is about nobody's day.
 
 - **Late** is every open task whose day has gone, the furthest past at the
   head of it. The dates read in orange, as they do on the day.
@@ -385,6 +413,13 @@ at all.
 - **Soon** is every open task whose day has not come, under the day it is
   wanted by — the Calendar's own arrangement, so a row under a heading does not
   repeat the date above it.
+- **Waiting** is every open task you are waiting on somebody for, under their
+  name, soonest deadline first within each. This is the follow-up round: you
+  have one person on the phone and what you want in front of you is everything
+  of theirs, not the one line whose date happened to come up. The rows carry no
+  name of their own here — the heading above them has said it, the way a row
+  under a day on Soon carries no date. A line finished or struck out leaves the
+  page, and so does one whose name you clear.
 
 They read across every notebook and page exactly as the day does, and every row
 says where the line lives on the same terms. The **sun** is on every task here,
@@ -392,15 +427,18 @@ and that is the point of standing on one: Late and Soon are where you look to
 decide what today is going to be, so the way a line gets onto the day is under
 the thumb that found it. Nothing here is a bucket and nothing here folds — a
 settled line simply leaves, because a claim is something a line stops making
-once it is done, while a day has a record of what it came to. Nothing drags,
-either: the deadline orders two of them and the third has nothing to say about
+once it is done, while a day has a record of what it came to. Two of them stand
+their lines under headings all the same, and a heading is not a bucket: it is
+read off the rows beneath it — a day on Soon, a person on Waiting — and stops
+printing when the last of them goes. Nothing drags,
+either: the deadline orders three of them and Starred has nothing to say about
 which starred line comes first. Between them and the day they hold everything
 the day used to hold on its own.
 
 Which reading you are on is yours for the session and nothing is written down —
 there is no such page in the journal file, the way there is no record of a
 group. **Tapping the date always gives you the day**, from any page and from
-any of the other three.
+any of the other four.
 
 **What carries over, and what does not.** Only a reminder does, and nothing
 else, which is the point of the page. A deadline is a claim on **one** day — the day it names — and when
@@ -433,7 +471,7 @@ reminder here is a line waiting on the day you open it.
 
 Finished, either of them moves to Today's *Done* and is gone tomorrow. So this
 page empties by the work, by what you take off it, and by the morning — and
-unlike the three readings beside it, it can be emptied, which is the whole
+unlike the four readings beside it, it can be emptied, which is the whole
 reason to open it first.
 
 Because it reads across everything, every row says where the line actually
@@ -688,6 +726,10 @@ field and takes the hits with it. Two characters is the least it will search
 on. A hit jumps to the page the line lives on, and to the right page of the
 right notebook.
 
+A name counts as a word in the line, so searching a person finds everything
+you are waiting on them for — and a hit prints the name at the head of its
+words the way the row does, so a match on it is a match you can see.
+
 **Logged lines** can be hidden wholesale from **⋯ → Logged lines**, which is
 the pressure valve for an endless page.
 
@@ -759,7 +801,7 @@ journal there is a second row, **Export encrypted**, which writes the sealed
   "entries": [
     { "id": "k3f9a1", "type": "task", "text": "Book the flights",
       "state": "open", "star": true, "due": "2026-10-27",
-      "wake": "2026-10-20",
+      "wake": "2026-10-20", "who": "Ravi",
       "notes": "Check the consulate hours first", "created": 1756000000000 },
     { "id": "k3f9a2", "type": "event", "text": "Flight to Dubai",
       "date": "2026-11-02", "state": "open", "star": false,
@@ -828,6 +870,16 @@ being touched: it ends at midnight, because everything it argues with speaks
 again tomorrow — a deadline because the line is still owed by that day, a
 **reminder** because it was asked for, and asking is not a thing one morning
 can finish. That is what makes the sun a snooze on a reminded line.
+`who` is **the person a task is waiting on**, absent when the line is yours —
+which is most of them, so no journal written before this needs a word of it
+added. It is a name and never an id pointing at a page about that person: a
+page can be renamed or deleted, and a line holding an id would have outlived
+what it pointed at, while a name cannot be orphaned. Kept as you wrote it,
+collapsed and capped at twelve characters, and read as a name only when the
+file holds one — a number there arrives as no name at all. Only a `task`
+carries one: an event happens on its day whoever is chasing it, nothing
+written in prose is a job, and an amount on a page of IOU has already named
+the person at the top of the page.
 `wake` is **the day you asked for the line back** — a reminder, optional on a
 task and absent when there is none. It is not a deadline and nothing but Today
 reads it, with the row printing the day while it is still ahead: a line is

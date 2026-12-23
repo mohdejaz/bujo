@@ -116,26 +116,32 @@
     </main>
 
     <form id="composer" class="composer" autocomplete="off">
-      <!-- Which of the four readings of the day you are on: the day itself,
-           what is behind it, what is starred, what is ahead. It is a filter on
+      <!-- Which reading you are on: the day itself, what is behind it, what is
+           starred, what is ahead, and who you are waiting on. It is a filter on
            the list above and it sets what the field below writes — one
            statement, the way the Index's row of kinds is — and it lives down
            here rather than in the header because every character up there is
            one the notebook's name cannot have. It is all the composer shows
-           there: these four pages are read and not written on, so the field
+           there: these pages are read and not written on, so the field
            and its button are hidden and the segment is the whole of the row.
-           It carries no label. The four words are the whole of what the row
+           It carries no label. The words are the whole of what the row
            says, and a word standing over them to announce that a row of names
            is a row of names only takes a line of the screen to say it. The
            rows that keep a label are the ones whose value cannot speak — a
            date, a figure — where "on" or "by" is the only thing saying what
-           the day is for. -->
+           the day is for.
+           Five columns now, which is as many as this row holds: they share the
+           width of the screen rather than taking the width of their own words,
+           so what a fifth costs is a character off the longest of them at the
+           largest text step. A sixth would not fit, and anything wanting one
+           should be a mark on a line read through one of these instead. -->
       <div class="when when-seg" id="lens" hidden>
         <div class="s-seg s-seg-wide" id="lensSeg">
           <button type="button" class="on" data-lens="today">today</button>
           <button type="button" data-lens="late">late</button>
           <button type="button" data-lens="starred">starred</button>
           <button type="button" data-lens="soon">soon</button>
+          <button type="button" data-lens="waiting">waiting</button>
         </div>
       </div>
       <!-- On the Calendar an event needs the day it falls on, so the composer
