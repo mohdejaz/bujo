@@ -354,6 +354,41 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   color: var(--dim);
 }
 
+/* The pen for the day, in the slot the page mark has on the Journal and leaves
+   empty on the readings of it. A pill, like the interval it sits beside:
+   both are controls on a row the date owns, and the day is the only thing on
+   that row written in the accent — a second accent here would make the pen
+   compete with the page it is on. */
+.stamp-add {
+  margin-left: auto;
+  flex: none;
+  position: relative;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  margin-top: -4px;
+  margin-bottom: -4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--hair-2);
+  color: var(--ink-2);
+  transition: transform 0.12s;
+}
+.stamp-add:active { transform: scale(0.95); }
+.stamp-add svg { width: 0.9375rem; height: 0.9375rem; flex: none; }
+/* The pill is the size the row can spare; the thumb is given the rest. Drawn
+   out the way a bullet's is rather than padded out to it — the row is
+   baseline-aligned, and a button padded to `--tap` would push the date off the
+   line the page is written on. It takes the width freely, there being nothing
+   between it and the date but air, and only a few pixels above and below: the
+   menu sits four above and the first line of the page just under, and a thumb
+   that reached either would be opening this by accident. */
+.stamp-add::after {
+  content: "";
+  position: absolute;
+  inset: -4px -14px -6px;
+}
+
 /* the page of the notebook the Journal is reading, at the far end of the date
    — it is the date that owns the row, so this takes what is left and trails
    off rather than pushing the day about */

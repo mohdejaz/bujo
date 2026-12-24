@@ -2195,6 +2195,47 @@ function followUp(id, text) {
   mutate("Followed up", () => db.entries.push(next));
 }
 
+/* A line written while you are standing on the day. The composer writes
+   nothing on the five readings — there is no page under them to say where a
+   line goes — but the day answers that itself, in two halves. Where it lives
+   is the notebook's default page of work: that landing is what the default is
+   for, and not the page the Journal happens to be left on, which is an
+   accident of where you were and no answer to where this line belongs. What
+   puts it in front of you is the hand mark, dated — the same mark the sun
+   writes, because standing on the page and writing a line says exactly what
+   choosing a line already there says, and it is spent by tomorrow morning with
+   every other plan for today. Not a star: that is a claim with no day in it,
+   and it would hold every morning after this one.
+   Between them the line lands on the page you wrote it on, under the thumb
+   that wrote it — which is the whole reason this can be written here at all.
+   The composer that used to stand on Today had to send a line to a page you
+   were not looking at and then announce it, and a line you have to read a
+   receipt for is worse than no line. Nothing is announced here and the
+   mutation is silent for the same reason: there is nothing to say about a line
+   you can see, and what takes one back is the swipe that takes back any line
+   you have just written.
+   It takes nothing else — open, unstarred, no deadline, no reminder, nobody
+   else holding it — because each of those is a thing you say about a line
+   once it exists. */
+function addDayTask(text) {
+  const words = String(text || "").trim();
+  if (!words) return;
+  const e = {
+    id: uid(),
+    type: "task",
+    text: words,
+    state: "open",
+    star: false,
+    created: Date.now(),
+    today: TODAY(),
+  };
+  if (db.book !== db.books[0].id) e.book = db.book;
+  putPage(e, defPage(db.book).id);
+  S.anim.add(e.id);
+  buzz(7);
+  mutate(null, () => db.entries.push(e));
+}
+
 /* Struck out: kept on the page, kept in the record, no longer wanted. */
 function toggleDropped(id) {
   const e = byId(id);
@@ -2423,6 +2464,10 @@ function renderHead() {
      would say something untrue about what is below it. */
   $("#stampPageName").textContent = curPage().name;
   $("#stampPage").hidden = isCal() || isIndex() || isLensView();
+  /* And the pen, in the slot that mark leaves empty — on the day itself and on
+     none of the other four, where there is nothing a line written now could
+     truthfully claim. */
+  $("#stampAdd").hidden = !isTodayPage();
   /* And the interval, if one is running. Unlike everything else up here it is
      true of the app rather than of the page, so it is painted on every view
      alike and the tick repaints it between renders. */
@@ -3842,22 +3887,11 @@ composer.addEventListener("submit", (ev) => {
   };
   if (db.book !== db.books[0].id) e.book = db.book;
   /* Every kind but the event lives on a page; an event belongs to the
-     notebook. Written on Today the task goes to the default page of work in
-     the notebook you have open, rather than to whichever page the Journal
-     happens to be left on: Today belongs to no page, so the page it was last
-     showing is an accident of where you were and not an answer to where this
-     line goes. That landing is what makes the default worth being able to
-     choose. */
+     notebook. The page is the one you are reading, which on every view this
+     field is on screen for is the page the line is about to appear on — the
+     day is the only page that cannot say, and the pen there is `addDayTask`,
+     which answers it with the default page of work instead. */
   if (type !== "event") putPage(e, db.page);
-  /* Written on Today, the line is put on Today: standing on the page and
-     answering "what are you doing today?" is the same statement the sun makes,
-     so it writes the same mark — the hand mark, dated, and not a star. A star
-     would say the line is the work you mean to be doing, which is a claim with
-     no day in it and so one that holds the page for every morning after this
-     one; the day a line was written is not a claim at all here, because most
-     of what a notebook is given is put down to be got to later. This mark
-     lapses tomorrow with every other plan for today, and if the line is still
-     the work then, star it then. */
   if (type === "event") e.date = isDate($("#whenDate").value) ? $("#whenDate").value : TODAY();
   /* And how much, the field giving the figure and the segment the direction.
      Whatever is typed is read as a size, so a minus typed into the number is
@@ -4464,6 +4498,35 @@ function openEntry(id, opts = {}) {
     );
 
     b.append(acts);
+  });
+}
+
+/* The one field on the day, opened by the pen beside the date. A sheet rather
+   than a field unfolding at the foot: the bar there is one height across all
+   five readings, and growing it on one of them would jump the list every time
+   you changed which reading you were on. It is the shape Follow up already
+   has — a field that writes a new line when the sheet closes — and it commits
+   that way for the same reason the rest of the sheet does: a half-typed word
+   never reaches storage, and the page behind does not reflow under the
+   keyboard. Enter closes it, because one line is the whole of what is being
+   asked for and the thumb is already on the key. */
+function openDayTask() {
+  openSheet((b) => {
+    b.append(el("div", "s-title", "New task"));
+    b.append(el("div", "s-sub", `On ${curBook().name} · ${defPage(db.book).name}, and on today`));
+    const ta = el("textarea", "s-input");
+    ta.rows = 2;
+    ta.placeholder = "what needs doing?";
+    ta.setAttribute("enterkeyhint", "done");
+    ta.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && !ev.shiftKey) {
+        ev.preventDefault();
+        closeSheet();
+      }
+    });
+    b.append(ta);
+    onSheetClose = () => addDayTask(ta.value);
+    setTimeout(() => ta.focus(), 120);
   });
 }
 
@@ -6054,6 +6117,9 @@ $("#todayBtn").onclick = () => {
    interval already running, and it is on the only part of the header that
    comes and goes with one. */
 $("#stampTimer").onclick = holdTimer;
+
+/* The pen beside it, on the day only. */
+$("#stampAdd").onclick = openDayTask;
 
 $("#bookBtn").onclick = openBooks;
 $("#menuBtn").onclick = openMenu;

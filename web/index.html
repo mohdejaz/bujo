@@ -99,6 +99,22 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7V12l3.2 2" /></svg>
           <span id="stampTimerLeft">25:00</span>
         </button>
+        <!-- The pen for the day, at the far end of its row. The composer at
+             the foot writes nothing on the five readings of the day: there is
+             no page under them to say where a line would go. The day itself
+             answers that question though — a line written while you are
+             standing on it is work for today, so it takes the notebook's
+             default page of work and the mark the sun writes, and lands on the
+             page you wrote it on. It is on the day and on none of the other
+             four, where a new line would have to claim to be late, or starred
+             by being written, or held by nobody. It takes the slot the page
+             mark leaves empty there rather than a sixth column in the segment
+             below, which is already as wide as five words fit, and it is
+             pinned to the end of the row so the interval arriving beside the
+             date never moves it. -->
+        <button class="stamp-add" id="stampAdd" hidden aria-label="New task">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
         <!-- Which page of the notebook you are writing on, at the far end of
              the date. The Journal is the only page split by pages, so it is
              the only one that can name one — the Calendar reads every page at
