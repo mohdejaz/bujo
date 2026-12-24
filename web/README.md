@@ -198,18 +198,35 @@ set for an event is never the day an amount lands on. The Calendar reads back
 from the furthest day towards the oldest; several events on one day sit
 newest-written first.
 
-**You do not write on Today, or on the other four readings of it.** The bar
-at the foot of those pages holds the segment of readings and nothing else — no
-field, no button. Every other page in the app answers *where does this line
-go?* by being somewhere; these five are nowhere, no notebook and no page, so a
-line written on one would have to be sent off to a page you were not looking
-at, and the only honest thing left would be to tell you where it had gone — a
-line you wrote and then had to read a receipt for.
+**The bar at the foot of those pages writes nothing.** It holds the segment of
+readings and nothing else — no field, no button. Every other page in the app
+answers *where does this line go?* by being somewhere; these five are nowhere,
+no notebook and no page, so a line the bar wrote on one would have to be sent
+off to a page you were not looking at, and the only honest thing left would be
+to tell you where it had gone — a line you wrote and then had to read a receipt
+for.
 
-The marks are the way onto these pages instead, and every one of them is
-something you do to a line that already exists, on the page it already lives
-on: **the sun** puts it on the day, **the star** says it is the work, **a due
-date** says when it is owed, **a reminder** says which day to put it back in
+**The day answers that question anyway, so the day has a pen.** Tap the `+` at
+the far end of the date's row and a field opens for one line; type it and press
+Enter, or close the sheet, and it is written. What it writes is a plain task on
+the **default page of work** of the notebook you are in — the landing that
+default is for, and not whichever page the Journal happens to be left on —
+carrying **the same mark the sun writes**. Both halves are the point: the page
+is somewhere you can find it tomorrow, and the mark is what makes it appear in
+front of you now, on the page you are standing on. Nothing is announced,
+because there is nothing to tell you that you cannot see. It takes nothing else
+either — no deadline, no star, no reminder, nobody else holding it — and like
+every line you choose for the day, the mark is spent by tomorrow morning.
+
+It is on the day and on none of the other four. A line written on Late would
+have to claim to be late, one written on Star to be starred by having been
+written, one on Who to be held by nobody — none of which is a thing a new line
+can truthfully say.
+
+The marks are the way an existing line reaches any of these pages, and every
+one of them is something you do to a line that already exists, on the page it
+already lives on: **the sun** puts it on the day, **the star** says it is the
+work, **a due date** says when it is owed, **a reminder** says which day to put it back in
 front of you, and **a name** says whose hands it is in. Write the line on its
 page, then say which of those it is.
 
@@ -411,7 +428,8 @@ the column rather than a run fenced off at the top of it. The events still
 lead, because a thing happening at a set hour is not something you reorder
 around. Nothing is named either: a heading saying "Today" on the page you
 turned to by tapping the date would only have named what you can see.
-Nothing is written here: see **You do not write on Today** above.
+The one thing up here rather than down there is the pen: the `+` beside the
+date writes a line onto the day, as above.
 
 **The other four readings.** The segment at the foot of the page — *today ·
 late · star · who · soon* — is what you are looking at. It is not five
@@ -510,7 +528,9 @@ are archived pages, one level down and for the same reason.
 **Putting a line on Today.** **Tap the sun on its row** — or open
 the line and press *Put on Today*, which is the same act, and is the way to it from a search
 or the Index, where a row carries no sun. That asks nothing else of the line:
-no deadline it does not have, no star you did not mean. The mark it writes is
+no deadline it does not have, no star you did not mean. A line written with the
+`+` beside the date arrives carrying the same mark already, because writing it
+there and choosing one that was already written are the same statement. The mark it writes is
 **the day you made it**, so the claim is spent by the morning and the page is
 the size of a day again; if you still want the line there tomorrow, say so
 tomorrow.

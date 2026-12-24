@@ -204,17 +204,30 @@ and `db.page` can never come to name one. `S.lens` says which, session-only like
 other filter in `S`, and **tapping the date always puts it back on the day**.
 `isLensView()` is "no page of a notebook under me" and is what nearly every caller
 wants; `isTodayPage()` is now the narrower `isLensView() && S.lens === "today"`, asked
-only by the composer. Only the day keeps buckets and a Done fold: a day has a record of
+by the composer and by the pen beside the date. Only the day keeps buckets and a Done fold: a day has a record of
 what it came to, while a claim is something a line stops making the moment it is
 settled, so on the other four a settled line simply leaves. Nothing drags on them
 either — the deadline orders three and Star has nothing to say about which starred
-line leads. **Nothing is written on any of the five**: `renderComposer` hides the field
+line leads. **The composer writes on none of the five**: `renderComposer` hides the field
 and its button on `isLensView()`, leaving the segment as the whole of the bar, and the
 submit handler returns straight away if one ever reaches it. These pages are nowhere —
-no notebook, no page — so a line written on one would have to be sent to a page you
-were not looking at and then announced, which is a line you wrote and had to read a
-receipt for. The marks are the way in instead, and every one of them is done to a line
-that already exists where it lives: the sun, the star, a due date, a reminder, a name.
+no notebook, no page — so a line the composer wrote on one would have to be sent to a
+page you were not looking at and then announced, which is a line you wrote and had to
+read a receipt for.
+**The day is the exception and `addDayTask` is the whole of it.** `#stampAdd` — the `+`
+in the slot `.stamp-p` leaves empty on the stamp row, shown on `isTodayPage()` and
+nothing else — opens a one-field sheet, and what it writes is a task on
+`defPage(db.book)` carrying `today: TODAY()`. Both halves are what make the day
+writable where the other four are not: the default page of work is the landing that
+default exists for (never `db.page`, which from here is an accident of where you were),
+and the hand mark — not a star — is what puts the line on the page you are standing on,
+so there is nothing to announce and the mutation is silent. It is on the day alone
+because on the other four a new line would have to claim to be late, or starred by
+being written, or held by nobody. A sheet rather than the field unfolding at the foot:
+the bar is one height across all five readings, and growing it on one would jump the
+list every time you changed which reading you were on. The marks remain the way an
+*existing* line reaches any of them, each done where the line already lives: the sun,
+the star, a due date, a reminder, a name.
 
 **`who` is whose hands a task is in**, absent meaning yours, and it is a mark on a
 task in the same family as `due`, `wake` and `star` — never a sixth type of line,
@@ -305,11 +318,12 @@ the way it drops any malformed field.
 deliberately not one**. It put every task of the day on the page wherever it was
 written, and most of what a notebook is given is put down to be got to later, so the
 page became a copy of the journal rather than a plan for the day. Nothing survives of
-it: the composer that used to write the mark on Today is gone with the field itself, so
-the hand mark now has exactly one door, the sun, and every line reaches the day by
-being chosen there rather than by being written anywhere. Do not reinstate the
-`created`-based claim in `onToday`, and do not give these pages a field back to write
-it from; `madeDay` now only serves profiles and `amountDay`.
+it: `onToday` never asks when a line was written, and `madeDay` now only serves profiles
+and `amountDay`. The pen on the day writes the hand mark because you asked for the line
+*on the day* — `addDayTask` saying so in a field, which is the statement the sun makes —
+and never because the line is new. Do not reinstate the `created`-based claim in
+`onToday`: a line written anywhere else is still not on the day, which is the whole of
+what was wrong with the fourth claim.
 `onToday` is only ever asked about a task — `e.type !== "task"` returns false straight
 after the event clause — because a star on a note or an amount is the lift it is
 everywhere and not a claim on a day. **Neither of the first two rolls forward**, which
