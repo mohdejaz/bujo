@@ -278,12 +278,23 @@ shows. `who` is where they gather.
 
 **A follow-up is an ordinary task carrying one field, `from`.**
 `followUp(id, text)` sits beside `duplicateEntry` and writes a plain task off
-the back of a line that has ended; the *Follow up* field at the head of a
-settled line's sheet (`canFinish(e) && !isLive(e)`, so an event and a struck-out
-line have one too) is its only door, and it commits on close with `text`,
-`notes`, the amount and `who`. The parent is not touched at all — not reopened,
-not marked, nothing written on it — because what came of a thing you did is a
-new line and not a change to the record of having done it.
+the back of another; the *Follow up* field in the sheet of **any task or
+event**, whatever its state (`canFinish`, and nothing more), is its only door,
+and it commits on close with `text`, `notes`, the amount and `who`. The parent
+is not touched at all — not finished, not marked, nothing written on it —
+because what comes of a thing is a new line and not a change to the record of
+this one. It was once on settled lines alone, the argument being that while
+the work is open the next thing is the composer's job; the composer writes a
+line and not a thread, and what comes next is usually known in the middle of a
+thing rather than after it. **Where the block stands is what carries the old
+rule's half-truth**: `!isLive(e)` puts it at the head of the rows, because a
+line that has ended is opened to answer exactly this; `isLive(e)` puts it
+after the Star row and above Mark done, because an open line is opened to put
+a mark on it and a third empty box between the notes and the marks would be
+one to read past on the way — and because the next thing is the thought you
+have as you reach for Mark done, which the one close then writes with it.
+`upBlock()` is built once and appended at one of the two places, so the two
+can never say different things.
 `from` is the id of the line it came off and **the only entry-to-entry pointer
 in the file**, which an earlier build refused to write at all. Two things
 bought the exception: without it the field reopened empty over a follow-up
@@ -300,8 +311,10 @@ a string or that names the line itself; `duplicateEntry` drops it too, a copy
 being the same line again and not a second answer to the finished one.
 **One to a line.** `followUpOf(e)` finds it (read, never stored, so nothing can
 disagree with the file), `followUp` refuses a second, and the sheet shows the
-one that exists in place of the field — the header reads *Followed up* and a
-`threadRow` prints its words with a chevron. Two phones can still write one
+one that exists in place of the field, a `threadRow` printing its words with
+a chevron under the same *Follow up* heading — the heading names what the
+block is about and does not change tense with the line, which on an open one
+would be claiming something about this line rather than pointing at another. Two phones can still write one
 each; the first is the one read and the other is a plain task that says where
 it came from, because the cap belongs at the door and not in the file. The
 follow-up's own sheet carries the mirror block, *Follow-up to*, and both rows

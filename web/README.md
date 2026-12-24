@@ -744,17 +744,24 @@ of the same notebook — its words, notes, star and deadline come with it — an
 the copy starts open even if the original was done or struck out, so it is
 also how you set out to do a finished thing again. Undo takes it back.
 
-**Follow up** is the field at the head of a finished line's sheet — a task or
-an event, done or struck out — and it is where the next thing goes. Type what
-comes next and close the sheet: a new task is written on that line's own page,
-and the line you finished stays finished. It is not reopened and nothing is
-marked on it, because what came of a thing you did is a new line and not a
-change to the record of having done it.
+**Follow up** is the field on a task's or an event's sheet where the next
+thing goes. Type what comes next and close the sheet: a new task is written on
+that line's own page, and the line you wrote it from is not touched at all —
+not finished, not moved, not marked — because what comes of a thing is a new
+line and not a change to the record of this one.
+
+Every task and every event has one, **in any state**. On a line that has ended
+it leads the sheet, which is what that sheet is usually opened to answer. On a
+line still open it waits below the marks, just above *Mark done*: the next
+thing is most often the thought you have as you reach for that row, and typing
+it there and pressing it writes both. An empty box between the notes and the
+day would be a third field to read past on the way to the marks, and the one
+that is not about this line at all.
 
 The new line arrives plain. It is open, unstarred, owed on no day, in nobody
 else's hands and not on Today — the next thing to do is a thing to be decided
 on, so the marks are yours to put on it afterwards. It lands on the page the
-finished line was on, unless that page has been archived, in which case it
+line it came off is on, unless that page has been archived, in which case it
 goes to the notebook's default page of work; an event has no page at all, so
 its follow-up goes there too. Undo takes it back, and takes nothing else: a
 word fixed in the same sheet stays fixed.
@@ -778,9 +785,9 @@ something that has gone. *Clear settled lines* takes the finished half of a
 thread along with everything else settled; the follow-up stays, as an ordinary
 task with nothing behind it, which is all it ever was.
 
-A line still open has no such field. There the next thing to do is what the
-composer at the foot of the page is for, and the line in front of you has not
-ended yet.
+A note, a question, an observation and an amount have no such field: none of
+them is work, so nothing comes after one. What you have to *do* about any of
+them is a task, written where tasks are written.
 
 A page is named in **lower case**, whatever you type: it is a tab down the
 edge of the notebook rather than a title, and *Work*, *work* and *WORK* are
