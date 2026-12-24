@@ -4258,17 +4258,17 @@ function openEntry(id, opts = {}) {
       acts.append(bl);
     }
 
-    /* The next line, on a line that has ended and on nothing else. It leads
-       the rows for the reason the amount leads them on an amount: a line you
-       have just finished is opened to answer one question, and this is that
-       question. What is typed here becomes an ordinary task on this line's own
-       page when the sheet closes, and the finished line stays finished — it is
-       not reopened, not moved and not marked, because what came of a thing you
-       did is a new line and not a change to the record of having done it.
-       Nothing shows while the work is still open: there the next thing to do
-       is the composer's job, and the line in front of you has not ended yet.
-       A struck-out line has one too — deciding not to do a thing is one of the
-       commoner ways of arriving at what to do instead.
+    /* The next line: what is typed here becomes an ordinary task on this
+       line's own page when the sheet closes, and this line is not touched at
+       all — not finished, not moved, not marked — because what comes of a
+       thing is a new line and not a change to the record of this one.
+       On a task and an event, in any state. It was once on the ended ones
+       alone, the argument being that while the work is open the next thing to
+       do is the composer's job — but the composer writes a line and not a
+       thread, and the moment you know what comes after a thing is usually
+       while you are still in the middle of it. A struck-out line keeps it for
+       the nearest reason: deciding not to do a thing is one of the commoner
+       ways of arriving at what to do instead.
        There is one of these to a line, and once it is written the line it
        wrote stands where the field was. An empty field reopening over a
        follow-up already written is the thing that was wrong with this: it
@@ -4277,11 +4277,11 @@ function openEntry(id, opts = {}) {
        The row is the answer to that and the way back to it — a follow-up is an
        ordinary task on an ordinary page, so changing it, finishing it or
        taking it off the journal all happen there and not from here. */
-    if (canFinish(e) && !isLive(e)) {
+    const upBlock = () => {
       const made = followUpOf(e);
       const bl = el("div", "s-block");
       const bh = el("div", "s-block-h", ICON.next);
-      bh.append(el("span", null, made ? "Followed up" : "Follow up"));
+      bh.append(el("span", null, "Follow up"));
       bl.append(bh);
       if (made) bl.append(threadRow(made));
       else {
@@ -4291,8 +4291,18 @@ function openEntry(id, opts = {}) {
         bl.append(upField);
         autoGrow(upField);
       }
-      acts.append(bl);
-    }
+      return bl;
+    };
+    /* Where it stands depends on what the sheet was opened for. A line that
+       has ended is opened to answer one question and this is that question,
+       so there it leads the rows, as the amount does on an amount. A line
+       still open is opened to put a mark on it — a day, a star, a name — and
+       an empty box between its notes and those marks would be a third field
+       to read past on the way to them, and the one that is not about this
+       line at all. So there it waits below the marks, where the rows that end
+       the line begin: the next thing is the thought you have as you reach for
+       Mark done, and typing it there and pressing that writes both. */
+    if (canFinish(e) && !isLive(e)) acts.append(upBlock());
 
     /* How much, and which way: the two halves of an amount on one row, as
        they are on one row of the composer. It leads the sheet because it is
@@ -4531,6 +4541,11 @@ function openEntry(id, opts = {}) {
         openEntry(id);
       }, { on: e.star })
     );
+
+    /* The other half of the question above: on a line still open the next
+       thing stands here, under the marks and over the rows that end this
+       line. */
+    if (canFinish(e) && isLive(e)) acts.append(upBlock());
 
     /* Not on a question: it is not carried out. It is struck out when it
        stops being worth keeping, which is the row below, and deleted when it
