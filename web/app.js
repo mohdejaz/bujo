@@ -1087,6 +1087,16 @@ function adopt(raw, i, books) {
   if (amt) e.amount = amt;
   else delete e.amount;
   if (!(books && books.has(e.book))) delete e.book;
+  /* The line this one was written off the back of, and absent on every line
+     that was simply written. It is an id — the one place in this file where
+     one entry points at another — and it is held by the *new* line rather
+     than by the finished one on purpose: deleting a follow-up takes the
+     thread with it and hands the finished line its empty field back, where a
+     pointer kept the other way round would be left naming a line that had
+     gone. A line naming itself, or naming nothing, is simply a line with
+     nothing behind it: see `linkThread` for the half of that which can only
+     be answered with the whole file in hand. */
+  if (typeof raw.from !== "string" || !raw.from || raw.from === e.id) delete e.from;
   if (!Number.isFinite(raw.pos)) delete e.pos;
   /* Only a settled line has a time it was settled. An open one that arrives
      carrying the stamp has been reopened by an older build, which knew the
@@ -1166,12 +1176,30 @@ function linkPages(entries, pages, first) {
   });
 }
 
+/* The other half of `from`: a follow-up whose line has gone. *Clear settled
+   lines* takes exactly the finished lines a follow-up comes off, and a delete
+   takes any line at all, so this is the one pointer in the file that can be
+   left naming nothing. It is dropped here rather than asked about at every
+   reader: a follow-up whose parent has been cleared is an ordinary task, which
+   is all it ever was, and the sheet simply has nothing to show behind it.
+   Nothing else is touched — the line stays where it is, on the page it is on.
+   Two lines naming one parent are left alone and only the first is read, which
+   is what two phones writing a follow-up each comes to; the one-to-a-line rule
+   lives at the door that writes them, not in the file. */
+function linkThread(entries) {
+  const here = new Set(entries.map((e) => e.id));
+  entries.forEach((e) => {
+    if (e.from && !here.has(e.from)) delete e.from;
+  });
+}
+
 function normalise(raw) {
   withBooks(raw);
   withPages(raw);
   const books = new Set(raw.books.map((b) => b.id));
   raw.entries = raw.entries.map((e, i) => adopt(e, i, books)).filter(Boolean);
   linkPages(raw.entries, raw.pages, raw.books[0].id);
+  linkThread(raw.entries);
   raw.v = 2;
   if (!["auto", "light", "dark"].includes(raw.theme)) raw.theme = "auto";
   if (!Number.isFinite(raw.text)) raw.text = 1;
@@ -2149,36 +2177,59 @@ function duplicateEntry(id) {
   if (!e) return;
   const copy = { ...e, id: uid(), state: "open", created: Date.now() };
   delete copy.pos;
+  /* And not the thread: a copy is the same line again, not a second answer to
+     the finished one it came off. Carrying `from` over would hand one line two
+     follow-ups and leave the sheet reading the older of them. */
+  delete copy.from;
   delete copy.settled; // it starts open, so it was never settled
   S.anim.add(copy.id);
   buzz(7);
   mutate("Duplicated", () => db.entries.push(copy));
 }
 
+/* What came of a line, if anything did: the follow-up written off the back of
+   it, and `undefined` on every line that has none. Read by the sheet at both
+   ends of the thread, and read rather than stored — the finished line carries
+   no field, so there is nothing on it to prune when its follow-up is deleted
+   and nothing that can disagree with the file. The first match is the answer:
+   two phones can each write one off the same line, and one of them is then an
+   ordinary task that says where it came from, which is all a follow-up is. */
+const followUpOf = (e) => (e ? db.entries.find((x) => x.from === e.id) : undefined);
+
 /* The next line, written off the back of one that has ended. A follow-up is an
    ordinary task and nothing else: not a kind of line of its own, which would
-   have wanted a kind of page to be written on, and not a field on the line it
-   came from. Nothing records that the two are related, and that is the
-   decision rather than the omission — the only thing such a pointer could buy
-   is a dim line repeating words you have just read, and the one operation it
-   could not survive is `openPurge`, which clears exactly the settled lines a
-   follow-up comes off. What the thread is for happens while you are typing it.
-   Afterwards this is simply the next thing to do, and it reads as one.
-   It takes the notebook and the page and nothing else — open, unstarred, no
-   deadline, no reminder, nobody else holding it, and not on Today, because a
-   line reaches the day by being chosen there and never by being written
-   anywhere. The page is the parent's own, unless that page has been archived,
-   which is the page you cannot turn to: then it is the notebook's default page
-   of work, the same refuge `linkPages` gives a line with nowhere to be. An
-   event has no page at all, so `pageOf` lands its follow-up on that default
-   too — which is where a task written on Today goes, for the same reason.
+   have wanted a kind of page to be written on, and nothing a finished line has
+   to carry. What it keeps is one field of its own — `from`, the id of the line
+   it came off — and that is the one entry-to-entry pointer in the file. It
+   earns the exception twice over: without it the field at the head of a
+   finished line's sheet opens empty every time, so the only way to know
+   whether you had already said what came next was to remember, and the same
+   next thing gets written twice; and a line that came out of something is
+   half-read on its own, the thing it answers being on another page.
+   The pointer is held by the new line, so there is one direction to keep and
+   it keeps itself: delete the follow-up and the thread goes with it. What
+   `openPurge` can leave behind is a follow-up naming a line it has cleared,
+   which `linkThread` drops on the way in — an ordinary task, which is what it
+   was all along.
+   One to a line, and it is enforced here rather than at the sheet, which only
+   hides the field: a second would make the first unreadable from the only
+   place that shows it.
+   Otherwise it takes the notebook and the page and nothing else — open,
+   unstarred, no deadline, no reminder, nobody else holding it, and not on
+   Today, because a line reaches the day by being chosen there and never by
+   being written anywhere. The page is the parent's own, unless that page has
+   been archived, which is the page you cannot turn to: then it is the
+   notebook's default page of work, the same refuge `linkPages` gives a line
+   with nowhere to be. An event has no page at all, so `pageOf` lands its
+   follow-up on that default too — which is where a task written on Today
+   goes, for the same reason.
    Labelled, as a duplicate is: from Today, from a search or from the Index the
    new line lands on a page you are not looking at, so it has to say so and
    leave a way back. */
 function followUp(id, text) {
   const e = byId(id);
   const words = String(text || "").trim();
-  if (!e || !words) return;
+  if (!e || !words || followUpOf(e)) return;
   const book = bookOf(e);
   const next = {
     id: uid(),
@@ -2187,6 +2238,7 @@ function followUp(id, text) {
     state: "open",
     star: false,
     created: Date.now(),
+    from: e.id,
   };
   if (book !== db.books[0].id) next.book = book;
   putPage(next, onArchivedPage(e) ? defPage(book).id : pageOf(e));
@@ -3983,6 +4035,49 @@ function actRow(icon, label, fn, opts = {}) {
   return b;
 }
 
+/* Turn to where a line lives and open it. Two things reach a line from
+   somewhere that is not its own page — a search hit and either end of a
+   thread — and both want the same thing of the page behind the sheet: that it
+   is the page you would have had to go and find, so closing the sheet leaves
+   you beside the line rather than back where you were asking after it.
+   The sheet it is replacing commits what was typed into it on the way past,
+   the same courtesy `openPurge` pays: a word fixed in a line's own sheet is
+   not lost by turning to the line beside it. */
+function turnTo(id) {
+  const e = byId(id);
+  if (!e) return;
+  commitSheet();
+  mutate(null, () => {
+    db.view = e.type === "event" ? "calendar" : "journal";
+    db.book = bookOf(e);
+    /* Only a task is on a page; for an event the notebook's default page is
+       simply where the Journal will be when you get back to it.
+       An archived page is one you cannot stand on, so the Journal behind the
+       sheet is left on the default: a search reads every page and a thread can
+       name a line on one that has since been put away, and in both cases the
+       line itself opens all the same, which is what you came for. */
+    const pg = db.pages.find((x) => x.id === e.page);
+    db.page = e.type === "event" || (pg && pg.archived) ? defPage(bookOf(e)).id : pageOf(e);
+  });
+  openEntry(id);
+}
+
+/* One line of a thread standing in the other one's sheet: its words, quiet,
+   and a chevron saying they are somewhere else. The notes' own box rather
+   than a row of the sheet's, because what it holds is a line of the journal
+   and not a field of this one — and a press, because the line it names lives
+   on a page of its own, which is where everything you can do to it is. */
+function threadRow(other) {
+  const b = el("button", "s-thread");
+  b.type = "button";
+  const t = el("span");
+  t.textContent = other.text;
+  b.append(t);
+  b.insertAdjacentHTML("beforeend", ICON.chev);
+  b.onclick = () => turnTo(other.id);
+  return b;
+}
+
 /* ── the entry sheet ───────────────────────────────────────────────── */
 
 /* Everything you can do to one line, in one place. The text and the note are
@@ -4146,6 +4241,23 @@ function openEntry(id, opts = {}) {
 
     const acts = el("div", "s-acts");
 
+    /* Where this line came from, when it came from one. It stands above
+       everything else about the line for the reason the words do: a follow-up
+       read on its own is half a thought — "chase the quote again" says what to
+       do and not what was done — and the line behind it is one press away
+       rather than a search for words you would have to remember. It shows
+       whatever has become of this line since, a thread being a fact about how
+       the line was written and not a thing still outstanding. */
+    const came = e.from ? byId(e.from) : null;
+    if (came) {
+      const bl = el("div", "s-block");
+      const bh = el("div", "s-block-h", ICON.next);
+      bh.append(el("span", null, "Follow-up to"));
+      bl.append(bh);
+      bl.append(threadRow(came));
+      acts.append(bl);
+    }
+
     /* The next line, on a line that has ended and on nothing else. It leads
        the rows for the reason the amount leads them on an amount: a line you
        have just finished is opened to answer one question, and this is that
@@ -4156,17 +4268,29 @@ function openEntry(id, opts = {}) {
        Nothing shows while the work is still open: there the next thing to do
        is the composer's job, and the line in front of you has not ended yet.
        A struck-out line has one too — deciding not to do a thing is one of the
-       commoner ways of arriving at what to do instead. */
+       commoner ways of arriving at what to do instead.
+       There is one of these to a line, and once it is written the line it
+       wrote stands where the field was. An empty field reopening over a
+       follow-up already written is the thing that was wrong with this: it
+       reads as *and what else*, which is how the same next thing comes to be
+       written twice by a thumb that cannot remember typing it the first time.
+       The row is the answer to that and the way back to it — a follow-up is an
+       ordinary task on an ordinary page, so changing it, finishing it or
+       taking it off the journal all happen there and not from here. */
     if (canFinish(e) && !isLive(e)) {
+      const made = followUpOf(e);
       const bl = el("div", "s-block");
       const bh = el("div", "s-block-h", ICON.next);
-      bh.append(el("span", null, "Follow up"));
+      bh.append(el("span", null, made ? "Followed up" : "Follow up"));
       bl.append(bh);
-      upField = el("textarea", "s-input s-up");
-      upField.rows = 2;
-      upField.placeholder = "what's next?";
-      bl.append(upField);
-      autoGrow(upField);
+      if (made) bl.append(threadRow(made));
+      else {
+        upField = el("textarea", "s-input s-up");
+        upField.rows = 2;
+        upField.placeholder = "what's next?";
+        bl.append(upField);
+        autoGrow(upField);
+      }
       acts.append(bl);
     }
 
@@ -5519,25 +5643,7 @@ function openSearch() {
           body.append(n);
         }
         hit.append(body);
-        hit.onclick = () => {
-          mutate(null, () => {
-            db.view = e.type === "event" ? "calendar" : "journal";
-            db.book = bookOf(e);
-            /* Only a task is on a page; for an event the notebook's default
-               page is simply where the Journal will be when you get back to
-               it. */
-            /* Search reads every page, the archived ones included — you are
-               searching because you forgot where a line is, and whether you
-               put its page away is part of what you forgot. But an archived
-               page is one you cannot stand on, so the Journal behind the sheet
-               is left on the default; the line itself opens all the same,
-               which is what you came for. */
-            const pg = db.pages.find((x) => x.id === e.page);
-            db.page =
-              e.type === "event" || (pg && pg.archived) ? defPage(bookOf(e)).id : pageOf(e);
-          });
-          openEntry(e.id);
-        };
+        hit.onclick = () => turnTo(e.id);
         out.append(hit);
       });
     };

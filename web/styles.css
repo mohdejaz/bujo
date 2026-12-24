@@ -1346,6 +1346,43 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 .s-up::placeholder { color: var(--dim); }
 .s-up:focus { background: var(--paper); border-color: var(--accent); }
 
+/* One line of a thread standing in the other one's sheet — the follow-up a
+   finished line wrote, or the line a follow-up came off. The same quiet box
+   as the field it stands in place of, so the block reads as one thing whether
+   the next line has been written or not, with the chevron every row that
+   takes you somewhere else in this app wears. One line and then an ellipsis,
+   the way a page name trails off on a row: it is a line being named, not a
+   line being read — the reading happens on its own page, which is what the
+   press is for. */
+.s-thread {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: var(--hair-2);
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: left;
+  transition: background 0.14s;
+}
+.s-thread:active { background: var(--hair); }
+.s-thread > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s-thread svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  margin-left: auto;
+  color: var(--dim);
+}
+
 .s-acts { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px; }
 .s-act {
   display: flex;
