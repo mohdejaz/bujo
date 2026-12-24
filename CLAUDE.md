@@ -276,20 +276,40 @@ off on the Journal or on Today — splitting them would overrule the one orderin
 that is the user's (the drag), and `pendingOn` would stop matching what the page
 shows. `who` is where they gather.
 
-**A follow-up is an ordinary task and nothing is stored about the thread.**
+**A follow-up is an ordinary task carrying one field, `from`.**
 `followUp(id, text)` sits beside `duplicateEntry` and writes a plain task off
 the back of a line that has ended; the *Follow up* field at the head of a
 settled line's sheet (`canFinish(e) && !isLive(e)`, so an event and a struck-out
 line have one too) is its only door, and it commits on close with `text`,
 `notes`, the amount and `who`. The parent is not touched at all — not reopened,
 not marked, nothing written on it — because what came of a thing you did is a
-new line and not a change to the record of having done it. There is **no field
-pointing one line at the other**, and that is the decision: the one thing such
-a pointer could not survive is `openPurge`, which clears exactly the settled
-lines a follow-up comes off, and it would be the file's only entry-to-entry
-reference — the same objection that keeps `who` a name rather than an id. What
-the thread is for happens while the words are being typed. Do not add a `from`,
-an `after` or a `next`, and do not give this a reading of its own.
+new line and not a change to the record of having done it.
+`from` is the id of the line it came off and **the only entry-to-entry pointer
+in the file**, which an earlier build refused to write at all. Two things
+bought the exception: without it the field reopened empty over a follow-up
+already written, so the only way to know you had answered that question was to
+remember, and a follow-up read on its own is half a thought. It is held by the
+**new** line and never by the finished one, so there is one direction to keep
+and deleting a follow-up takes the thread with it — a pointer the other way
+round would be a finished line naming something that had gone, which is the
+objection that keeps `who` a name rather than an id. The one thing it cannot
+survive is `openPurge` clearing the parent, and `linkThread` — the fifth step
+of the funnel — drops a `from` that names no line on the way in, leaving an
+ordinary task, which is what it always was. `adopt` drops a `from` that is not
+a string or that names the line itself; `duplicateEntry` drops it too, a copy
+being the same line again and not a second answer to the finished one.
+**One to a line.** `followUpOf(e)` finds it (read, never stored, so nothing can
+disagree with the file), `followUp` refuses a second, and the sheet shows the
+one that exists in place of the field — the header reads *Followed up* and a
+`threadRow` prints its words with a chevron. Two phones can still write one
+each; the first is the one read and the other is a plain task that says where
+it came from, because the cap belongs at the door and not in the file. The
+follow-up's own sheet carries the mirror block, *Follow-up to*, and both rows
+go through `turnTo(id)` — the page-and-sheet jump lifted out of the search hit,
+which now calls it too, and which `commitSheet`s on the way past so a word
+fixed in one sheet is not lost by turning to the other. Do not give the thread
+a reading of its own, do not print it on the row, and do not add a second
+pointer going the other way.
 The new line takes the notebook and the page and nothing else: open,
 unstarred, no `due`, no `wake`, no `who`, no `notes` and **not on Today** —
 a line reaches the day by being chosen there. Its page is `pageOf(parent)`,
@@ -379,13 +399,14 @@ notebook's default page **of work** — and only that one, so a note on its own 
 page still writes the page down: absence has exactly one meaning in the file, and the
 other phone's cached build already reads it that way — `group` for a page under no group, `kind` for a page of work,
 `archived` for a page you have not put away, `who` for a task that is yours,
-`due`/`wake`/`backlog` when they do not apply. This is the migration
+`due`/`wake`/`backlog` when they do not apply, `from` for a line that was
+simply written rather than written off another. This is the migration
 strategy, not an optimisation: a journal written before notebooks or pages existed gains
 a record and not one entry is rewritten. Writing an explicit default (`putPage` guards
 this) breaks the invariant that makes old files load untouched.
 
 **The invariant funnel.** `load()` → `normalise()` → `withBooks()` / `withPages()` /
-`adopt()` per entry / `linkPages()`. Import runs the same path, so the two can never
+`adopt()` per entry / `linkPages()` / `linkThread()`. Import runs the same path, so the two can never
 drift. `withBooks`/`withPages` guarantee what every reader assumes: at least one
 notebook, at least one page *of work* per notebook, and `db.book`/`db.page` naming real
 ones. `linkPages` is where a line and its page are reconciled: a task naming a page of
@@ -395,6 +416,9 @@ notebook has none, which is also how a free-standing note from the v1 journal st
 lands. It reads `def` straight off the raw array rather than calling `defPage`, because
 it runs before there is a `db` to ask, and it runs after `withPages`, so there is at most
 one claim per kind to honour. Nothing is ever left somewhere it cannot be read.
+`linkThread` is the same idea one field along: a `from` naming a line that is
+no longer in the array is dropped, because `openPurge` and an ordinary delete
+can both take the line a follow-up came off.
 `adopt()` spreads `...raw` first, so **unknown keys survive** — a file from a newer build
 round-trips through an older one without losing fields.
 

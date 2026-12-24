@@ -759,12 +759,24 @@ goes to the notebook's default page of work; an event has no page at all, so
 its follow-up goes there too. Undo takes it back, and takes nothing else: a
 word fixed in the same sheet stays fixed.
 
-Nothing records that the two lines are related, and that is on purpose rather
-than left out. The thread is what you are holding while you type it; once the
-line is written it is simply the next thing to do, and it reads as one. A
-stored link would also be the one thing in the file that *Clear settled lines*
-could leave pointing at nothing, since what that clears is exactly the
-finished lines a follow-up comes off.
+There is **one follow-up to a line**. Once it is written the field is gone and
+the follow-up stands where it was — its words, and a chevron. That is the
+sheet saying the question has been answered: an empty field opening over a
+follow-up already written reads as *and what else*, which is how the same next
+thing comes to be written twice by a thumb that cannot remember typing it the
+first time. What you do to a follow-up you do on its own page, where it is an
+ordinary task: change its words, give it a deadline, finish it, swipe it away.
+Delete it and the field comes back empty, ready for another.
+
+The follow-up remembers **where it came from**. Its own sheet carries a
+*Follow-up to* row naming the line it was written off, and tapping either row
+turns to the other — the page that line lives on, with its sheet open. That is
+the one place in the journal where one line points at another, and the pointer
+is held by the follow-up rather than by the line it came off, so deleting the
+follow-up takes the thread with it and there is never a finished line naming
+something that has gone. *Clear settled lines* takes the finished half of a
+thread along with everything else settled; the follow-up stays, as an ordinary
+task with nothing behind it, which is all it ever was.
 
 A line still open has no such field. There the next thing to do is what the
 composer at the foot of the page is for, and the line in front of you has not
@@ -979,6 +991,16 @@ file holds one — a number there arrives as no name at all. Only a `task`
 carries one: an event happens on its day whoever is chasing it, nothing
 written in prose is a job, and an amount on a page of IOU has already named
 the person at the top of the page.
+`from` is **the line a follow-up was written off**, absent on every line that
+was simply written — which is nearly all of them. It is the one field in the
+file where an entry names another entry, and it is held by the follow-up
+rather than by the line it came off, so deleting the follow-up takes the
+thread with it and no finished line is ever left naming something that has
+gone. The other direction is read rather than stored: a line's follow-up is
+whichever line says it came from it. One that names a line no longer in the
+file is dropped on the way in — *Clear settled lines* takes exactly the
+finished lines a follow-up comes off — and what is left is an ordinary task,
+which is all a follow-up ever is.
 `wake` is **the day you asked for the line back** — a reminder, optional on a
 task and absent when there is none. It is not a deadline and nothing but Today
 reads it, with the row printing the day while it is still ahead: a line is
