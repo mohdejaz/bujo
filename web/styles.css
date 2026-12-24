@@ -1296,6 +1296,21 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 .s-answer::placeholder { color: var(--dim); }
 .s-answer:focus { background: var(--paper); border-color: var(--accent); }
 
+/* The next line, written from the sheet of the one that has ended. The notes'
+   quiet box, because what is typed here is not this line's words — it is a
+   line that does not exist yet, and the moment it does it belongs to the page
+   rather than to this sheet. No margin under it: it is the last thing in its
+   block and the block already pays for the air. */
+.s-up {
+  margin-bottom: 0;
+  background: var(--hair-2);
+  border-color: transparent;
+  font-size: max(16px, 0.9375rem);
+  overflow-y: auto;
+}
+.s-up::placeholder { color: var(--dim); }
+.s-up:focus { background: var(--paper); border-color: var(--accent); }
+
 .s-acts { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px; }
 .s-act {
   display: flex;
