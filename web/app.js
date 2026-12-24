@@ -2155,6 +2155,46 @@ function duplicateEntry(id) {
   mutate("Duplicated", () => db.entries.push(copy));
 }
 
+/* The next line, written off the back of one that has ended. A follow-up is an
+   ordinary task and nothing else: not a kind of line of its own, which would
+   have wanted a kind of page to be written on, and not a field on the line it
+   came from. Nothing records that the two are related, and that is the
+   decision rather than the omission — the only thing such a pointer could buy
+   is a dim line repeating words you have just read, and the one operation it
+   could not survive is `openPurge`, which clears exactly the settled lines a
+   follow-up comes off. What the thread is for happens while you are typing it.
+   Afterwards this is simply the next thing to do, and it reads as one.
+   It takes the notebook and the page and nothing else — open, unstarred, no
+   deadline, no reminder, nobody else holding it, and not on Today, because a
+   line reaches the day by being chosen there and never by being written
+   anywhere. The page is the parent's own, unless that page has been archived,
+   which is the page you cannot turn to: then it is the notebook's default page
+   of work, the same refuge `linkPages` gives a line with nowhere to be. An
+   event has no page at all, so `pageOf` lands its follow-up on that default
+   too — which is where a task written on Today goes, for the same reason.
+   Labelled, as a duplicate is: from Today, from a search or from the Index the
+   new line lands on a page you are not looking at, so it has to say so and
+   leave a way back. */
+function followUp(id, text) {
+  const e = byId(id);
+  const words = String(text || "").trim();
+  if (!e || !words) return;
+  const book = bookOf(e);
+  const next = {
+    id: uid(),
+    type: "task",
+    text: words,
+    state: "open",
+    star: false,
+    created: Date.now(),
+  };
+  if (book !== db.books[0].id) next.book = book;
+  putPage(next, onArchivedPage(e) ? defPage(book).id : pageOf(e));
+  S.anim.add(next.id);
+  buzz(7);
+  mutate("Followed up", () => db.entries.push(next));
+}
+
 /* Struck out: kept on the page, kept in the record, no longer wanted. */
 function toggleDropped(id) {
   const e = byId(id);
@@ -2277,6 +2317,9 @@ const ICON = {
   pencil: '<svg viewBox="0 0 24 24"><path d="M4 20h4L20.5 7.5l-4-4L4 16z"/><path d="M14.5 5.5l4 4"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   move: '<svg viewBox="0 0 24 24"><path d="M3 8.5h13l-3.5-3.5M21 15.5H8l3.5 3.5"/></svg>',
+  /* an arrow turning out of a line and carrying on: the next thing, written
+     off the back of the one that has ended */
+  next: '<svg viewBox="0 0 24 24"><path d="M4 5v7a4 4 0 004 4h12"/><path d="M16 12l4 4-4 4"/></svg>',
   /* two sheets, one laid over the other: the line and its copy */
   copy: '<svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 00-2.5-2.5H6A2.5 2.5 0 003.5 6v7A2.5 2.5 0 006 15.5h2.5"/></svg>',
   eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -3984,6 +4027,9 @@ function openEntry(id, opts = {}) {
     /* And the name of whoever this line is waiting on, for the same reason:
        it is typed rather than picked, so it commits with the words on close. */
     let whoField = null;
+    /* And the next line, which is read on close with the rest of them and is
+       the one of the four that writes somewhere other than this line. */
+    let upField = null;
     if (!isProse(e)) {
       note = el("textarea", "s-input s-note");
       note.rows = 2;
@@ -4013,44 +4059,77 @@ function openEntry(id, opts = {}) {
          stored is what would survive a reload: collapsed, trimmed and cut to
          the cap the field already holds the thumb to. */
       const w = whoField ? cleanWho(whoField.value) || "" : "";
+      const up = upField ? upField.value.trim() : "";
       const live = byId(id);
       if (!live) return;
-      if (!text && !n && !a) return; // emptying the sheet is not a delete
-      if (
+      /* Two things this close has nothing to write: a sheet emptied of every
+         word, which is not a delete, and a sheet nothing was changed in. They
+         are tests rather than returns because the follow-up below is a
+         different line and neither of them is a statement about it. */
+      const blank = !text && !n && !a;
+      const same =
         text === live.text &&
         n === (live.notes || "") &&
         a === (live.answer || "") &&
         (!amtField || amt === amountOf(live)) &&
-        (!whoField || w === (live.who || ""))
-      )
-        return;
-      mutate(null, () => {
-        if (text) live.text = text;
-        if (note) {
-          if (n) live.notes = n;
-          else delete live.notes;
-        }
-        if (ans) {
-          if (a) live.answer = a;
-          else delete live.answer;
-        }
-        /* Emptying the field is the line going back to having no figure yet,
-           which is the one absence this page reads as nought — the same thing
-           emptying the answer does to a question. */
-        if (amtField) {
-          if (amt) live.amount = amt;
-          else delete live.amount;
-        }
-        /* Emptying the field is the line coming back to you, which is the one
-           thing absence has ever meant here. */
-        if (whoField) {
-          if (w) live.who = w;
-          else delete live.who;
-        }
-      });
+        (!whoField || w === (live.who || ""));
+      if (!blank && !same)
+        mutate(null, () => {
+          if (text) live.text = text;
+          if (note) {
+            if (n) live.notes = n;
+            else delete live.notes;
+          }
+          if (ans) {
+            if (a) live.answer = a;
+            else delete live.answer;
+          }
+          /* Emptying the field is the line going back to having no figure yet,
+             which is the one absence this page reads as nought — the same thing
+             emptying the answer does to a question. */
+          if (amtField) {
+            if (amt) live.amount = amt;
+            else delete live.amount;
+          }
+          /* Emptying the field is the line coming back to you, which is the one
+             thing absence has ever meant here. */
+          if (whoField) {
+            if (w) live.who = w;
+            else delete live.who;
+          }
+        });
+      /* And then the next line, written after the edits to this one and as its
+         own mutation: the Undo it leaves has to take the new line back without
+         unpicking a word that was fixed beside it in the same close, which is
+         what its toast says and the only thing it says. */
+      if (up) followUp(id, up);
     };
 
     const acts = el("div", "s-acts");
+
+    /* The next line, on a line that has ended and on nothing else. It leads
+       the rows for the reason the amount leads them on an amount: a line you
+       have just finished is opened to answer one question, and this is that
+       question. What is typed here becomes an ordinary task on this line's own
+       page when the sheet closes, and the finished line stays finished — it is
+       not reopened, not moved and not marked, because what came of a thing you
+       did is a new line and not a change to the record of having done it.
+       Nothing shows while the work is still open: there the next thing to do
+       is the composer's job, and the line in front of you has not ended yet.
+       A struck-out line has one too — deciding not to do a thing is one of the
+       commoner ways of arriving at what to do instead. */
+    if (canFinish(e) && !isLive(e)) {
+      const bl = el("div", "s-block");
+      const bh = el("div", "s-block-h", ICON.next);
+      bh.append(el("span", null, "Follow up"));
+      bl.append(bh);
+      upField = el("textarea", "s-input s-up");
+      upField.rows = 2;
+      upField.placeholder = "what's next?";
+      bl.append(upField);
+      autoGrow(upField);
+      acts.append(bl);
+    }
 
     /* How much, and which way: the two halves of an amount on one row, as
        they are on one row of the composer. It leads the sheet because it is

@@ -719,6 +719,32 @@ of the same notebook — its words, notes, star and deadline come with it — an
 the copy starts open even if the original was done or struck out, so it is
 also how you set out to do a finished thing again. Undo takes it back.
 
+**Follow up** is the field at the head of a finished line's sheet — a task or
+an event, done or struck out — and it is where the next thing goes. Type what
+comes next and close the sheet: a new task is written on that line's own page,
+and the line you finished stays finished. It is not reopened and nothing is
+marked on it, because what came of a thing you did is a new line and not a
+change to the record of having done it.
+
+The new line arrives plain. It is open, unstarred, owed on no day, in nobody
+else's hands and not on Today — the next thing to do is a thing to be decided
+on, so the marks are yours to put on it afterwards. It lands on the page the
+finished line was on, unless that page has been archived, in which case it
+goes to the notebook's default page of work; an event has no page at all, so
+its follow-up goes there too. Undo takes it back, and takes nothing else: a
+word fixed in the same sheet stays fixed.
+
+Nothing records that the two lines are related, and that is on purpose rather
+than left out. The thread is what you are holding while you type it; once the
+line is written it is simply the next thing to do, and it reads as one. A
+stored link would also be the one thing in the file that *Clear settled lines*
+could leave pointing at nothing, since what that clears is exactly the
+finished lines a follow-up comes off.
+
+A line still open has no such field. There the next thing to do is what the
+composer at the foot of the page is for, and the line in front of you has not
+ended yet.
+
 A page is named in **lower case**, whatever you type: it is a tab down the
 edge of the notebook rather than a title, and *Work*, *work* and *WORK* are
 the same page by any reading — three of them in the Index would only leave you

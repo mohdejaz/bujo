@@ -258,6 +258,35 @@ off on the Journal or on Today — splitting them would overrule the one orderin
 that is the user's (the drag), and `pendingOn` would stop matching what the page
 shows. `who` is where they gather.
 
+**A follow-up is an ordinary task and nothing is stored about the thread.**
+`followUp(id, text)` sits beside `duplicateEntry` and writes a plain task off
+the back of a line that has ended; the *Follow up* field at the head of a
+settled line's sheet (`canFinish(e) && !isLive(e)`, so an event and a struck-out
+line have one too) is its only door, and it commits on close with `text`,
+`notes`, the amount and `who`. The parent is not touched at all — not reopened,
+not marked, nothing written on it — because what came of a thing you did is a
+new line and not a change to the record of having done it. There is **no field
+pointing one line at the other**, and that is the decision: the one thing such
+a pointer could not survive is `openPurge`, which clears exactly the settled
+lines a follow-up comes off, and it would be the file's only entry-to-entry
+reference — the same objection that keeps `who` a name rather than an id. What
+the thread is for happens while the words are being typed. Do not add a `from`,
+an `after` or a `next`, and do not give this a reading of its own.
+The new line takes the notebook and the page and nothing else: open,
+unstarred, no `due`, no `wake`, no `who`, no `notes` and **not on Today** —
+a line reaches the day by being chosen there. Its page is `pageOf(parent)`,
+or the default page of work when the parent sits on an archived page
+(`onArchivedPage`) — the refuge `linkPages` already gives a line with nowhere
+to be — and an event has no page, so `pageOf` lands its follow-up on that
+default anyway. It is labelled (`mutate("Followed up", …)`) for Duplicate's
+reason: from Today, Search or the Index the new line lands on a page you are
+not looking at, so it has to announce itself and leave a way back.
+That label is also why `onSheetClose` writes it **after** the silent commit of
+this line's own fields and as its own mutation — the Undo has to take the new
+line back without unpicking a word fixed beside it. The two early returns there
+(the sheet emptied, nothing changed) became tests for the same reason: neither
+is a statement about a line that does not exist yet.
+
 **Three claims put a line on Today**: `due === t`, the day it is owed on,
 `e.today === t`, the day it was put there by hand, and `e.wake <= t`, the day you
 asked for it back. **All three are a day, and none is a flag.** It was four claims once and then three; `e.star` and `due < t` were the two
