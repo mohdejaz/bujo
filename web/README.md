@@ -207,8 +207,13 @@ to tell you where it had gone — a line you wrote and then had to read a receip
 for.
 
 **The day answers that question anyway, so the day has a pen.** Tap the `+` at
-the far end of the date's row and a field opens for one line; type it and press
-Enter, or close the sheet, and it is written. What it writes is a plain task on
+the far end of the date's row and a field opens for one line, with the
+composer's own arrow beside it — the same button, lit the same way, because it
+is the same act. Press that, or Enter, and the line is written; dismiss the
+sheet and it is written too, the way everything else typed into a sheet is kept
+when the sheet closes. There is no cancel anywhere in this app, and a line you
+did not mean is taken back the way any other is, by swiping it away on the page
+it just landed on. What it writes is a plain task on
 the **default page of work** of the notebook you are in — the landing that
 default is for, and not whichever page the Journal happens to be left on —
 carrying **the same mark the sun writes**. Both halves are the point: the page

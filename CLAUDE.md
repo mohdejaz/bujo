@@ -217,7 +217,12 @@ read a receipt for.
 **The day is the exception and `addDayTask` is the whole of it.** `#stampAdd` — the `+`
 in the slot `.stamp-p` leaves empty on the stamp row, shown on `isTodayPage()` and
 nothing else — opens a one-field sheet, and what it writes is a task on
-`defPage(db.book)` carrying `today: TODAY()`. Both halves are what make the day
+`defPage(db.book)` carrying `today: TODAY()`. The field wears the composer's
+`.send`, armed while it holds a word, which is the app's one shape for "what
+you typed is ready, take it" and the search's button already: a sheet that
+saves on close has to say when it is finished with you, and a backdrop the
+keyboard is covering does not. No cancel — every sheet here commits what is in
+it, and one would make dismissing mean two things. Both halves are what make the day
 writable where the other four are not: the default page of work is the landing that
 default exists for (never `db.page`, which from here is an accident of where you were),
 and the hand mark — not a star — is what puts the line on the page you are standing on,

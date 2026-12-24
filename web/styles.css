@@ -1559,12 +1559,19 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 /* The field and the press that answers it, laid out the way the composer
    lays out its own: the words take the width that is left and the button
    keeps its circle at the end of them. */
-.s-searchrow {
+/* A field and the one press that takes what is in it, side by side. The
+   search's row and the day's pen are the same shape, so they are the same
+   rule — what is being asked for differs, but "you have typed it, here is the
+   button" does not. Where the field is a textarea it gives up the bottom
+   margin its block form carries and takes the width that is left. */
+.s-searchrow,
+.s-sendrow {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
 }
+.s-sendrow .s-input { flex: 1; min-width: 0; margin-bottom: 0; }
 .s-search {
   flex: 1;
   min-width: 0;

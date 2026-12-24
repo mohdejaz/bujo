@@ -2357,6 +2357,11 @@ const ICON = {
   page: '<svg viewBox="0 0 24 24"><path d="M5.5 3.5h8L19 9v11.5H5.5z"/><path d="M13 3.5V9h5.5"/></svg>',
   pencil: '<svg viewBox="0 0 24 24"><path d="M4 20h4L20.5 7.5l-4-4L4 16z"/><path d="M14.5 5.5l4 4"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  /* the composer's own arrow, for a field that is writing a line somewhere
+     other than the bar at the foot. The search wears a tick on the same button
+     instead, because what is ready there is a word to go and look for and not
+     a line to write down. */
+  send: '<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
   move: '<svg viewBox="0 0 24 24"><path d="M3 8.5h13l-3.5-3.5M21 15.5H8l3.5 3.5"/></svg>',
   /* an arrow turning out of a line and carrying on: the next thing, written
      off the back of the one that has ended */
@@ -4508,8 +4513,18 @@ function openEntry(id, opts = {}) {
    has — a field that writes a new line when the sheet closes — and it commits
    that way for the same reason the rest of the sheet does: a half-typed word
    never reaches storage, and the page behind does not reflow under the
-   keyboard. Enter closes it, because one line is the whole of what is being
-   asked for and the thumb is already on the key. */
+   keyboard.
+   The button beside the field is the composer's, because this is the composer's
+   question asked somewhere else — what you typed is ready, take it — and the
+   app has one shape for that, which the search already wears. It lights as
+   soon as there is a word, which is the whole of how a sheet that saves on
+   close says it is finished with you: without it the field is typed into and
+   then nothing happens, and the way out is a tap on a backdrop the keyboard is
+   mostly covering. Enter does the same thing for a thumb already on the key.
+   There is no cancel. Every sheet in this app commits what is in it when it
+   closes, and a cancel standing next to one would make dismissing it mean two
+   things at once — so a line you did not want is a line you take back the way
+   you take back any other, by swiping it away on the page it just landed on. */
 function openDayTask() {
   openSheet((b) => {
     b.append(el("div", "s-title", "New task"));
@@ -4518,13 +4533,20 @@ function openDayTask() {
     ta.rows = 2;
     ta.placeholder = "what needs doing?";
     ta.setAttribute("enterkeyhint", "done");
+    const go = el("button", "send", ICON.send);
+    go.type = "button";
+    go.setAttribute("aria-label", "Add");
+    go.onclick = () => closeSheet();
+    ta.addEventListener("input", () => go.classList.toggle("armed", ta.value.trim().length > 0));
     ta.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && !ev.shiftKey) {
         ev.preventDefault();
         closeSheet();
       }
     });
-    b.append(ta);
+    const row = el("div", "s-sendrow");
+    row.append(ta, go);
+    b.append(row);
     onSheetClose = () => addDayTask(ta.value);
     setTimeout(() => ta.focus(), 120);
   });
