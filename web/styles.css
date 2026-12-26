@@ -1383,13 +1383,13 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
   color: var(--dim);
 }
 
-.s-acts { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px; }
+.s-acts { display: flex; flex-direction: column; margin: 0 -8px; }
 .s-act {
   display: flex;
   align-items: center;
   gap: 13px;
   width: 100%;
-  padding: 13px 8px;
+  padding: 10px 8px;
   border-radius: 12px;
   font-size: 1rem;
   font-weight: 500;
@@ -1397,20 +1397,25 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
   transition: background 0.14s;
 }
 .s-act:active { background: var(--hair-2); }
-/* A row that *is* the button keeps its 13px. There is no rule under it doing
-   the separating the way there is on the journal, and nothing inside it
-   carrying a hit area of its own the way the bullet and the sun do, so here
-   the padding is the target and 37px of row would be a worse press than a
-   fuller menu is a read.
+/* A row that *is* the button pays for its own press: there is no rule under
+   it doing the separating the way there is on the journal, and nothing inside
+   it carrying a hit area of its own the way the bullet and the sun do, so the
+   padding is the target. Ten rather than the thirteen it stood at, which puts
+   a row at 42px — still a press a thumb cannot miss, and the three pixels
+   back from every row are what let the menu be read in one screen rather than
+   scrolled through. The gap between the rows went with them, for the same
+   three pixels and because it was never separating anything: a row says where
+   it ends by lighting under the thumb, and two of air between two rows that
+   are only ever read is a rule drawn in nothing.
    A row that only *holds* a segment is the other thing. The pills are their
    own 34px of target, the row around them answers no press at all, and the
-   13px above and below was air wrapped round a control that had already paid
-   for itself — the segment rows stood 66px tall for a 34px thing to aim at.
-   Six, and the menu comes back inside one screen at the first two text steps:
-   it was 84px past the card's ceiling at the default, which put the footer
-   that names the build — the one line you read to tell which build a phone is
-   running — below the fold on every phone, every time. */
-.s-act:has(.s-seg) { padding-top: 6px; padding-bottom: 6px; }
+   padding above and below was air wrapped round a control that had already
+   paid for itself — the segment rows stood 66px tall for a 34px thing to aim
+   at. Four, and the menu comes back inside one screen at the first two text
+   steps: it was 84px past the card's ceiling at the default, which put the
+   footer that names the build — the one line you read to tell which build a
+   phone is running — below the fold on every phone, every time. */
+.s-act:has(.s-seg) { padding-top: 4px; padding-bottom: 4px; }
 /* a label can now be a page name of any length, so it trails off instead of
    wrapping under the icon or shoving the key at the end off the row */
 .s-act > span:not(.k) {
@@ -1482,16 +1487,41 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
    control standing under it — pills, a figure, a name — and the label is not
    a thing you press, so the air over it, under the control and between the
    two was all being paid for by the rows further down the sheet. */
-.s-block { padding: 4px 8px 8px; }
+.s-block { padding: 2px 8px 6px; }
 .s-block-h {
   display: flex;
   align-items: center;
   gap: 13px;
   font-size: 1rem;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .s-block-h svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--dim); }
+
+/* A block whose label *is* a press — Who, Follow up — and the one place that
+   sentence above stops being true. So the label takes the padding back: 11px
+   above and below stands it at the 42px every row of this sheet stands at,
+   and the block gives up its own, having nothing left to space when it is
+   shut. The chevron is the state and nothing else, turning with it, which is
+   the one thing the fold at the foot of a page already says in the same
+   stroke — it is the same mark at the same angle, a tier up.
+   The word and its icon never move between the two states: what is folded
+   away is the control, and what stays is the sheet saying this line can hold
+   one. */
+.s-block:has(.s-fold) { padding-top: 0; padding-bottom: 0; }
+.s-block-h.s-fold {
+  width: 100%;
+  text-align: left;
+  padding: 11px 0;
+  margin-bottom: 0;
+  border-radius: 12px;
+}
+.s-block-h.s-fold:active { color: var(--ink-2); }
+.s-fold-c { display: flex; margin-left: auto; color: var(--dim); transition: transform 0.18s; }
+.s-fold-c svg { width: 1.125rem; height: 1.125rem; }
+.s-block:not(.shut) > .s-fold .s-fold-c { transform: rotate(90deg); }
+.s-block-b { padding-bottom: 8px; }
+.s-block.shut > .s-block-b { display: none; }
 
 .s-seg {
   display: flex;

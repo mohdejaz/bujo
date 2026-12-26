@@ -239,7 +239,8 @@ task in the same family as `due`, `wake` and `star` — never a sixth type of li
 which would have demanded a sixth kind of page and let `linkPages` carry your chases
 off the page of work. Only a task has one: an event happens on its day whoever is
 chasing it, nothing in `PROSE` is a job, and an amount's person is the page it is on.
-It is a **name and never an id** pointing at a `profile` page — a page can be renamed
+Its block in the sheet is folded while the task is yours, which `foldBlock`
+is the whole of — see below. It is a **name and never an id** pointing at a `profile` page — a page can be renamed
 or deleted and a line holding an id would outlive what it pointed at, the same reason
 a group is a name a page carries. `cleanWho` is the only door one comes in through
 (the sheet and the funnel both), so a non-string arrives as no name rather than as the
@@ -258,6 +259,27 @@ already said. The comma is the one mark left and it is drawn in the CSS, off eve
 piece but the last, so `rowMeta` appends nothing and the order of the pieces is the
 whole of what it decides; it is quieted to `--dim` there too, because the accent on
 that line is lateness and nothing else.
+
+**Two blocks of the entry sheet fold, and `foldBlock` is both of them**: Who
+and Follow up, the two that are an *invitation* rather than a fact about the
+line — a name nobody is holding, a next line nobody has written — and the two
+tallest things in the sheet, which together put Mark done and Delete under the
+card's fold on a phone. The icon and the word never move; only the control
+goes. **What the block holds decides how it opens** and nothing else does:
+`!!e.who`, `!!followUpOf(e)` — a sheet that folded away the name a task is
+waiting on would be one you could not trust to be telling you everything — and
+Follow up opens too where it *leads* the sheet, that being the one place the
+block is the question the sheet was opened to answer. Nothing is stored
+anywhere: the state is read off the entry each time the sheet is built, which
+is the rule `S` keeps one tier down, so pressing one is not a `mutate` and
+`render()` is never called — the sheet is built once and holds fields
+committed on close. The field stays in the DOM when the block shuts, which is
+what makes folding not a cancel: a word typed and then folded away is still
+written when the sheet closes, because there is no cancel anywhere in this
+app. A textarea measured while it was `display:none` measured nothing, so
+`autoGrow` hangs its `fit` on the node as `refit` and the fold calls it on the
+way open rather than calling `autoGrow` twice and leaving two listeners on one
+field.
 
 **`db.hideWaiting`** is ⋯ → Waiting lines → Hide, the valve `hideLogged` is one shelf
 along: `hiddenWaiting(e)` drops live tasks carrying a `who` from `journalBuckets` and
@@ -293,8 +315,9 @@ after the Star row and above Mark done, because an open line is opened to put
 a mark on it and a third empty box between the notes and the marks would be
 one to read past on the way — and because the next thing is the thought you
 have as you reach for Mark done, which the one close then writes with it.
-`upBlock()` is built once and appended at one of the two places, so the two
-can never say different things.
+`upBlock(lead)` is built once and appended at one of the two places, so the two
+can never say different things; `lead` is the one that heads the sheet, and it
+is the one that opens.
 `from` is the id of the line it came off and **the only entry-to-entry pointer
 in the file**, which an earlier build refused to write at all. Two things
 bought the exception: without it the field reopened empty over a follow-up

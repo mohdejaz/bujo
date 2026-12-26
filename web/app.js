@@ -4112,14 +4112,58 @@ function openEntry(id, opts = {}) {
     ta.value = e.text;
     b.append(ta);
 
-    /* A field that grows with what is typed into it, to a point. */
+    /* A field that grows with what is typed into it, to a point. The fit is
+       hung on the node as well as on its own event, because a box inside a
+       folded block is measured while it is display:none and measures nothing:
+       the fold has to ask for it again on the way open (see foldBlock), and
+       asking by calling `autoGrow` a second time would leave two listeners on
+       one field. */
     const autoGrow = (t) => {
       const fit = () => {
         t.style.height = "auto";
         t.style.height = Math.min(t.scrollHeight + 2, 240) + "px";
       };
+      t.refit = fit;
       t.addEventListener("input", fit);
       setTimeout(fit, 0);
+    };
+
+    /* A block whose label is the whole of it until you press it. Two of the
+       sheet's blocks are an invitation rather than a fact about the line — a
+       name nobody is holding, a next line nobody has written — and an empty
+       box costs the same height as a full one while saying less, which on a
+       phone is the marks at the foot pushed under the fold. So the icon and
+       the word stay, which is what says the line *can* hold one, and the
+       control comes out from under them when you go looking for it.
+       **What it holds decides how it opens**, and nothing else does: a block
+       standing over something the line already says is open, because a sheet
+       that folded away the name a task is waiting on would be a sheet you
+       could not trust to be telling you everything about the line. Nothing is
+       stored anywhere — the state is read off the entry each time the sheet is
+       built, which is the same rule every fold in `S` keeps one tier down, and
+       it is why pressing one is not a `mutate`.
+       The press does not re-render: the sheet is built once and holds fields
+       committed on close, so redrawing it would throw away what is half typed
+       in the box above. The field also stays in the DOM when the block shuts,
+       which is what makes folding one not a cancel — this app has none, and a
+       word typed and then folded away is still a word the sheet is holding
+       when it closes. */
+    const foldBlock = (icon, label, open, fill) => {
+      const bl = el("div", "s-block" + (open ? "" : " shut"));
+      const bh = el("button", "s-block-h s-fold", icon);
+      bh.type = "button";
+      bh.append(el("span", null, label), el("span", "s-fold-c", ICON.chev));
+      bh.setAttribute("aria-expanded", String(open));
+      const body = el("div", "s-block-b");
+      fill(body);
+      bh.onclick = () => {
+        const shut = bl.classList.toggle("shut");
+        bh.setAttribute("aria-expanded", String(!shut));
+        if (!shut) body.querySelectorAll("textarea").forEach((t) => t.refit?.());
+        buzz(5);
+      };
+      bl.append(bh, body);
+      return bl;
     };
 
     /* A note's words are its whole line, so the box holding them grows the
@@ -4277,21 +4321,23 @@ function openEntry(id, opts = {}) {
        The row is the answer to that and the way back to it — a follow-up is an
        ordinary task on an ordinary page, so changing it, finishing it or
        taking it off the journal all happen there and not from here. */
-    const upBlock = () => {
+    const upBlock = (lead) => {
       const made = followUpOf(e);
-      const bl = el("div", "s-block");
-      const bh = el("div", "s-block-h", ICON.next);
-      bh.append(el("span", null, "Follow up"));
-      bl.append(bh);
-      if (made) bl.append(threadRow(made));
-      else {
-        upField = el("textarea", "s-input s-up");
-        upField.rows = 2;
-        upField.placeholder = "what's next?";
-        bl.append(upField);
-        autoGrow(upField);
-      }
-      return bl;
+      /* Folded while it is an empty field, open once it holds the line it
+         wrote — and open too where it *leads* the sheet, which is the one
+         place the block is the question the sheet was opened to answer rather
+         than a thing the line could have. A press to reach it there would be a
+         press to reach the only row that was already in front of you. */
+      return foldBlock(ICON.next, "Follow up", !!made || !!lead, (body) => {
+        if (made) body.append(threadRow(made));
+        else {
+          upField = el("textarea", "s-input s-up");
+          upField.rows = 2;
+          upField.placeholder = "what's next?";
+          body.append(upField);
+          autoGrow(upField);
+        }
+      });
     };
     /* Where it stands depends on what the sheet was opened for. A line that
        has ended is opened to answer one question and this is that question,
@@ -4302,7 +4348,7 @@ function openEntry(id, opts = {}) {
        line at all. So there it waits below the marks, where the rows that end
        the line begin: the next thing is the thought you have as you reach for
        Mark done, and typing it there and pressing that writes both. */
-    if (canFinish(e) && !isLive(e)) acts.append(upBlock());
+    if (canFinish(e) && !isLive(e)) acts.append(upBlock(true));
 
     /* How much, and which way: the two halves of an amount on one row, as
        they are on one row of the composer. It leads the sheet because it is
@@ -4394,52 +4440,55 @@ function openEntry(id, opts = {}) {
        answer to the cost of the field being a name: the same person typed two
        ways is two people here, and the way not to type them twice is not to
        type them at all. Tapping the lit one takes the line back, which is the
-       one gesture a row of names needs that a field cannot give. */
+       one gesture a row of names needs that a field cannot give.
+       Folded while the task is yours, which is most tasks: the field and the
+       names under it are the tallest thing in the sheet and they are asking a
+       question the answer to which is almost always nobody. Open the moment
+       the line names somebody, so the sheet never hides whose hands it is in
+       — see foldBlock. */
     if (e.type === "task") {
-      const bl = el("div", "s-block");
-      const bh = el("div", "s-block-h", ICON.who);
-      bh.append(el("span", null, "Who"));
-      bl.append(bh);
-      whoField = el("input", "s-field s-who");
-      whoField.type = "text";
-      whoField.placeholder = "nobody — this one is yours";
-      whoField.maxLength = WHO_NAME_MAX;
-      whoField.autocomplete = "off";
-      /* A name is a name wherever it is written, so the keyboard offers the
-         capital the field is going to keep — unlike the Index's, which is
-         naming a page and would only have to take one back. */
-      whoField.setAttribute("autocapitalize", "words");
-      whoField.value = e.who || "";
-      bl.append(whoField);
-      /* The line's own notebook, not the one you are standing in: this sheet
-         opens from Search and from the readings of the day, both of which
-         cross notebooks, and the names worth offering are the ones around the
-         line rather than the ones around you. */
-      const names = knownWho(bookOf(e));
-      if (names.length) {
-        const chips = el("div", "s-chips");
-        const lit = () => {
-          const now = whoField.value.trim().toLowerCase();
-          [...chips.children].forEach((c) =>
-            c.classList.toggle("on", c.dataset.who.toLowerCase() === now)
-          );
-        };
-        names.forEach((n) => {
-          const c = el("button", "s-chip", safeHtml(n));
-          c.type = "button";
-          c.dataset.who = n;
-          c.onclick = () => {
-            whoField.value = c.classList.contains("on") ? "" : n;
-            lit();
-            buzz(5);
+      acts.append(
+        foldBlock(ICON.who, "Who", !!e.who, (body) => {
+          whoField = el("input", "s-field s-who");
+          whoField.type = "text";
+          whoField.placeholder = "nobody — this one is yours";
+          whoField.maxLength = WHO_NAME_MAX;
+          whoField.autocomplete = "off";
+          /* A name is a name wherever it is written, so the keyboard offers
+             the capital the field is going to keep — unlike the Index's,
+             which is naming a page and would only have to take one back. */
+          whoField.setAttribute("autocapitalize", "words");
+          whoField.value = e.who || "";
+          body.append(whoField);
+          /* The line's own notebook, not the one you are standing in: this
+             sheet opens from Search and from the readings of the day, both of
+             which cross notebooks, and the names worth offering are the ones
+             around the line rather than the ones around you. */
+          const names = knownWho(bookOf(e));
+          if (!names.length) return;
+          const chips = el("div", "s-chips");
+          const lit = () => {
+            const now = whoField.value.trim().toLowerCase();
+            [...chips.children].forEach((c) =>
+              c.classList.toggle("on", c.dataset.who.toLowerCase() === now)
+            );
           };
-          chips.append(c);
-        });
-        whoField.addEventListener("input", lit);
-        lit();
-        bl.append(chips);
-      }
-      acts.append(bl);
+          names.forEach((n) => {
+            const c = el("button", "s-chip", safeHtml(n));
+            c.type = "button";
+            c.dataset.who = n;
+            c.onclick = () => {
+              whoField.value = c.classList.contains("on") ? "" : n;
+              lit();
+              buzz(5);
+            };
+            chips.append(c);
+          });
+          whoField.addEventListener("input", lit);
+          lit();
+          body.append(chips);
+        })
+      );
     }
 
     /* A task's deadline is optional both ways: the field starts empty, and
