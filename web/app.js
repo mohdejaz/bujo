@@ -4632,17 +4632,35 @@ function openEntry(id, opts = {}) {
         ? []
         : livePages(bookOf(e)).filter((p) => p.id !== pageOf(e) && typeOn(p) === e.type);
     if (elsewhere.length) {
-      acts.append(el("div", "sep", "Move to page"));
-      /* The group rides along on the label rather than splitting this into
-         headed sections: it is already under one heading, and a second tier of
-         them over a list this short would be more structure than it is worth. */
-      elsewhere.forEach((p) =>
-        acts.append(
-          actRow(ICON.page, p.group ? `${p.group} · ${p.name}` : p.name, () => {
-            mutate(`Moved to ${p.name}`, () => putPage(e, p.id));
-            closeSheet();
-          })
-        )
+      /* Folded, and always: where a line *is* is a fact about it and where it
+         could go instead is a list of offers, so there is nothing here that
+         could be true of the line and hidden by the fold — which is the one
+         thing that opens Who and Follow up. It is the kind that gains most
+         from it as well, being the only block in the sheet that grows with
+         the notebook: every other page of its kind is a row, so a notebook
+         worked in for a year put Delete further off the bottom of the card
+         every time a page was named. */
+      acts.append(
+        foldBlock(ICON.page, "Move to page", false, (body) => {
+          /* The group rides along on the label rather than splitting this
+             into headed sections: it is already under one heading, and a
+             second tier of them over a list this short would be more
+             structure than it is worth.
+             No icon on a destination: the heading over them is carrying the
+             page mark, and a row does not repeat what its heading has already
+             said — the rule the readings of the day keep with their days and
+             their names. What stands in its place is the indent, which is
+             what says these rows belong to the block rather than following
+             it. */
+          elsewhere.forEach((p) =>
+            body.append(
+              actRow(null, p.group ? `${p.group} · ${p.name}` : p.name, () => {
+                mutate(`Moved to ${p.name}`, () => putPage(e, p.id));
+                closeSheet();
+              })
+            )
+          );
+        })
       );
     }
 
@@ -4657,29 +4675,35 @@ function openEntry(id, opts = {}) {
       (bk) => bk.id !== bookOf(e) && (e.type === "task" || landing(bk))
     );
     if (others.length) {
-      acts.append(el("div", "sep", "Move to notebook"));
-      others
-        .forEach((bk) =>
-          acts.append(
-            actRow(ICON.move, bk.name, () => {
-              mutate(`Moved to ${bk.name}`, () => {
-                const put = (x) => {
-                  if (bk.id === db.books[0].id) delete x.book;
-                  else x.book = bk.id;
-                  /* Pages belong to a notebook, so one cannot cross with the
-                     line — a task arrives on the new notebook's default page,
-                     and a question on its first page of questions, the only
-                     kind of page that can show one. */
-                  const pg = landing(bk);
-                  if (pg) x.page = pg.id;
-                  else delete x.page;
-                };
-                put(e);
-              });
-              closeSheet();
-            })
-          )
-        );
+      /* Folded for the page's reason, and shaped like it: the two are one
+         question asked at two sizes — where does this line belong — and a
+         fold on one of them only would have said they were different kinds
+         of thing. */
+      acts.append(
+        foldBlock(ICON.move, "Move to notebook", false, (body) => {
+          others.forEach((bk) =>
+            body.append(
+              actRow(null, bk.name, () => {
+                mutate(`Moved to ${bk.name}`, () => {
+                  const put = (x) => {
+                    if (bk.id === db.books[0].id) delete x.book;
+                    else x.book = bk.id;
+                    /* Pages belong to a notebook, so one cannot cross with
+                       the line — a task arrives on the new notebook's default
+                       page, and a question on its first page of questions,
+                       the only kind of page that can show one. */
+                    const pg = landing(bk);
+                    if (pg) x.page = pg.id;
+                    else delete x.page;
+                  };
+                  put(e);
+                });
+                closeSheet();
+              })
+            )
+          );
+        })
+      );
     }
 
     acts.append(
