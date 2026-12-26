@@ -359,7 +359,8 @@ detail, the questions behind it. Strike a line out when it stops being worth
 keeping; delete it when it was never worth writing.
 
 **Waiting on somebody.** Not every task on a page of work is yours to do.
-Open a line and put a name under *Who*, and the row says it under its words,
+Open a line and press *Who* — the row folds open on a field and the people
+this notebook already knows — and the row says the name under its words,
 where a deadline and a line's address already go:
 
 > chase the signed SOW
@@ -372,6 +373,11 @@ keep the first
 line to themselves, so a page of work still scans down its left edge as a list
 of what there is to do, and everything said *about* a line stands under it in
 one place rather than two.
+
+*Who* is folded while the task is yours, which is most tasks, and stands open
+the moment the line names somebody — the icon and the word are there either
+way, so the sheet still says the line can be put in somebody's hands without
+spending the height of a field and a row of names on asking.
 
 Everything on that line is divided by a comma and labelled by nothing: **a
 bare date is the deadline**, because that is the day nearly every dated line
@@ -751,12 +757,16 @@ not finished, not moved, not marked — because what comes of a thing is a new
 line and not a change to the record of this one.
 
 Every task and every event has one, **in any state**. On a line that has ended
-it leads the sheet, which is what that sheet is usually opened to answer. On a
-line still open it waits below the marks, just above *Mark done*: the next
-thing is most often the thought you have as you reach for that row, and typing
-it there and pressing it writes both. An empty box between the notes and the
-day would be a third field to read past on the way to the marks, and the one
-that is not about this line at all.
+it leads the sheet and stands open, which is what that sheet is usually opened
+to answer. On a line still open it waits below the marks, just above *Mark
+done*, and it is folded: the next thing is most often the thought you have as
+you reach for that row, and an empty box sitting there until you have it would
+be a third field to read past on the way to the marks, and the one that is not
+about this line at all. Press the row and the box comes out from under it.
+
+A fold is not a cancel — nothing in this app is. Type a next line, fold it
+away again and close the sheet, and the line is still written: what the sheet
+holds when it closes is what it keeps, wherever on it you left the words.
 
 The new line arrives plain. It is open, unstarred, owed on no day, in nobody
 else's hands and not on Today — the next thing to do is a thing to be decided
@@ -767,7 +777,9 @@ its follow-up goes there too. Undo takes it back, and takes nothing else: a
 word fixed in the same sheet stays fixed.
 
 There is **one follow-up to a line**. Once it is written the field is gone and
-the follow-up stands where it was — its words, and a chevron. That is the
+the follow-up stands where it was — its words, and a chevron — with the block
+open, because what it holds is now a fact about the line rather than a thing
+the line could have. That is the
 sheet saying the question has been answered: an empty field opening over a
 follow-up already written reads as *and what else*, which is how the same next
 thing comes to be written twice by a thumb that cannot remember typing it the
