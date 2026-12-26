@@ -742,8 +742,14 @@ having to check five pages to find out what is on today would be a worse
 notebook, not a tidier one. Today goes one further and reads every page of
 every notebook. None of those three names a page on its stamp, for the same
 reason: it would say something untrue about what is below it. Today names one
-on each row instead, where it is true. Move a task between pages from its entry sheet; moving a line to another
-notebook lands it on that notebook's default page of the same kind.
+on each row instead, where it is true. Move a task between pages from its
+entry sheet — *Move to page* and *Move to notebook* are folded rows there like
+*Who*, since where a line could go is a list of offers rather than anything
+true of it, and the list grows every time a page is named. Press one and the
+destinations come out under it, in the column the words of every row stand in,
+with no mark of their own: the heading above them has already said what they
+are. Moving a line to another notebook lands it on that notebook's default
+page of the same kind.
 
 **Duplicate** on a task's sheet writes the same line again on the same page
 of the same notebook — its words, notes, star and deadline come with it — and

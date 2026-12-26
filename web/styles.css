@@ -1522,6 +1522,19 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 .s-block:not(.shut) > .s-fold .s-fold-c { transform: rotate(90deg); }
 .s-block-b { padding-bottom: 8px; }
 .s-block.shut > .s-block-b { display: none; }
+/* A block whose body is a run of rows rather than one control — the two
+   moves. The rows take back the 8px the block is indented by and then stand
+   in by exactly the icon and the gap beside it, so a destination begins where
+   the words of every row in the sheet begin: the heading keeps the mark, the
+   rows under it keep the column, and the indent is what says they belong to
+   the block rather than follow it. The air at the foot goes with them — a row
+   already ends where it stops lighting, and the next heading carries the
+   gap. */
+.s-block-b:has(> .s-act) {
+  margin: 0 -8px;
+  padding-left: calc(1.25rem + 13px);
+  padding-bottom: 2px;
+}
 
 .s-seg {
   display: flex;

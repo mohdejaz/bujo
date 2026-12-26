@@ -260,16 +260,26 @@ piece but the last, so `rowMeta` appends nothing and the order of the pieces is 
 whole of what it decides; it is quieted to `--dim` there too, because the accent on
 that line is lateness and nothing else.
 
-**Two blocks of the entry sheet fold, and `foldBlock` is both of them**: Who
-and Follow up, the two that are an *invitation* rather than a fact about the
-line — a name nobody is holding, a next line nobody has written — and the two
-tallest things in the sheet, which together put Mark done and Delete under the
-card's fold on a phone. The icon and the word never move; only the control
-goes. **What the block holds decides how it opens** and nothing else does:
-`!!e.who`, `!!followUpOf(e)` — a sheet that folded away the name a task is
-waiting on would be one you could not trust to be telling you everything — and
+**Four blocks of the entry sheet fold, and `foldBlock` is all of them**: Who,
+Follow up and the two moves — every block that is an *invitation* rather than
+a fact about the line — a name nobody is holding, a next line nobody has
+written, a page the line is not on — and between them the tallest things in
+the sheet, which put Mark done and Delete under the card's fold on a phone.
+The icon and the word never move; only the control goes. **What the block
+holds decides how it opens** and nothing else does: `!!e.who`,
+`!!followUpOf(e)` — a sheet that folded away the name a task is waiting on
+would be one you could not trust to be telling you everything — and
 Follow up opens too where it *leads* the sheet, that being the one place the
-block is the question the sheet was opened to answer. Nothing is stored
+block is the question the sheet was opened to answer. The two moves are the
+other end of that rule and are **always** shut: a destination is an offer, so
+there is nothing in either that could be true of the line and hidden. They are
+also the only blocks that grow with the notebook, a row per page of the kind,
+which is why a journal worked in for a year pushed Delete further off the
+bottom every time a page was named. A destination carries **no icon** — the
+heading has the mark and a row does not repeat what its heading said, the rule
+the readings of the day keep — and is indented by exactly the icon and its gap
+so it begins in the column every row's words begin in; `.s-block-b:has(>
+.s-act)` is the whole of that. Nothing is stored
 anywhere: the state is read off the entry each time the sheet is built, which
 is the rule `S` keeps one tier down, so pressing one is not a `mutate` and
 `render()` is never called — the sheet is built once and holds fields
