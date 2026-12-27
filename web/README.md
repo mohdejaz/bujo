@@ -1104,8 +1104,7 @@ which is the one thing the old journal had nowhere to put them.
 Repeats generated their occurrences on the fly rather than storing them, so a
 series collapses to a single line; occurrences you had actually completed are
 real entries and are kept as history. **The old `bujo.v1` key is never written
-to or cleared** — it stays on the device as the backup, and the summary is
-still readable afterwards from **⋯ → What was migrated**.
+to or cleared** — it stays on the device as the backup.
 
 ## Running it
 

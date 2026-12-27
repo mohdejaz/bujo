@@ -767,7 +767,6 @@ function migrateV1(old) {
   }));
   const books = new Set(next.books.map((b) => b.id));
 
-  const counts = { tasks: 0, notes: 0, events: 0, undatedEvents: 0, stubs: 0 };
   /* One line per repeating series is enough: every occurrence of a repeat
      carries the same words, and undated they would land on the page as a pile
      of identical tasks. Finished ones are real history and all stay. */
@@ -778,20 +777,14 @@ function migrateV1(old) {
     if (!raw || typeof raw !== "object") continue;
     const text = typeof raw.text === "string" ? raw.text.trim() : "";
     if (!text) continue; // a line with no words was never an entry
-    if (raw.state === "moved") {
-      counts.stubs++;
-      continue;
-    }
+    if (raw.state === "moved") continue;
 
     /* The dated app had a third kind of line, the free-standing note. Its
        words are worth keeping, so it arrives as a task — visible on the page
        where it can be struck out or deleted, rather than quietly filed
        somewhere it would never be read again. */
     let type = ["task", "note", "event"].includes(raw.type) ? raw.type : "task";
-    if (type === "note") {
-      type = "task";
-      counts.notes++;
-    }
+    if (type === "note") type = "task";
     const dated = isDate(raw.date);
     const state = raw.state === "done" ? "done" : raw.state === "dropped" ? "dropped" : "open";
 
@@ -807,15 +800,10 @@ function migrateV1(old) {
     if (books.has(raw.book)) e.book = raw.book;
 
     if (type === "event") {
-      if (dated) {
-        e.date = raw.date; // the old time of day is dropped: a day is enough
-        counts.events++;
-      } else {
-        // an undated event cannot sit on a calendar; keep the words as a task
-        e.type = "task";
-        counts.undatedEvents++;
-        counts.tasks++;
-      }
+      /* The old time of day is dropped — a day is enough — and an undated
+         event cannot sit on a calendar, so its words carry on as a task. */
+      if (dated) e.date = raw.date;
+      else e.type = "task";
     } else {
       /* One occurrence of a repeat is enough once the dates are gone. */
       if (state === "open") {
@@ -825,15 +813,11 @@ function migrateV1(old) {
           seenSeries.add(series);
         }
       }
-      counts.tasks++;
     }
     out.push(e);
   }
 
   next.entries = out;
-  /* Shown once, as a sheet, the first time the new app opens. Kept on the
-     record afterwards so the menu can still say where this journal came from. */
-  next.migrated = { at: Date.now(), counts, seen: false };
   return next;
 }
 
@@ -4934,7 +4918,6 @@ function openMenu() {
        rule the wake lock follows. */
     if (readEnvelope()) acts.append(actRow(ICON.lock, "Export encrypted", exportSealed));
     acts.append(actRow(ICON.up, "Import journal", importJson));
-    if (db.migrated) acts.append(actRow(ICON.cal, "What was migrated", () => openMigrated(true)));
     b.append(acts);
 
     const here = mine();
@@ -5790,52 +5773,6 @@ function snippet(s, term) {
   return (from > 0 ? "…" : "") + out + (i + term.length + 54 < s.length ? "…" : "");
 }
 
-/* ── the migration report ──────────────────────────────────────────── */
-
-/* Shown once, unprompted, the first time the rebuilt app opens on a device
-   that had the dated journal — a silent rewrite of someone's notebook is not
-   something to find out about by noticing a line is missing. Reachable from
-   the menu forever after. */
-function openMigrated(fromMenu = false) {
-  const m = db.migrated;
-  if (!m) return;
-  if (!fromMenu) {
-    db.migrated.seen = true;
-    save();
-  }
-  const c = m.counts || {};
-  openSheet((b) => {
-    b.append(el("div", "s-title", "Your journal moved in"));
-    b.append(
-      el(
-        "div",
-        "s-sub",
-        "Tasks no longer carry a date — they share one page. Events kept theirs and became the Calendar."
-      )
-    );
-    const acts = el("div", "s-acts");
-    const line = (icon, label, n) => acts.append(actRow(icon, label, () => {}, { k: n }));
-    /* Icons, not bullets: a task has no mark of its own on a row any more, so
-       a dot here would be a signifier the app no longer uses. */
-    line(ICON.check, "Tasks", c.tasks || 0);
-    line('<i class="b b-event" style="margin:0 3px"></i>', "Events", c.events || 0);
-    if (c.notes) line(ICON.notes, "Notes → tasks", c.notes);
-    if (c.undatedEvents) line(ICON.notes, "Undated events → notes", c.undatedEvents);
-    if (c.stubs) line(ICON.strike, "Migration stubs dropped", c.stubs);
-    b.append(acts);
-    b.append(
-      el(
-        "div",
-        "s-sub s-shelf-note",
-        "The free-standing note is gone — every line now carries its own notes instead, so old notes arrive as tasks. Your old dated journal is still on this device untouched."
-      )
-    );
-    const ok = el("button", "pill pill-wide", "Open the journal");
-    ok.onclick = closeSheet;
-    b.append(ok);
-  });
-}
-
 /* ── export / import ───────────────────────────────────────────────── */
 
 /* The file itself, with none of the sheet behaviour attached. Split out for
@@ -6406,7 +6343,6 @@ function start() {
   applyWake();
   armTimer(); // nothing to arm unless the journal came back holding one
   render();
-  if (db.migrated && !db.migrated.seen) setTimeout(() => openMigrated(), 420);
 }
 
 /* The gate. A sealed journal asks for the passphrase; an open one on a device
