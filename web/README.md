@@ -905,6 +905,33 @@ keeps it awake enough to chime on time. The chime also goes through the ringer,
 so a muted iPhone makes no sound — the words and the empty space where the
 figure was are the other two ways it tells you.
 
+**Putting it on a phone.** **⋯ → Install on a phone** prints
+<https://mohdejaz.github.io/bujo/> — the installed app has no address bar, so
+the one device the journal is already on is otherwise the only one that cannot
+show you where to get it — and sends it to the phone in the room, or copies it
+where there is no share sheet. Under the address are the steps, one press to a
+line, because this is read with the other phone in your other hand.
+
+On an **iPhone** it has to be **Safari**; Chrome there has no *Add to Home
+Screen* at all.
+
+- Open the address in Safari.
+- Press the share button in the bar at the foot.
+- Scroll that list down to *Add to Home Screen*.
+- Press Add.
+
+On **Android**, Chrome:
+
+- Open the address in Chrome.
+- Press the ⋮ at the top right.
+- Press *Install app* — some phones call the same row *Add to home screen*.
+- Install.
+
+Either way the icon it leaves behind opens the journal in a window of its own,
+without the browser around it. A phone keeps its own journal and nothing
+travels between them, so the new one opens empty: **Export journal** on the old
+one and **Import journal** on the new is the only way across.
+
 **Keys.** `←` `→` switch pages, `/` focuses the composer, `f` searches, `Esc`
 closes a sheet.
 
@@ -1122,7 +1149,12 @@ Firewall prompt — allow it on private networks or the phone cannot connect.
 
 *Add to Home Screen* and offline mode need HTTPS or localhost, so over the LAN
 you get the app but not the installable layer. Pushes to `main` that touch
-`web/` deploy to GitHub Pages automatically.
+`web/` deploy to GitHub Pages automatically, to
+<https://mohdejaz.github.io/bujo/> — the address **⋯ → Install on a phone**
+prints, and the one place in `app.js` it is written down (`SITE`). It is a
+constant and not read off `location`, because the copy you are looking at is
+not the answer to *where do I get this*: a phone on the LAN is holding a dev
+server that will be gone by the evening.
 
 ## Files
 
