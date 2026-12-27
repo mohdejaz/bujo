@@ -837,17 +837,17 @@ you are waiting on them for — and a hit prints the name on its second line
 the way the row does, with the match lit, so a hit on a name is a hit you can
 see.
 
-**Logged lines** can be hidden wholesale from **⋯ → Logged lines**, which is
-the pressure valve for an endless page.
+**Settled lines** can be hidden wholesale from **⋯ → Settled**, which is the
+pressure valve for an endless page.
 
-**Waiting lines** have one of their own, directly under it: **⋯ → Waiting
-lines → Hide** takes every open task with a name on it off the Journal and off
-Today, leaving your own work. It is the same valve one shelf along — a page of
-work gets too long either because of what is finished on it or because of what
-is not yours — and nothing is lost by it, which is what makes it safe: every
-line it hides is on **who**, under the name of whoever is holding it. Finished
-lines are left alone, because a chase that came back is not waiting on anybody
-any more.
+**Lines in somebody else's hands** have one of their own, directly under it:
+**⋯ → Theirs → Hide** takes every open task with a name on it off the Journal
+and off Today, leaving your own work. It is the same valve one shelf along — a
+page of work gets too long either because of what is finished on it or because
+of what is not yours — and nothing is lost by it, which is what makes it safe:
+every line it hides is on **who**, under the name of whoever is holding it.
+Finished lines are left alone, because a chase that came back is not waiting on
+anybody any more.
 
 The **Index** keeps counting them, and that is on purpose: a line somebody
 else is holding is still work left on the page, so the number goes on saying
@@ -1104,8 +1104,7 @@ which is the one thing the old journal had nowhere to put them.
 Repeats generated their occurrences on the fly rather than storing them, so a
 series collapses to a single line; occurrences you had actually completed are
 real entries and are kept as history. **The old `bujo.v1` key is never written
-to or cleared** — it stays on the device as the backup, and the summary is
-still readable afterwards from **⋯ → What was migrated**.
+to or cleared** — it stays on the device as the backup.
 
 ## Running it
 
