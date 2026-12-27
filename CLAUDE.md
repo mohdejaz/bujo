@@ -291,7 +291,7 @@ app. A textarea measured while it was `display:none` measured nothing, so
 way open rather than calling `autoGrow` twice and leaving two listeners on one
 field.
 
-**`db.hideWaiting`** is ⋯ → Waiting lines → Hide, the valve `hideLogged` is one shelf
+**`db.hideWaiting`** is ⋯ → Theirs → Hide, the valve `hideLogged` is one shelf
 along: `hiddenWaiting(e)` drops live tasks carrying a `who` from `journalBuckets` and
 `todayBuckets` and from nowhere else. Settled ones stay (the state it names has
 ended), the readings of a claim are untouched (they list lines making a claim, not

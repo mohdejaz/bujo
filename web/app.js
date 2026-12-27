@@ -1534,7 +1534,7 @@ const isTodayPage = () => isLensView() && S.lens === "today";
 
 const isLive = (e) => e.state === "open";
 /* Whether a line is kept off the two pages that list your own work — the
-   Journal and the day — by **⋯ → Waiting lines → Hide**. It is the valve
+   Journal and the day — by **⋯ → Theirs → Hide**. It is the valve
    `hideLogged` is, one shelf along: that one hides what is finished and this
    one hides what is not yours, and both exist because the one thing a page of
    work cannot be is too long to read to the end.
@@ -1560,7 +1560,7 @@ const hiddenWaiting = (e) => db.hideWaiting && isLive(e) && !!e.who;
    that hide lines say it in the same words, because it is the same thing that
    happened to them and the reader should not have to notice it twice. */
 const heldWords = (n) =>
-  `${n === 1 ? "One line is" : n + " lines are"} hidden by ⋯ → Waiting lines. ` +
+  `${n === 1 ? "One line is" : n + " lines are"} hidden by ⋯ → Theirs. ` +
   `${n === 1 ? "It is" : "They are"} on who, under the name of whoever is holding ` +
   `${n === 1 ? "it" : "them"}.`;
 /* What the Journal shows is whatever the page it is reading is written in:
@@ -2627,7 +2627,7 @@ function renderJournal() {
        telling you to write a task on it would be answering a question you did
        not ask with work you do not need. So it says what is there and where
        the switch is.
-       The logged lines want no such sentence, which is the difference between
+       The settled lines want no such sentence, which is the difference between
        the two valves: what they hide is finished, so a page holding nothing
        else really has no work left on it. */
     empty.innerHTML = held
@@ -4880,7 +4880,7 @@ function openMenu() {
     acts.append(
       segRow(
         ICON.eye,
-        "Logged lines",
+        "Settled",
         [
           [false, "Show"],
           [true, "Hide"],
@@ -4907,7 +4907,7 @@ function openMenu() {
     acts.append(
       segRow(
         ICON.who,
-        "Waiting lines",
+        "Theirs",
         [
           [false, "Show"],
           [true, "Hide"],
