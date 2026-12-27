@@ -6588,3 +6588,17 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 try {
   screen.orientation?.lock?.("portrait")?.catch(() => {});
 } catch {}
+
+/* And where neither lands, the .rotate cover reads the shape of the viewport
+   instead — which is a guess, because a phone held sideways is not the only
+   thing that makes a viewport short and wide. The Android keyboard is the
+   other, and a cover that fires on it hides the field you are typing in. So
+   the device's own answer, where it has one, is written on the root for the
+   cover to defer to: absent means no answer rather than a sideways one, which
+   is the only way an older Safari keeps the behaviour it had. */
+function markUpright() {
+  const t = screen.orientation?.type;
+  if (t) document.documentElement.toggleAttribute("data-upright", t.startsWith("portrait"));
+}
+markUpright();
+screen.orientation?.addEventListener?.("change", markUpright);
