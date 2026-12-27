@@ -2418,6 +2418,18 @@ const ICON = {
   /* a clock face with its hands at a quarter past: the interval you are in
      the middle of, and the one thing in this app that does ring */
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7V12l3.2 2"/></svg>',
+  /* A phone with a plus on the glass: this app put on another one. The awake
+     icon is a phone as well and throws its rays off the edges — the two are
+     told apart by what is *on* the screen, which is what each row is about:
+     light on the one, a second copy of the journal on the other. */
+  install: '<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+  /* A box with an arrow coming up out of it: Safari's share button, which is
+     the one press an iPhone hides Add to Home Screen behind and the whole
+     reason the install sheet exists. */
+  share: '<svg viewBox="0 0 24 24"><path d="M12 14.5V3M8.5 6.5L12 3l3.5 3.5"/><path d="M7.5 9.5H5.5A1.5 1.5 0 004 11v8.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V11a1.5 1.5 0 00-1.5-1.5h-2"/></svg>',
+  /* Three dots standing up: Chrome's menu on Android. This app's own ⋯ lies
+     down, so the glyph tells the two menus apart the way the phones do. */
+  kebab: '<svg viewBox="0 0 24 24" stroke-width="3.2"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg>',
   chev: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
 };
 
@@ -4918,6 +4930,10 @@ function openMenu() {
        rule the wake lock follows. */
     if (readEnvelope()) acts.append(actRow(ICON.lock, "Export encrypted", exportSealed));
     acts.append(actRow(ICON.up, "Import journal", importJson));
+    /* Under the two files, because it is the other half of the same question:
+       those are how the journal gets off this phone, this is how the app gets
+       onto the next one. */
+    acts.append(actRow(ICON.install, "Install on a phone", openInstall));
     b.append(acts);
 
     const here = mine();
@@ -4933,6 +4949,124 @@ function openMenu() {
     );
     foot.style.cssText = "margin:18px 0 0;text-align:center";
     b.append(foot);
+  });
+}
+
+/* Where the app lives, written down rather than read off the page. The copy
+   in front of you is not the answer to "where do I get this": a phone on the
+   LAN is holding a dev server that will be gone by the evening, and the
+   address bar is the one thing the installed app has not got. There is one
+   bujo and this is its address, so it is a constant — the one in the deploy
+   workflow is the same fact, and if this ever moves they both move. */
+const SITE = "https://mohdejaz.github.io/bujo/";
+
+/* Where the app is, and how to put it on a phone. A web app has to say both
+   itself: there is no shop to find it in, nobody arrives at it by accident,
+   and the installed copy has no address bar to read the address out of — so
+   the one device the journal is already on is the only one that cannot show
+   you where to get it.
+   The steps are here and not in the README for the same reason. Both phones
+   hide the press: an iPhone keeps Add to Home Screen inside Safari's share
+   sheet and Chrome on an iPhone does not offer it at all, which is an
+   afternoon lost to a browser that looks like the right one. It is a sheet of
+   the menu because nothing in it is journal content — the same shelf the
+   theme and the text size sit on, things that are about the app in front of
+   you rather than what it holds. */
+function openInstall() {
+  openSheet((b) => {
+    b.append(el("div", "s-title", "Install bujo"));
+    b.append(el("div", "s-sub", "Open this address on the other phone, then put it on the Home Screen."));
+
+    /* Printed before anything can be pressed, because reading it out loud is
+       the fallback every other way of sending it falls back to. Selectable,
+       so a phone that will neither share nor copy can still be long-pressed. */
+    const box = el("div", "s-url");
+    box.textContent = SITE;
+    b.append(box);
+
+    const acts = el("div", "s-acts");
+    /* Share where there is a share sheet — the phone you are sending it to is
+       usually in the room, and Messages or AirDrop is one press from here;
+       the clipboard where there is not, which is mostly the desktop. One row
+       either way: two would be asking you to choose between two ways of doing
+       the same thing. */
+    const canShare = !!navigator.share;
+    /* Each way out is the next one's fallback, in order of how little it asks
+       of you: the share sheet, then the clipboard, then your own thumb on the
+       printed address — which is why the address is printed above the row and
+       not behind it. A share sheet you *dismissed* is not a failure and says
+       so by throwing AbortError, so that one alone falls through to nothing. */
+    const copyIt = async () => {
+      try {
+        await navigator.clipboard.writeText(SITE);
+        note("Address copied");
+      } catch {
+        note("Press and hold the address instead");
+      }
+    };
+    acts.append(
+      actRow(canShare ? ICON.share : ICON.copy, canShare ? "Send the address" : "Copy the address", async () => {
+        if (!canShare) return copyIt();
+        try {
+          await navigator.share({ title: "bujo", url: SITE });
+        } catch (err) {
+          if (err && err.name !== "AbortError") copyIt();
+        }
+      })
+    );
+    b.append(acts);
+
+    /* A block per phone, each wearing the mark you actually press on it: the
+       share box on the iPhone, Chrome's upright dots on the Android. The
+       heading carries the icon and the steps stand in the column every row's
+       words stand in, the rule the destination rows keep one sheet along.
+       One press to a bullet, in the order they are made, because this is read
+       with the other phone in your other hand: a paragraph has to be held in
+       your head while you look away from it, and a list says where you got
+       to. It is the one run of bullets in the app that is not a line of the
+       journal, which is why the dot is drawn in the CSS and dimmed rather
+       than being the `•` a task wears. */
+    const how = (icon, name, steps) => {
+      const bl = el("div", "s-block");
+      const h = el("div", "s-block-h", icon);
+      h.append(el("span", null, name));
+      const body = el("div", "s-block-b s-how");
+      const list = el("ul");
+      steps.forEach((t) => {
+        const li = el("li");
+        li.textContent = t;
+        list.append(li);
+      });
+      body.append(list);
+      bl.append(h, body);
+      return bl;
+    };
+
+    b.append(
+      how(ICON.share, "iPhone", [
+        "Open the address in Safari — Chrome on an iPhone has no Add to Home Screen.",
+        "Press the share button in the bar at the foot.",
+        "Scroll that list down to Add to Home Screen.",
+        "Press Add — the icon it leaves behind opens the journal on its own, without Safari around it.",
+      ]),
+      how(ICON.kebab, "Android", [
+        "Open the address in Chrome.",
+        "Press the three dots at the top right.",
+        "Press Install app — or Add to home screen, which is what the same row says on some phones.",
+        "Install, and it gets a window of its own.",
+      ])
+    );
+
+    /* Said here rather than found out later: the thing people expect of an app
+       on two phones is the thing this one deliberately does not do. */
+    b.append(
+      el(
+        "div",
+        "s-sub s-shelf-note",
+        "Every phone keeps its own journal and nothing travels between them — the new one opens empty. " +
+          "Export journal here, Import journal there is the only way across."
+      )
+    );
   });
 }
 

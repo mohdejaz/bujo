@@ -1535,6 +1535,65 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
   padding-bottom: 2px;
 }
 
+/* The address, printed to be read off one screen and typed into another: the
+   size of a field rather than of the prose around it, because it is the one
+   string in this app somebody has to copy by eye, and selectable where every
+   other word in a sheet is not.
+   **One line, always.** A web address has no good place to break, and a
+   `bujo` split across two of them is a word you have to put back together
+   before you can type it — which is the one job this box has. So it never
+   wraps, and the type is the one size in the app the text setting cannot run
+   away with: it grows with the rest up to the point where the whole address
+   stops fitting the screen, and from there the screen decides. That is the
+   same bargain the fixed-pixel furniture makes, made in `min()` so the
+   smaller steps still scale. */
+.s-url {
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: min(1.0625rem, 4.4vw);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  margin-bottom: 14px;
+}
+
+/* A block whose body is a paragraph rather than a control — the steps for one
+   phone. It takes the indent the rows of a destination block take, and for
+   the same reason: the heading keeps the mark and what belongs to it begins
+   in the column every row's words begin in. */
+.s-block-b.s-how {
+  padding-left: calc(1.25rem + 13px);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--dim);
+}
+/* One press to a step, each with its own dot in a gutter of its own — the
+   shape every list in this app has, a mark in a column and the words beside
+   it, so a step that runs to two lines keeps its second line under its first
+   rather than under the dot. The dot is drawn here rather than being a
+   `list-style`, which puts the marker where the browser likes and sizes it
+   off the type: this one is the step's own ink stepped back, because the
+   words are what you read and the dots are only what keeps them apart. */
+.s-how ul { margin: 0; padding: 0; list-style: none; }
+.s-how li { position: relative; padding-left: 15px; }
+.s-how li + li { margin-top: 5px; }
+.s-how li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
 .s-seg {
   display: flex;
   gap: 2px;
