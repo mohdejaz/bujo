@@ -850,6 +850,20 @@ so and a page full of hidden chases still cannot be archived. A page that is
 bare only because of this says which — it tells you how many are hidden rather
 than calling itself empty.
 
+**Text size.** **⋯ → Text size** scales the whole app at once — every type
+size in the stylesheet is a `rem`, so one number moves all of them together and
+nothing is laid out twice. **Seven steps, a tenth apart**, from a little under
+the default to half as big again. The `A` on each column is drawn at the size
+that column sets, so the row reads as a ramp and tells you which end is which;
+no two neighbours look very different, and they are not meant to — the page
+behind the sheet is the real preview, because it redraws the moment you press.
+
+The ladder was five steps with an eighth between the upper rungs, which left
+nothing between *not quite big enough* and *too big*. A size that is not one of
+the seven — from a journal written against that older ladder — is pulled to the
+nearest step on the way in, rounding up where it falls between two, so the
+control always lights the size the app is actually drawn at.
+
 **Keeping the screen awake.** **⋯ → Screen → Stay on** holds the display lit
 while bujo is open and in front of you — for the afternoon you are working off
 the page rather than at it. It is **off by default**, and meant to be turned

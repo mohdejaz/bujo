@@ -552,7 +552,13 @@ cached one. Pushes to `main` touching `web/` deploy to GitHub Pages automaticall
   ellipsis instead. The row has room for three and no more: a fourth tab once cost the
   tab icons their `rem` sizing, and moving Today off the strip and onto the date is
   what bought it back. Anything new up there takes the width from the notebook's name.
-- Every type size is `rem` so the text-size setting scales the whole app at once; every
+- Every type size is `rem` so the text-size setting scales the whole app at once.
+  `TEXT_STEPS` is the ladder — seven, a tenth apart — and it sits above `normalise`
+  rather than beside the menu that draws it, because `normalise` reads it from the
+  top-level load (the `madeDay` reason). `snapText` pulls any other value onto it on
+  the way in, rounding up on a tie, so the control can never be dark while the app is
+  drawn at a size nobody chose; the previews are worked out from the step, so the row
+  cannot drift from the ladder. Every
   colour is a token on `:root` redefined in one dark-mode block. Two things are fixed
   pixels, both furniture rather than type: `.icon-btn svg`, because the menu button is,
   and `.sep-fold svg`, the chevron on every fold heading, which stands in the 14px of

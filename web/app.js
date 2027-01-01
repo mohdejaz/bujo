@@ -1177,6 +1177,39 @@ function linkThread(entries) {
   });
 }
 
+/* The steps the whole app is scaled by: every type size in the stylesheet is
+   `rem`, so this one number moves all of them at once. A tenth at a time, and
+   seven of them, which is the shape of the complaint that set it — the ladder
+   was five, with an eighth between the upper rungs, and it had nothing between
+   "not quite big enough" and "too big". A ladder you cannot land on is a
+   setting you stop using. Seven is as many as the row can hold and still give
+   each one a thumb at a phone's width; an eighth would be the fourth tab
+   again.
+   It sits here rather than beside the menu that draws it because `normalise`
+   reads it, and `normalise` runs from the top-level load — a `const` further
+   down the file is not in scope yet when it does. The same reason `madeDay` is
+   a declaration. */
+const TEXT_STEPS = [0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5];
+/* A size that is not one of the steps is pulled to the nearest on the way in.
+   The setting and the control have to agree: the number is what the app is
+   drawn at, and a ladder with nothing lit on it is the app saying it is at a
+   size you never chose. It goes *up* on a tie, because the ladder it replaces
+   had a 1.15 that falls exactly between two of these — and of the two
+   directions, only rounding down can take a word off a row. "Exactly between"
+   is never exact in binary, though: 1.15 sits a hair nearer 1.1 than 1.2, so
+   the two distances are compared with a tolerance rather than for equality,
+   or the tie the rule is written for would never be reached. */
+const SNAP_EPS = 1e-9;
+const snapText = (n) => {
+  let best = TEXT_STEPS[0];
+  for (const v of TEXT_STEPS) {
+    const d = Math.abs(v - n);
+    const b = Math.abs(best - n);
+    if (d < b - SNAP_EPS || (Math.abs(d - b) <= SNAP_EPS && v > best)) best = v;
+  }
+  return best;
+};
+
 function normalise(raw) {
   withBooks(raw);
   withPages(raw);
@@ -1186,7 +1219,7 @@ function normalise(raw) {
   linkThread(raw.entries);
   raw.v = 2;
   if (!["auto", "light", "dark"].includes(raw.theme)) raw.theme = "auto";
-  if (!Number.isFinite(raw.text)) raw.text = 1;
+  raw.text = snapText(Number.isFinite(raw.text) ? raw.text : 1);
   raw.hideLogged = !!raw.hideLogged;
   raw.hideWaiting = !!raw.hideWaiting;
   raw.awake = !!raw.awake;
@@ -4616,8 +4649,6 @@ function openDayTask() {
 
 /* ── the menu ──────────────────────────────────────────────────────── */
 
-const TEXT_STEPS = [0.9, 1, 1.15, 1.3, 1.5];
-
 function segRow(icon, label, options, current, pick, wide = false) {
   const row = el("div", wide ? "s-block" : "s-act");
   const h = wide ? el("div", "s-block-h", icon) : null;
@@ -4666,11 +4697,20 @@ function openMenu() {
       )
     );
 
+    /* Wide, for the Timer's reason one row down, and the `A` on each column
+       is drawn at the size that column sets — the ramp is the control saying
+       what it does. The px are worked out from the step rather than listed
+       beside it, so the previews can never come to disagree with the ladder:
+       change TEXT_STEPS and the row redraws itself. With seven rungs a tenth
+       apart no two neighbours look very different, and they are not meant to —
+       the page behind the sheet is the real preview, because every size in the
+       app is a rem and the whole of it moves the moment you press. What the
+       ramp is for is telling you which end is which. */
     acts.append(
       segRow(
         ICON.text,
         "Text size",
-        TEXT_STEPS.map((v, i) => [v, "A", `font-size:${[12, 14, 16, 18, 21][i]}px`]),
+        TEXT_STEPS.map((v) => [v, "A", `font-size:${Math.round(v * 14)}px`]),
         db.text || 1,
         (v) => {
           db.text = v;
