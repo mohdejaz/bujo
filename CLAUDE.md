@@ -58,22 +58,25 @@ Syntax check: `node --check web/app.js`.
 
 **One array, three filters.** The whole journal is a flat `entries` array in
 `localStorage` under `bujo.v2`. What is on screen is decided by, in order: the notebook
-(`db.book`), then the *type* of an entry (`event` → Calendar; `task`, `note` and
-`question` → Journal), then — on the Journal only — the page of that notebook
+(`db.book`), then the *type* of an entry (`event` → Calendar; `task`, `note`,
+`observation` and `transaction` → Journal), then — on the Journal only — the page of
+that notebook
 (`db.page`), which also settles which of those types it is showing. A page carries
 `kind`: absent for the page of work that holds tasks, `"notes"` for a page of notes,
-`"qa"` for a page of q&a, `"profile"` for a page about one person, `"iou"` for a page
-of what is owed — `isWorkPage` / `isNotesPage` / `isQuestionPage` / `isProfilePage` /
+`"profile"` for a page about one person, `"iou"` for a page
+of what is owed — `isWorkPage` / `isNotesPage` / `isProfilePage` /
 `isIouPage`, with `typeOn` mapping a page to the
 one type it is written in. That mapping is one-to-one in both directions (`kindFor` is
-the inverse), which is why a fourth kind of page needed a fourth type of line
-(`observation`) rather than reusing `note`, and a fifth needed `transaction`:
+the inverse), which is why a third kind of page needed a third type of line
+(`observation`) rather than reusing `note`, and a fourth needed `transaction`:
 `linkPages` tells an orphan where it belongs by its type alone.
 
-**`isWorkPage` is the one to reach for**, not `!isQuestionPage`. Most rules here care
+**`isWorkPage` is the one to reach for**, never a `!isSomeOtherKindPage`. Most rules
+here care
 only whether a page can hold a *task* — the default page, the last page a notebook
-cannot lose, where a stray line falls back — and asking "not a page of questions" let a
-page of notes through every one of them. That was a real bug, caught by a test. Nothing else filters anything, and **no filter ever rewrites an entry**.
+cannot lose, where a stray line falls back — and asking it the other way round, one
+kind at a time, let every kind it did not name through each of them. That was a real
+bug, caught by a test. Nothing else filters anything, and **no filter ever rewrites an entry**.
 That is why a notebook can be archived without touching what it holds.
 
 `openPurge` is the one deliberate exception and not a filter at all: *Clear
@@ -95,25 +98,33 @@ controls — so page handling lives in one view rather than being spread across 
 strip and a sheet. That filter is on the *page list* only: `db.pages` keeps its order,
 the default keeps its place, and no entry is touched. It initialises from `curPage()`
 so the Index never opens hiding the page you came from. A page's kind is settled when it
-is named and can only change while the page is empty: the three kinds are read by
+is named and can only change while the page is empty: the four kinds are read by
 different renders, so switching a page that holds lines would not move them, it would
 hide them.
 
-A question's `answer` is its own field and absent means unanswered, so that state is
-derived rather than stored and nothing can drift from the words. It prints under the
-question in the same type — the pair is one line of the notebook, not a line and a
-footnote — and a question row carries no bullet at all, because every line on that page
-is one; its mark survives only where the kinds mix, in the Index and in Search, so
-`.row + .row:not(:has(.bul))` is what pulls the divider inset back. A question carries
-no `notes`: any that arrive are folded into the answer by `adopt`. A note is the mirror,
-carrying `notes` and never an `answer`, folded the other way. `linkPages` then carries
+**There was a fifth kind of page, `"qa"`, and it is gone.** It held questions, each
+carrying its own `answer` under the words; it went because it was not used — a question
+worth keeping the answer to is a note. The feature is **migrated and never refused**,
+in the funnel rather than once on a flag, because the other phone's cached build can
+still write one: `withPages` reads a `"qa"` page as `"notes"`, and `adopt` names
+`question` → `note` *before* `TYPES` is asked (an unrecognised type becomes a task,
+which would have carried off neither the answer nor the page) and folds the `answer`
+into the words with a blank line between, which is the fold it already did for a note's
+stray `notes`. `answer` then dies with `goal`, `tag` and `backlog` in the retired-field
+block, which is the one place a **known** field is dropped rather than kept by the
+unknown-keys rule. Do not bring the kind back and do not leave either half of the
+migration out: a page read as notes whose lines are still questions shows an empty
+page. A note carries
+no `notes` and an observation none either: any that arrive are folded into the words by
+`adopt`. `linkPages` then carries
 any line to the **default** live page of its own kind in its notebook — never an
 archived one, which is the page you cannot turn to — falling back to a task on
 the default page of work when there is none.
 
 A page is also archived from there — `archived` is the notebook's own filter one level
 down, gated by `canArchive` on there being no open task left (`openWorkOn`), which is
-why a page of notes or of q&a is always free to go, its own default included. `livePages` is what every reader but the
+why every other kind of page is always free to go, a page of notes' own default
+included. `livePages` is what every reader but the
 Index's own archive fold means by "the pages of this notebook". Groups are read there and nowhere else, and they are
 a *name a page carries*, not a record: `groupsIn` derives them from `db.pages`, so there
 is no fourth array, no invariant to keep and nothing to orphan when a page or a notebook
@@ -124,10 +135,10 @@ A **page about a person** and a **page of what is owed** are the kinds with no d
 (`hasDefault`): nothing resolves to either by absence, so `openPage` keeps them out of
 the role rather than letting `defPage`'s first-of-its-kind fallback name one. A profile's lines are read under the day each was written
 (`madeDay`, off `created` — a day nobody sets and nothing can contradict), newest day
-first, and like a question an observation is never owed on a day, never reaches Today
+first, and like a note an observation is never owed on a day, never reaches Today
 and has no done to flip. `madeDay` is a function declaration rather than a const
-because `adopt` calls it from the top-level `load()`, above where it sits in the file. `PROSE`/`isProse` is the set of kinds written in prose — note,
-question, observation — which is what the four rules that used to list two of them now
+because `adopt` calls it from the top-level `load()`, above where it sits in the file. `PROSE`/`isProse` is the set of kinds written in prose — note and
+observation — which is what the four rules that used to list both of them now
 ask; `FINISHED`/`canFinish` is the other half of that question, the two kinds with a
 done to flip (task, event).
 
@@ -160,25 +171,25 @@ many pages as it is given.
 Where `def` and `archived` collide the kinds part company, and the reason is which of
 them absence points at. A page of **work** carrying `def` never keeps `archived` —
 dropping `def` instead would leave every page-less task pointing at a page nobody can
-turn to. A page of **notes** or **q&a** is the other way round: the archive wins and the
+turn to. A page of **notes** is the other way round: the archive wins and the
 page stops being the default, because nothing resolves to it by absence and a new note
 landing out of sight is the worse outcome. That is also why `canArchive` blocks only the
-work default — gating all three would strand a notebook holding exactly one page of
+work default — gating both would strand a notebook holding exactly one page of
 notes, default by having no rival and so unputtable-away for ever. `archivePage` deletes
 `def` itself as well as `withPages` doing it on load, so the answer does not depend on
 whether the journal has been reloaded since.
 
-`setDefaultPage` is the only thing that moves any of the three. For the work it writes
+`setDefaultPage` is the only thing that moves either of the two. For the work it writes
 every page-less task in that notebook down on the page it was already on before it flips
 the flag: absence means the default, so moving it without that would quietly empty one
-page into another. For the other two it moves nothing at all, because a note and a
-question always name their page — all that changes is where the next one lands.
+page into another. For the notes it moves nothing at all, because a note always names
+its page — all that changes is where the next one lands.
 
 **Today** is the other, and the sharper one: it is the only page that filters by *when*
 rather than by where, so it reads straight past all three filters above — every
 notebook (bar archived ones) and every page, tasks and events alike — never a
-question, which carries no deadline and whose star is a lift rather than a claim on a
-day, because nothing on a page of questions is owed on one. (`star` is the one
+note, which carries no deadline and whose star is a lift rather than a claim on a
+day, because nothing on a page of notes is owed on one. (`star` is the one
 reading that does take it, and the rest of that paragraph says why.) That is also why it
 has no tab: the tab strip switches between pages *of the notebook*, and Today belongs
 to none, so it is reached by tapping the date in the header instead — the one other
