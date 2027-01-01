@@ -8,12 +8,10 @@ may carry a due date and a day to be reminded on; events have a date and live
 on the **Calendar**; the
 **Index** lists the pages of the notebook and turns to any of them. A page of
 the notebook can also be a **page of notes**, for the things you want to keep
-rather than do, a **page of q&a**, where you write what you want to know and
-the answer goes on the same line when you have it, a **page about one
-person**, where what you have noticed about them is filed under the day you
-noticed it, or a **page of IOU**, where the amounts that have passed between
-you and someone add up to what is owed. Switching between the four is the only
-navigation there is.
+rather than do, a **page about one person**, where what you have noticed about
+them is filed under the day you noticed it, or a **page of IOU**, where the
+amounts that have passed between you and someone add up to what is owed.
+Switching between the four is the only navigation there is.
 
 No build step, no dependencies, no account. The journal lives in
 `localStorage` on the device.
@@ -31,7 +29,6 @@ at night. The screenshots are taken from a seeded journal, not a real one.
   •  a task        something to do, whenever — or by a day
   ○  an event      something that happens, on a day
   –  a note        something to keep, on a page of notes
-  ?  a question    something you want to know; the answer reads under it
   ▪  an observation something you noticed about someone, on their own page
   ±  an amount     something that changed hands, on a page of IOU
   ×  done
@@ -40,14 +37,10 @@ at night. The screenshots are taken from a seeded journal, not a real one.
 
 Every row starts with the same one-rem column holding that mark, so the words
 line up down the whole page whichever list you are reading, and the mark is
-always a thumb away. A page of q&a is the exception and drops the column
-altogether — every line on it is a question, so a column of identical marks
-would say nothing, and the `?` at the end of the words has already said it. Its
-mark is for where the kinds mix: beside a page's name in the Index, and against
-the other three in a search. A task struck out keeps its `•`, dimmed and ruled
-through: that is a line you decided against, not a state of the work.
+always a thumb away. A task struck out keeps its `•`, dimmed and ruled through:
+that is a line you decided against, not a state of the work.
 
-Six kinds of line, and the page you are on decides which you are writing. A
+Five kinds of line, and the page you are on decides which you are writing. A
 **task** goes on a page of work in the Journal, newest first, until you drag it
 somewhere else or give it a day it is wanted by. The row prints only its words,
 that day if it has one, and the day a reminder brings it back on if it is still
@@ -59,29 +52,20 @@ always carries a date, and that is what makes it an event; it goes on the
 Calendar. A date and no clock — an event is placed on a day, and the day
 heading it sits under says which.
 
-Four more kinds of line are not about doing anything at all. A **note** is
-something you wrote down to keep — a number, a name, what somebody said — and
-it lives on a **page of notes**, and its words are the whole of it: there is no
-second box underneath, for the same reason a question has none.
+Three more kinds of line are not about doing anything at all. A **note** is
+something you wrote down to keep — a number, a name, what somebody said, where
+the water shut-off is — and it lives on a **page of notes**. Its words are the
+whole of it: there is no second box underneath, because what a note has to say
+it says in the words. They wrap in full rather than being cut off with an
+ellipsis, and they keep the line breaks you typed, so a note can be a fact and
+the thing behind the fact on two lines of one entry.
 
-A **question** is the other: where the water shut-off is, what the wifi is,
-which day the bins go out. It lives on a **page of q&a**, and it carries its
-own **answer** — so the row prints the question
-with the answer directly beneath it, in the same type, because the two are one
-line of the notebook rather than a line and a footnote. Only the ink steps back
-a shade, which is enough to let the questions lead the scan. The question is
-prefixed `q:` and the answer `a:`, and both wrap in full, as do the lines of a
-page of notes, rather than being cut off with an ellipsis. Nothing can pull
-the pair apart: they are one entry, and an unanswered question is simply a line
-on its own with nothing under it yet. Nothing is stored for being answered:
-having an answer *is* being answered.
+A note carries no deadline and never reaches Today, because nothing on a page
+of notes is owed on a day. It is also a line with no `×`: a note is struck out
+when it stops being worth keeping and deleted when it was never worth writing,
+and there is no third thing it could have been carried out.
 
-A question carries no deadline and never reaches Today, because nothing on it
-is owed on a day. It is also the one line with no `×`: a question is struck out
-when it stops being worth asking and deleted when it was never worth writing,
-and answering one is filling it in rather than finishing it.
-
-A **page about one person** is the third. Its name is their name, and the lines
+A **page about one person** is the second. Its name is their name, and the lines
 on it are what you have noticed — what they said, what they are up to, what
 they are worried about. It is a page of the notebook and not an address book:
 there is no field on it for anything, nothing on it is a contact detail, and
@@ -95,7 +79,7 @@ is read backwards from what they are doing now. You never set that day: it is
 when the line arrived.
 
 Nothing about a person is owed on a day, so an observation carries no deadline
-and never reaches Today, exactly as a question does not. It is struck out when
+and never reaches Today, exactly as a note does not. It is struck out when
 it stops being worth remembering and deleted when it was never worth writing.
 A thing you have to *do* about someone is a task and belongs on a page of work
 — their page holds what you noticed, not what you owe them.
@@ -103,7 +87,7 @@ A thing you have to *do* about someone is a task and belongs on a page of work
 A page about someone has no default. Nothing ever lands on one by absence: an
 observation is written on that person's page or not at all.
 
-A **page of IOU** is the fourth of them, and the only page in the journal that
+A **page of IOU** is the third of them, and the only page in the journal that
 counts rather than lists. Its name is whoever the money is between — one page
 to a person, and as many pages as you want — and every line on it is an
 **amount that changed hands**: what it was for, the day it happened, and how
@@ -142,16 +126,9 @@ owed between two people who both know what they are counting in. Figures are
 kept to two decimal places and added in whole hundredths, so what the page
 shows is what the page adds up to.
 
-A note and a question are close enough that choosing between them is about how
-you will read it back. A note says what it is; a question says what you were looking for when
-you come back needing it. *Bin night is Wednesday* and *Bin night? —
-Wednesday* hold the same fact, and the second is the one you scan for. Notes
-when the page is a list; q&a when the page is something you consult.
-
 A task is something to do whenever, or by a day; an event is something that
-happens on a day; a note is something you keep; a question is something you
-want to know; an observation is something you noticed about a person; an
-amount is something that changed hands. A line never moves
+happens on a day; a note is something you keep; an observation is something you
+noticed about a person; an amount is something that changed hands. A line never moves
 between the pages — changing what kind of thing it is would be writing a
 different line — though the Journal does *show* you today's events, at the top,
 where they are hard to miss.
@@ -171,20 +148,18 @@ it — so the detail behind a thing lives with the thing rather than floating
 loose. A line that holds notes is marked `≡`; the notes themselves never appear
 in the list, because a line of work stays one line.
 
-The two prose kinds carry none, and for the same reason both ways round. What a
-question has to say under itself *is* the answer, and a box below that would
-only ever have held a note about the answer. A note's words *are* what you kept,
-and a box below them a note about a note. Either way it is the same thought,
-written somewhere the row cannot print it — so a note's sheet and a question's
-are the words and nothing under them but the answer, and neither ever carries
-the `≡`. A note written on an older build arrives with its notes folded into its
-words, a blank line between, so nothing that was written is lost.
+The two prose kinds carry none. A note's words *are* what you kept, and a box
+below them would be a note about a note — the same thought, written somewhere
+the row cannot print it. So a note's sheet and an observation's are the words
+and nothing under them, and neither ever carries the `≡`. A note written on an
+older build arrives with its notes folded into its words, a blank line between,
+so nothing that was written is lost.
 
 ## Using it
 
 **Writing.** Type at the bottom and press return. Almost nothing to pick:
-a page of work writes a task, a page of notes writes a note, a page of q&a
-writes a question, a page about someone writes an observation, and the Calendar
+a page of work writes a task, a page of notes writes a note, a page about
+someone writes an observation, and the Calendar
 writes an event and asks for the day it falls on, because an event without one
 is not an event. A **page of IOU** asks the same way: the composer grows a row
 there for how much and which way, since the page can say the line is an amount
@@ -236,10 +211,9 @@ front of you, and **a name** says whose hands it is in. Write the line on its
 page, then say which of those it is.
 
 **Gestures.** Tap a line's mark to complete it or, on one already finished,
-to reopen it. Tap the text to open everything else — on a question with no
-answer yet that opens straight onto the answer, keyboard up, since it is the
-one thing the line is waiting for. Swipe a row **right** to finish it — only a task and an event have a finish,
-so a note, a question, an observation or an amount does not travel that way at
+to reopen it. Tap the text to open everything else. Swipe a row **right** to
+finish it — only a task and an event have a finish, so a note, an observation
+or an amount does not travel that way at
 all. Swipe it **left** a short way and it stops against a tray of two
 actions; carry the swipe **all the way left** and it goes straight past them
 and strikes the line out — which is the tray's own first button, so the swipe
@@ -248,8 +222,8 @@ bullet and the right swipe already make for finishing. A row with a tray open
 is shut by tapping it, or by touching any other row — only one is ever open.
 
 **The tray.** Under the right edge of every line you can still act on — the
-Journal's live work, Today's wanted lines, the questions on a page of
-questions and the amounts on a page of IOU — in the order you reach for them:
+Journal's live work, Today's wanted lines, the notes on a page of notes and the
+amounts on a page of IOU — in the order you reach for them:
 
 ```
   ⊘  strike out      ⧉  duplicate
@@ -453,7 +427,7 @@ is about nobody's day.
   head of it. The dates read in orange, as they do on the day.
 - **Star** is everything you have starred and not finished — and it is the
   one page that reads the star as itself rather than as a lift above the lines
-  beside it, so a starred **note** or question is here beside the tasks. An
+  beside it, so a starred **note** is here beside the tasks. An
   amount is not: a figure is only true inside the running sum it was read in.
 - **Who** is every open task you are waiting on somebody for, under their
   name, soonest deadline first within each. This is the follow-up round: you
@@ -570,8 +544,8 @@ striking it there and here are the same act. Nothing on today, nothing shown.
 
 **The Index.** The first tab is the notebook's contents, and the only place
 pages are handled: every page of the notebook in order — of one kind at a time, see the segment below — each led by
-the mark its lines are written in, a dot for a page of work and a `?` for a
-page of q&a, and each with what is still open on it, nothing at all beside a page
+the mark its lines are written in, a dot for a page of work and a dash for a
+page of notes, and each with what is still open on it, nothing at all beside a page
 with none. A page of IOU prints its **balance** there instead, because where
 you stand is what is still open on a page like that; a page settled back to
 nothing prints nothing, like a page with no work left. Tap a page to turn to it — you land on the Journal, reading that
@@ -590,18 +564,18 @@ turning to it, because that is where *Restore* is and it is the only thing left
 to do with it.
 
 Above that field the Index grows a row the other pages do not have: **tasks**,
-**notes**, **q&a**, **people** or **iou**. It says which kind of page the Index
+**notes**, **people** or **iou**. It says which kind of page the Index
 is about — both the pages it lists and the kind the field below will make,
 because those are the same statement. You are working with the pages of work,
-or the notes, or the q&a, or the people, or what is owed; a list that showed
+or the notes, or the people, or what is owed; a list that showed
 one kind while the field made another would be two controls disagreeing within
 a thumb's reach.
 
-So the Index shows **one kind at a time**. The five are read by different
+So the Index shows **one kind at a time**. The four are read by different
 lists and written in different lines, and the kind is the only thing about a
-page that cannot be halfway — a list holding all of them had to be read five
-times, once down the dots, once down the dashes, once down the question marks,
-once down the squares and once down the signs. Nothing moves: this narrows the reading
+page that cannot be halfway — a list holding all of them had to be read four
+times, once down the dots, once down the dashes, once down the squares and
+once down the signs. Nothing moves: this narrows the reading
 of the page list and nothing else, the order is untouched, the default keeps
 its place, and a page you cannot see is one tap of the segment away. Groups
 narrow with it — a group whose every page is the other kind has no heading to
@@ -636,8 +610,8 @@ Done is the exception: a star is about what to do next, so once a line is
 finished it sorts by the day it was finished and nothing else. On a task it
 does one thing more: it puts the line on **Today**, from whichever page it
 lives on — what *what to do next* means on the one page that is only about now.
-On a note, a question, an observation or an amount it is the lift alone, since
-none of those is ever owed on a day.
+On a note, an observation or an amount it is the lift alone, since none of
+those is ever owed on a day.
 
 **Notebooks.** Several journals in one app — work, private — with one open at a
 time, named in the header. A notebook is a *filter*, not a container:
@@ -677,53 +651,61 @@ which is exactly the number the Index already prints beside the page: **a page
 with no number beside it can be archived** — and a page of IOU, which prints a
 balance rather than a count, can always go. Press it with work still open and
 it tells you how much, rather than hiding the row and leaving you to guess the
-rule. A page of notes, of q&a, about a person or of IOU has no work on it at all, so
-any of them can always go — an unanswered question is not an unfinished job, and waiting for
-every line to be struck would be waiting for the page to have nothing left to
-say rather than nothing left to do.
+rule. A page of notes, about a person or of IOU has no work on it at all, so
+any of them can always go — a note you have not struck off is not an unfinished
+job, and waiting for every line to be struck would be waiting for the page to
+have nothing left to say rather than nothing left to do.
 
 The **default page of work** can never be archived, for the reason it can never
 be deleted while it is the last of the work: a line that names no page lives
-there, so it has to stay somewhere you can read it. The default notes and q&a
-pages are free to go like any other page of their kind — nothing resolves to
-them by absence, so putting one away simply hands the role to the next page of
+there, so it has to stay somewhere you can read it. The default notes page is
+free to go like any other page of its kind — nothing resolves to it by absence,
+so putting it away simply hands the role to the next page of
 that kind, and the alternative would strand a notebook holding exactly one page
 of notes, which is the default by having no rival and could then never be put
 away at all. An archived page is also
 the one page you cannot turn to, and its lines drop out of **Today** and out of
 the move-a-line rows — putting a page away means putting it away.
 
-**Five kinds of page.** A page holds tasks, or notes, or questions, or one
-person, or what is owed between you and one person — never two of them, because
+**Four kinds of page.** A page holds tasks, or notes, or one person, or what is
+owed between you and one person — never two of them, because
 the field at the foot asks nothing, and a page holding more than one kind would
 have to start asking. A page says which it is when you name it, and can still
-change its mind **while it is empty**: the five are read by different lists and
+change its mind **while it is empty**: the four are read by different lists and
 written in different lines, so turning a page that already holds something into
 another kind would not move anything, it would simply stop showing it. Past
-that, the way to another kind is a new page. Three of the five have a default
+that, the way to another kind is a new page. Two of the four have a default
 page of their own, for the reason below.
+
+There was a fifth — a **page of q&a**, where you wrote what you wanted to know
+and the answer went on the same line when you had it. It is gone, because it
+was not used: a question worth keeping the answer to turned out to be a note,
+written the way every other note on the page was. A journal that holds one is
+**migrated, never refused**: the page becomes a page of notes and every question
+on it becomes a note, with its answer folded under the words, a blank line
+between. Nothing is dropped and nothing is left somewhere it cannot be read.
 
 **Pages.** Inside a notebook, as many pages as you want — the tabs down the
 edge of a paper one. The **Index** is where they live: turn to one, rename or
 delete it with the pencil, name a new one in the field at the foot.
 
 **The default page, one per kind — but not for people or IOU.** Every notebook
-has a **default page of work**, and a **default page of notes** and **of q&a**
-once it has pages of those kinds. A page about a person and a page of IOU have
+has a **default page of work**, and a **default page of notes** once it has a
+page of that kind. A page about a person and a page of IOU have
 none, because nothing ever lands on either by absence: an observation is
 written on that person's page or not at all, an amount on the page of the
 person it passed between. Each is where a line of that kind lands when nothing else says
 where to put it: a line moved in from another notebook, and — for the work — where the notebook opens and where a line that
 names no page at all lives. The first page of a
 kind holds the role until you move it: *Make … the default* on any page's
-sheet, where the heading says which kind you are setting. The three do not
-compete; a notebook carries all three at once.
+sheet, where the heading says which kind you are setting. The two do not
+compete; a notebook carries both at once.
 
 Moving the default page of work does not move a single line: every line that
 had no page of its own is written down on the page it was already on first, so
 what changes is which page the silence means, not where anything sits. Moving
-the notes or q&a default moves nothing by construction, because a note and a
-question always name their page — all that changes is where the next one
+the notes default moves nothing by construction, because a note always names
+its page — all that changes is where the next one
 lands, which is the whole of what the default is for there. Any page can be
 deleted, a default included — the first page of the same kind left takes the
 role, and the lines go
@@ -732,7 +714,7 @@ be without is its last page of work: a line that names no page lives there, and
 that line is always a task, so there has to be somewhere it can be read. A page
 of notes can always go.
 
-A page of notes or of q&a is reached and read exactly like any other: it is a page of
+A page of notes is reached and read exactly like any other: it is a page of
 the notebook, it sits in the Index among the rest, it can go under a group, and
 a notebook can hold as many of them as it likes — so long as one page of work
 remains. Pages split the **Journal** and nothing else, and the Journal says which page it is reading: the name sits at the end of the date, under a ribbon, so the
@@ -803,7 +785,7 @@ something that has gone. *Clear settled lines* takes the finished half of a
 thread along with everything else settled; the follow-up stays, as an ordinary
 task with nothing behind it, which is all it ever was.
 
-A note, a question, an observation and an amount have no such field: none of
+A note, an observation and an amount have no such field: none of
 them is work, so nothing comes after one. What you have to *do* about any of
 them is a task, written where tasks are written.
 
@@ -963,8 +945,7 @@ journal there is a second row, **Export encrypted**, which writes the sealed
     { "id": "k3f9a2", "type": "event", "text": "Flight to Dubai",
       "date": "2026-11-02", "state": "open", "star": false,
       "created": 1756000000001 },
-    { "id": "k3f9a3", "type": "note", "text": "What's the wifi?",
-      "answer": "glasshouse-4417",
+    { "id": "k3f9a3", "type": "note", "text": "The wifi\n\nglasshouse-4417",
       "page": "p3", "state": "open", "star": false,
       "created": 1756000000002 },
     { "id": "k3f9a4", "type": "transaction", "text": "Dinner, my card",
@@ -988,9 +969,16 @@ other's absence says which this is; a held one is never dropped on the way in,
 however long it has been sitting.
 
 `state` is `open`, `done` or `dropped`. `type` is `task`, `event`, `note`,
-`question`, `observation` or `transaction` — nothing else, and only a `task`
-and an `event` are ever `done`: a file that says any of the other four is has
+`observation` or `transaction` — nothing else, and only a `task`
+and an `event` are ever `done`: a file that says any of the other three is has
 the line put back on its page, which is the only state it can be read in.
+
+A sixth, `question`, is retired and **arrives as a `note`**: it was a note with
+its answer under it all along. Its `answer` is folded into the line's words,
+with a blank line between, and the field itself is dropped — an unrecognised
+type becomes a task, which is the one kind that would have carried neither the
+words under it nor the page it was written on, so the rename is named rather
+than left to fall through.
 
 `amount` is what changed hands, on a `transaction` and nothing else: a number
 signed `+` or `−`, kept to two decimal places, and **absent when there is none
@@ -998,16 +986,11 @@ yet** — a line someone wrote the words of and not the figure counts nought
 towards the balance until it has one. Balances are added in whole hundredths,
 so a column of them cannot drift away from what the rows say.
 
-`answer` is the answer to the question a line asks, on a `note` and nothing
-else. Absent means unanswered, which is the whole of how that state is kept —
-there is no flag to set and nothing that can fall out of step with the words,
-because having an answer *is* being answered.
-
-A `question` never carries `notes` — what it has to say under its words *is*
-the answer. Any that arrive are **carried into the answer** rather than thrown
-away, an answer already written winning. A `note` is the mirror and never
-carries an `answer`; one that arrives becomes its notes. Either way nothing is
-lost and nothing is left in a field its own kind of line cannot show. `date` appears on events and on amounts, and there is no time of day on
+A `note` and an `observation` never carry `notes` — what either has to say
+under its words *is* the words. Any that arrive, and any `answer` from the
+build where a question was its own kind of line, are **folded into the words**
+with a blank line between rather than thrown away. Nothing is lost and nothing
+is left in a field its own kind of line cannot show. `date` appears on events and on amounts, and there is no time of day on
 either. On an event it is the day it falls on and is always there. On a
 `transaction` it is the day the amount changed hands and is **absent when that
 is the day the line was written** — which it is for nearly every amount, and
@@ -1016,7 +999,7 @@ nothing to migrate. A file that spells the written day out has it dropped on
 the way in: absence has one meaning here, and writing it down would be writing
 the default.
 `due` is a deadline rather than a day something falls on: optional on a task,
-absent when it has none, and never on a question, a note, an observation or an
+absent when it has none, and never on a note, an observation or an
 amount — nothing on any of those pages is owed on a day. `star` is one of the
 four things Today reads, `due` another, `today` the third and `wake` the
 fourth: on a task the
@@ -1071,27 +1054,29 @@ nowhere in the file: they are read off the lines, so there is no day to go
 stale when the last line settled on one is reopened or deleted. `book` is absent for the first
 notebook, which is how a journal written before notebooks existed needed no
 migration; `page` is the same trick one level down — it appears on tasks and
-questions, never on events, and is absent for its notebook's **default page of
+notes, never on events, and is absent for its notebook's **default page of
 work**, whichever page that currently is — a page says it is the default by
 carrying `def`, and absent on all of them means the first live page of its
 kind, so a journal written before the default could be moved reads back
-unchanged. A note and a question are always written down explicitly, even on
-their own default page: absence has one meaning in the file and it is the page
+unchanged. A note is always written down explicitly, even on
+its own default page: absence has one meaning in the file and it is the page
 of work, so a build that has not updated yet still reads every file the same
-way. The three defaults are alike in where a new line lands and unalike in what
+way. The two defaults are alike in where a new line lands and unalike in what
 reaches the disk, which is the right place for them to differ.
 
 `kind` is the field that says which a page is: absent on a page of work, which
 is what a page has always been and so what it still means to say nothing, then
-`"notes"` on a page of notes, `"qa"` on a page of q&a, `"profile"` on a page
-about one person and `"iou"` on a page of what is owed.
+`"notes"` on a page of notes, `"profile"` on a page about one person and
+`"iou"` on a page of what is owed. A retired fifth, `"qa"`, **arrives as
+`"notes"`** — the other phone's cached build can still write one, so the
+rename happens every time the file is read rather than once, on a flag.
 `archived` is the notebook's own flag one level
 down and the same kind of filter: absent on a page you are working with, `true`
 on one you have put away — never on the default page of work. A page of any
 kind can carry `def`, one to a kind to a notebook, and a file claiming two of a
-kind has the first honoured and the rest dropped. Where the two flags collide the work and the other two part company:
+kind has the first honoured and the rest dropped. Where the two flags collide the work and the rest part company:
 on a page of work `def` wins and the archive is dropped, because page-less
-tasks must stay readable; on a page of notes or q&a the archive wins and the
+tasks must stay readable; on a page of notes the archive wins and the
 page stops being the default, because nothing resolves to it by absence and a
 new note landing somewhere you cannot turn to would be far worse. Every
 notebook is guaranteed a live page of work: one whose pages are all notes, or

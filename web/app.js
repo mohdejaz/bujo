@@ -26,9 +26,9 @@
  *   notes = long-form scratch hung off a task or an event, absent when
  *           empty — the questions and the detail behind a line. Never
  *           rendered in the list — a line stays one line — only marked with a
- *           glyph. Neither prose kind carries one: a note's words and a
- *           question's answer are already the place the detail goes, so a box
- *           under them held a note about a note.
+ *           glyph. No prose kind carries one: a note's own words are already
+ *           the place the detail goes, so a box under them held a note about
+ *           a note.
  *   book  = which notebook the entry is in, absent for "the first one".
  *   page  = which page of that notebook a task sits on, absent for "the
  *           default one". Only a task carries it: the Calendar reads a
@@ -233,9 +233,8 @@ const signClass = (n) => (n > 0 ? " is-plus" : n < 0 ? " is-minus" : "");
  * existed gains a page record per notebook and not one entry is rewritten.
  *
  * `kind` says what the page holds: absent for the page of work it has always
- * been, `"notes"` for a page of notes, `"qa"` for a page of questions — a
- * spelling kept for the reason given beside PAGE_KINDS — and `"profile"` for a
- * page about one person. And `archived` is the notebook's own
+ * been, `"notes"` for a page of notes, and `"profile"` for a page about one
+ * person. And `archived` is the notebook's own
  * trick one level down — a filter on the page list rather than a deletion. An
  * archived page keeps every line it holds, leaves the Index for a fold at its
  * foot, and drops out of the move-a-line rows and out of Today, so a project
@@ -288,33 +287,39 @@ const WHO_NAME_MAX = 12;
 const BOOK_FIRST = "bujo";
 const PAGE_FIRST = "log";
 
-/* What a page holds, and there are five. Absent means tasks — the page of
+/* What a page holds, and there are four. Absent means tasks — the page of
    work a page has always been, so the field is one more thing that means the
    default by not being there, and no journal ever written needs touching to
    gain it. `"notes"` is the page of notes: lines you wrote down to keep, the
-   words on the row being the whole of what was kept. `"qa"` is the page of
-   questions: you write what you want to know, and the answer goes on the same
-   line when you have it. `"profile"` is a page about one person: its name is
-   their name, its lines are what you have noticed about them, and they are
-   read under the day each was written. It is a page of a notebook like any
-   other and not an address book — there is no field on it for anything, and
-   nothing on it is a contact detail. `"iou"` is a page of what is owed
-   between you and whoever the page is named after: its lines are amounts,
-   each one signed, and what the page is for is the number they come to. It is
-   the only page here whose lines are read as a sum rather than as a list,
-   which is why it is also the only one you cannot reorder — see renderLedger.
-   A page holds one of the five and never two, because the field at the foot
+   words on the row being the whole of what was kept. `"profile"` is a page
+   about one person: its name is their name, its lines are what you have
+   noticed about them, and they are read under the day each was written. It is
+   a page of a notebook like any other and not an address book — there is no
+   field on it for anything, and nothing on it is a contact detail. `"iou"` is
+   a page of what is owed between you and whoever the page is named after: its
+   lines are amounts, each one signed, and what the page is for is the number
+   they come to. It is the only page here whose lines are read as a sum rather
+   than as a list, which is why it is also the only one you cannot reorder —
+   see renderLedger.
+   A page holds one of the four and never two, because the field at the foot
    of the screen asks nothing — the page you are on is what decides what you
    are writing, and a page holding more than one kind would have to start
    asking.
-   `"notes"` means on disk exactly what it has always meant, so not one page
-   already written changes hands; the page of questions took the new spelling
-   because it is the new thing. That matters more than it looks: this journal
-   is read on two phones that each cache their own copy of the app, and a build
-   that has not updated still reads a notes page as a notes page. */
-const PAGE_KINDS = new Set(["notes", "qa", "profile", "iou"]);
+   There was a fifth, `"qa"` — a page of questions, each line carrying its own
+   answer under it — and it is gone, because it was not used: a question worth
+   keeping the answer to turned out to be a note, written the way every other
+   note on the page was. It is *migrated* and never refused, which is the only
+   honest way to take a kind of page away from a journal that has some: the
+   page becomes a page of notes and every question on it becomes a note with
+   its answer folded under the words — the fold `adopt` already did in the
+   other direction, now read one way only. It is done in the funnel rather
+   than once, on a flag, because this journal is read on two phones that each
+   cache their own copy of the app: a build that has not updated can still
+   write a `"qa"` page, and this one turns it into a page of notes the next
+   time the file is loaded. Nothing is dropped and nothing is left somewhere
+   it cannot be read. */
+const PAGE_KINDS = new Set(["notes", "profile", "iou"]);
 const isNotesPage = (pg) => !!pg && pg.kind === "notes";
-const isQuestionPage = (pg) => !!pg && pg.kind === "qa";
 /* A page about one person. The page *is* the person — its name is their name,
    which is why it needs no field for one and holds none of the things a
    contact holds. What is on it is what you noticed, and the only thing a line
@@ -329,40 +334,37 @@ const isIouPage = (pg) => !!pg && pg.kind === "iou";
    name of its own because what most of the rules below care about is not which
    of the other two a page is but whether it can hold a task — the default
    page, the last page a notebook cannot lose, the page a line falls back to.
-   Asking "not a page of questions" would have quietly let a page of notes
-   through every one of them. */
+   Asking it the other way round — ruling out one other kind at a time — let
+   every kind it did not name through each of those rules, which was a real
+   bug. */
 const isWorkPage = (pg) => !!pg && !pg.kind;
 /* The kind of line a page is written in: the one thing its composer writes,
    its render reads and its count counts. */
 const typeOn = (pg) =>
   isNotesPage(pg)
     ? "note"
-    : isQuestionPage(pg)
-      ? "question"
-      : isProfilePage(pg)
-        ? "observation"
-        : isIouPage(pg)
-          ? "transaction"
-          : "task";
+    : isProfilePage(pg)
+      ? "observation"
+      : isIouPage(pg)
+        ? "transaction"
+        : "task";
 /* And what that kind is called out loud, for the one place a page has to name
-   its own kind: there are three defaults now, so "the default page" no longer
-   says which. */
+   its own kind: there are two defaults, so "the default page" no longer says
+   which. */
 const kindWord = (pg) =>
   isNotesPage(pg)
     ? "notes"
-    : isQuestionPage(pg)
-      ? "q&a"
-      : isProfilePage(pg)
-        ? "people"
-        : isIouPage(pg)
-          ? "iou"
-          : "work";
+    : isProfilePage(pg)
+      ? "people"
+      : isIouPage(pg)
+        ? "iou"
+        : "work";
 
 /* Whether anything can land on a page of this kind by *absence* — which is
    the whole of what being the default means, and so the whole of whether the
-   kind has one to offer. Work, notes and q&a do: a task that names no page, a
-   note or a question carried off a page that cannot hold it. A page about a
-   person and a page of what is owed do not, and for the same reason — an
+   kind has one to offer. Work and notes do: a task that names no page, and a
+   note carried off a page that cannot hold it. A page about a person and a
+   page of what is owed do not, and for the same reason — an
    observation is written on that person's own page or not at all, and an
    amount on the page of the person it passed between. Nothing else writes
    either kind, so a flag saying which one was the default would be a flag you
@@ -466,8 +468,14 @@ function withPages(raw) {
        per-notebook tally here and nothing an archived page makes room for. */
     if (kept.length >= PAGE_KEEP_MAX) return;
     const pg = { id: typeof p.id === "string" && p.id ? p.id : uid(), book: p.book, name };
-    /* What the page holds, absent for the ordinary page of work. */
-    if (PAGE_KINDS.has(p.kind)) pg.kind = p.kind;
+    /* What the page holds, absent for the ordinary page of work. A page of
+       questions becomes a page of notes on the way in — see PAGE_KINDS for
+       why the kind went — and the questions on it become notes in `adopt`, so
+       a page and its lines always arrive in the same kind however stale the
+       build that wrote them. It is done here rather than to the file, so the
+       journal is migrated by being read and there is no pass to have missed. */
+    const kind = p.kind === "qa" ? "notes" : p.kind;
+    if (PAGE_KINDS.has(kind)) pg.kind = kind;
     /* A group is a label a page carries, not a record of its own, so there is
        no list of them to keep straight and nothing here to orphan. Absent
        means ungrouped, which is how a journal written before groups needs no
@@ -475,8 +483,8 @@ function withPages(raw) {
     const group = cleanPage(p.group);
     if (group) pg.group = group;
     /* One default to a notebook *per kind*: a page of work where a task
-       lands, a page of notes where a note does, a page of q&a where a question
-       does. A file claiming two of a kind has the first honoured and the rest
+       lands, and a page of notes where a note does. A file claiming two of a
+       kind has the first honoured and the rest
        dropped, rather than leaving `defPage` to pick by an order that is not
        the question being asked. The kinds do not compete, so a notebook can
        carry three of these and they say three different things. */
@@ -488,11 +496,14 @@ function withPages(raw) {
        both loses the archive rather than the flag: dropping `def` instead
        would leave every page-less task in the notebook pointing at a page
        nobody can turn to. This is why `defPage(book)` can trust what it finds.
-       The other two kinds are the other way round, because nothing resolves to
+       The other kinds are the other way round, because nothing resolves to
        them by absence — a note always names its page. There the archive wins
        and the page simply stops being the default, which costs nothing: the
        role falls to the notebook's next live page of that kind, and a new note
-       landing on a page you cannot turn to would be the worse outcome by far. */
+       landing on a page you cannot turn to would be the worse outcome by far.
+       A page that arrives claiming both `def` and `"qa"` is read as a notes
+       page here, so it is judged by the notes rule — which is the right one:
+       a question was never a task, whatever the page said it was. */
     if (p.archived === true && !(wantsDef && !pg.kind)) pg.archived = true;
     if (wantsDef && !pg.archived) pg.def = true;
     kept.push(pg);
@@ -542,26 +553,24 @@ const livePages = (book) => pagesIn(book).filter((p) => !p.archived);
    Asked with no kind it is the default page of *work*, which is the one the
    rest of the app means by "the default page" and the one thing a missing
    `page` resolves to. That one always exists, because withPages guarantees a
-   live page of work; the other two can come back undefined, and that is the
+   live page of work; the others can come back undefined, and that is the
    answer their callers want — a notebook with nowhere to put a note is better
    off not offering the kind than refusing it once the words are typed. */
 const defPage = (book, kind = null) => {
   const of = livePages(book).filter((p) => (p.kind || null) === kind);
   return of.find((p) => p.def) || of[0];
 };
-/* Pages are sorted by kind and lines by type, and the two are the same three
+/* Pages are sorted by kind and lines by type, and the two are the same four
    things under different names. `typeOn` reads a page's kind as a type; this
    reads a type as a kind, which is what you need to ask where a line lands. */
 const kindFor = (type) =>
   type === "note"
     ? "notes"
-    : type === "question"
-      ? "qa"
-      : type === "observation"
-        ? "profile"
-        : type === "transaction"
-          ? "iou"
-          : null;
+    : type === "observation"
+      ? "profile"
+      : type === "transaction"
+        ? "iou"
+        : null;
 const landingPage = (book, type) => defPage(book, kindFor(type));
 /* The groups of one notebook, in the order their first page appears. This is
    the whole existence of a group: write the name on a page and the group is
@@ -629,12 +638,12 @@ const onArchivedPage = (e) => {
 };
 /* Where a line goes when it lands on a page: absent for the default page of
    work, so the stored shape stays the same whether or not anyone made a second
-   page. Deliberately only that one, now that notes and q&a have defaults of
-   their own — a note on its default page still writes the page down. Absence
+   page. Deliberately only that one, now that notes has a default of its own —
+   a note on its default page still writes the page down. Absence
    has exactly one meaning in the file and it is the one every older build and
    every older journal already reads it with; teaching it a second, kind-
    dependent one would have the other phone's cached build re-home every note
-   it found with no page. So the three defaults are alike in where a new line
+   it found with no page. So the two defaults are alike in where a new line
    lands and unalike in what is written to disk, and that is the right place
    for them to differ. */
 const putPage = (e, pid) => {
@@ -825,20 +834,20 @@ function migrateV1(old) {
    build loads. Unknown keys are kept — a file from a *newer* build is still
    someone's data, and dropping fields we don't recognise would quietly destroy
    it on the next export. */
-const TYPES = new Set(["task", "event", "note", "question", "observation", "transaction"]);
-/* The kinds written in prose rather than as a checklist: a thought you kept, a
-   thing you want to know, a thing you noticed about someone. None of them is
-   owed on a day, none is ever carried out, and none carries a second box under
-   its words — what each has to say, it says in them. Worth one name because
-   four separate rules used to ask the same question by listing the kinds, and
-   a fifth kind would have had to find all four. */
-const PROSE = new Set(["note", "question", "observation"]);
+const TYPES = new Set(["task", "event", "note", "observation", "transaction"]);
+/* The kinds written in prose rather than as a checklist: a thought you kept
+   and a thing you noticed about someone. Neither is owed on a day, neither is
+   ever carried out, and neither carries a second box under its words — what
+   each has to say, it says in them. Worth one name because four separate
+   rules used to ask the same question by listing the kinds, and a further
+   kind would have had to find all four. */
+const PROSE = new Set(["note", "observation"]);
 const isProse = (e) => !!e && PROSE.has(e.type);
 /* The kinds that are carried out, which is the other question four rules used
    to ask by listing types: a task is done when you have done it, and an event
    when the day it falls on has been. Nothing else in the notebook has a
-   finish to flip — a note is kept, a question is answered, an observation
-   happened, and an amount that changed hands changed hands. Those are struck
+   finish to flip — a note is kept, an observation happened, and an amount
+   that changed hands changed hands. Those are struck
    out when they stop being worth keeping and deleted when they were never
    worth writing, which is the pair of moves every line has. */
 const FINISHED = new Set(["task", "event"]);
@@ -865,9 +874,15 @@ function adopt(raw, i, books) {
   const e = {
     ...raw,
     id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
-    /* "goal" is a kind of line this app no longer has — it was a task with a
-       deadline all along, and arrives as the task it half was. */
-    type: TYPES.has(raw.type) ? raw.type : "task",
+    /* Two kinds of line this app no longer has, each arriving as the one it
+       half was. "goal" was a task with a deadline all along. "question" was a
+       note with its answer under it — see PAGE_KINDS for why it went — and so
+       it arrives as a note, the answer folded into the words further down.
+       Named before `TYPES` is asked rather than left to fall through it: an
+       unrecognised type becomes a task, and a task is the one kind that would
+       have carried neither the words under it nor the page it was written
+       on. */
+    type: raw.type === "question" ? "note" : TYPES.has(raw.type) ? raw.type : "task",
     text,
     state: STATES.has(raw.state) ? raw.state : "open",
     star: !!raw.star,
@@ -906,16 +921,14 @@ function adopt(raw, i, books) {
     delete e.date;
     delete e.time;
     /* And nobody is waiting on any of them either, for the reason none of them
-       has a done to flip: a thought you kept, a thing you noticed and a thing
-       you want to know are not jobs, so there is no job here to be in anyone
-       else's hands. A question comes nearest and still is not one — what a
-       question waits for is its answer, and the empty field *is* that state. */
+       has a done to flip: a thought you kept and a thing you noticed are not
+       jobs, so there is no job here to be in anyone else's hands. */
     delete e.who;
     /* Done is a task's ending. These are struck out when they stop being worth
-       keeping, asking or remembering and deleted when they were never worth
-       writing — there is no third thing to have been carried out, answering a
-       question is filling it in rather than finishing it, and an observation
-       is a thing that happened, which nothing can finish. A file saying one
+       keeping or remembering and deleted when they were never worth writing —
+       there is no third thing to have been carried out, a note being a thing
+       you keep and an observation a thing that happened, which nothing can
+       finish. A file saying one
        was done has the line put back on its page, which is the only state it
        can be read in. */
     if (e.state === "done") e.state = "open";
@@ -1025,37 +1038,21 @@ function adopt(raw, i, books) {
   }
   if (typeof raw.notes === "string" && raw.notes.trim()) e.notes = raw.notes.trim();
   else delete e.notes;
-  /* The answer to the question a line asks, and only a question has one.
-     Absent means it has not been answered, which is the whole of how that
-     state is kept: there is no flag to set and nothing that can fall out of
-     step with the words, because the answer being there *is* the line being
-     answered.
-     It is its own field rather than the line's notes. `notes` means the same
-     thing on every line in this app — the detail behind it — and a question
-     can want both, the answer and something about the answer. Putting the
-     answer in `notes` would also light the `≡` on every answered line, which
-     is noise when the answer is already printed on the row beneath it. */
+  /* What a question carried under its words. There are no questions any
+     more, so the only thing left to do with an answer is fold it into the
+     words of the note that question has become, which the mirror below does;
+     the field itself goes with the other retired ones at the foot. It is read
+     off `raw` rather than `e` for that reason — by the time the words are
+     written the field is on its way out. */
   const given = typeof raw.answer === "string" ? raw.answer.trim() : "";
-  if (e.type === "question" && given) e.answer = given;
-  else delete e.answer;
-  /* A question has no notes of its own: what it has to say under its words
-     *is* the answer, and a second field below that would only ever have held a
-     note about the answer. Any that arrive are carried into the answer rather
-     than dropped, an answer already written winning. */
-  if (e.type === "question") {
-    if (!e.answer && e.notes) e.answer = e.notes;
-    delete e.notes;
-  }
-  /* And a note is the mirror of the question, the same reason read the other
-     way round — an observation with it, which is a note about a person and
-     keeps what it has to say in the same one place: a note's words *are* what
-     you kept, so a box underneath them
-     only ever held a note about a note — the same thought, written where the
-     row cannot print it. Whatever arrives in either field is folded into the
-     words with a blank line between rather than dropped: notes from a build
-     written before the box went, the other phone's cached copy included, and
-     an answer from one where this line was a question. `given` is read from
-     `raw`, because the fold above has already taken `answer` off `e`. */
+  /* A note keeps everything it has to say in its own words — an observation
+     with it, which is a note about a person and keeps it in the same one
+     place: a note's words *are* what you kept, so a box underneath them only
+     ever held a note about a note — the same thought, written where the row
+     cannot print it. Whatever arrives in either field is folded into the words
+     with a blank line between rather than dropped: notes from a build written
+     before the box went, the other phone's cached copy included, and the
+     answer from one where this line was a question. */
   if (e.type === "note" || e.type === "observation") {
     const under = [e.notes, given].filter(Boolean).join("\n\n");
     if (under) e.text += "\n\n" + under;
@@ -1088,14 +1085,18 @@ function adopt(raw, i, books) {
      work, where nothing reads it anyway. */
   if (!Number.isFinite(raw.settled) || e.state === "open") delete e.settled;
   if (e.type === "event") delete e.due;
-  /* Fields of three features this app no longer has: the goal a task was a
-     step towards, the tag that put a line in a group, and the backlog a task
-     could be set aside in — every open task is now simply on its page.
-     Dropped on load rather than carried along unread, so an export says what
-     the app does. */
+  /* Fields of four features this app no longer has: the goal a task was a
+     step towards, the tag that put a line in a group, the backlog a task could
+     be set aside in — every open task is now simply on its page — and the
+     answer a question carried, which is in the words of the note that question
+     has become. Dropped on load rather than carried along unread, so an export
+     says what the app does, and so the one field a retired kind of line left
+     behind cannot be carried along by the rule that keeps the keys of a
+     *newer* build. */
   delete e.goal;
   delete e.tag;
   delete e.backlog;
+  delete e.answer;
   return e;
 }
 
@@ -1105,8 +1106,8 @@ function adopt(raw, i, books) {
    when the notebook a bare entry falls back to is known.
    A task that names a page of the wrong kind loses the field and lands on the
    default, exactly as a task naming a page that no longer exists always has.
-   A note or a question has no such fallback — absence means the default page
-   and the default page is work — so it is carried to the first page of its own
+   A note has no such fallback — absence means the default page and the default
+   page is work — so it is carried to the first page of its own
    kind in the notebook instead, and becomes a task on the default page when
    the notebook has none, which is also what a free-standing note from the
    dated journal does, since that journal had no pages to arrive on. Either way
@@ -1147,7 +1148,6 @@ function linkPages(entries, pages, first) {
     else {
       e.type = "task";
       delete e.page;
-      delete e.answer;
       /* And the figure with it, and the day it changed hands. A task is not a
          line that counts towards anything, so an amount left on one would be a
          number no page adds up and no sheet can edit, and the day under it a
@@ -1462,7 +1462,7 @@ const save = () => {
 const S = {
   doneOpen: true, // starts open, as Done always was; folding it is per session
   todayDoneOpen: true, // Today keeps its own fold: it is a different day's worth
-  struckOpen: true, // and a page of questions its own, over what it struck out
+  struckOpen: true, // and a page of notes its own, over what it struck out
   /* The Index's archive, and the one fold in the app that starts closed. The
      rule the others follow — never persist a fold, because a fold you did not
      set this session is a trap — is about hiding something by accident. This
@@ -1472,8 +1472,8 @@ const S = {
   /* Which kind of page the Index is about: the pages it lists, and the kind
      the field at its foot will make. One control for both, because they are
      the same statement — you are working with the pages of work, or with the
-     q&a pages — and a list that showed one kind while the field made the other
-     would have been two controls disagreeing in the space of a thumb.
+     notes pages — and a list that showed one kind while the field made the
+     other would have been two controls disagreeing in the space of a thumb.
      It starts on the kind of page you are reading, so the Index opens showing
      the page you came from rather than hiding it behind a filter you did not
      know was there. After that it is yours for the session, like every other
@@ -1548,8 +1548,7 @@ const heldWords = (n) =>
   `${n === 1 ? "It is" : "They are"} on who, under the name of whoever is holding ` +
   `${n === 1 ? "it" : "them"}.`;
 /* What the Journal shows is whatever the page it is reading is written in:
-   the pages of work hold tasks, a page of questions holds questions. It was
-   only ever
+   the pages of work hold tasks, a page of notes holds notes. It was only ever
    "the tasks" because a page could only be the one thing. */
 const onJournal = (e) => e.type === typeOn(curPage());
 
@@ -1607,25 +1606,12 @@ function journalBuckets() {
   };
 }
 
-/* A page of questions, in two runs and a fold. What leads is what you have
-   not answered — the same instinct the Journal has, that the lines still
-   wanting something from you come first, and the reason a page like this is
-   worth having open rather than filed away. Under them the answered, which is
-   what the page is *for* once the asking is done: the reference it settles
-   into. The fold at the foot holds what you struck off, as it does on a page
-   of work.
-   Being answered is the outer order and the star sits inside it, which is the
-   one place this page parts with the Journal. There a star lifts a line above
-   every unstarred one; here a starred answer jumping the unanswered would put
-   something you already know above something you do not. The star still leads
-   its own run.
-   No deadline enters any of it, which is the whole difference from a page of
-   work: nothing here is owed on a day, so inside a run the only order is the
-   one you dragged it into. */
 /* A page of notes: what is on it, and what you struck off it. Two buckets and
    no run between them, because a note has only the one state worth splitting
-   on — a note is not answered or unanswered, it is simply kept. Starred first,
-   then the order you dragged it into. */
+   on: it is kept, or you have struck it off. No deadline enters any of it,
+   which is the whole difference from a page of work — nothing here is owed on
+   a day, so the only orders left are the star and the one you dragged it
+   into. */
 function notesBuckets() {
   const notes = mine().filter((e) => e.type === "note" && onPage(e));
   const star = (a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0);
@@ -1700,18 +1686,6 @@ function ledgerBuckets() {
     rows,
     total: run / 100,
     struck: db.hideLogged ? [] : all.filter((e) => !isLive(e)).sort((a, b) => seq(b, a)),
-  };
-}
-
-function questionBuckets() {
-  const qs = mine().filter((e) => e.type === "question" && onPage(e));
-  const star = (a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0);
-  const by = (a, b) => star(a, b) || rankOf(b) - rankOf(a);
-  const live = qs.filter(isLive);
-  return {
-    asked: live.filter((e) => !e.answer).sort(by),
-    answered: live.filter((e) => e.answer).sort(by),
-    struck: db.hideLogged ? [] : qs.filter((e) => !isLive(e)).sort(by),
   };
 }
 
@@ -1841,8 +1815,8 @@ const todayEvents = () => {
 function onToday(e) {
   const t = TODAY();
   if (e.type === "event") return e.date === t;
-  /* Every other kind is read where a day means nothing — a note, a question,
-     an observation, an amount — so a star there is the lift it has always been
+  /* Every other kind is read where a day means nothing — a note, an
+     observation, an amount — so a star there is the lift it has always been
      and not a claim on this day. Only a task can be owed on one. */
   if (e.type !== "task") return false;
   /* Taken off by hand, today. It beats the deadline because it is the newer
@@ -2450,19 +2424,16 @@ const bwrap = (cls) => {
    from it if the dot is there to depart from. It is also the tap that
    finishes a line, which a column with nothing in it cannot be. */
 /* A dot for a task, a ring for an event, a dash for a note, a square for an
-   observation, a `?` for a question and a `±` for an amount — one mark to a
-   kind, so a line says what it is wherever it turns up. A page of questions
-   prints none of them (see row): there every line is a question and the
-   column would only repeat itself. */
-const bulletClass = (e) =>
-  e.state === "done" ? "b b-done" : e.type === "question" ? "b b-ask" : `b b-${e.type}`;
+   observation and a `±` for an amount — one mark to a kind, so a line says
+   what it is wherever it turns up. */
+const bulletClass = (e) => (e.state === "done" ? "b b-done" : `b b-${e.type}`);
 /* The same marks read off a *page* rather than off a line, for the Index —
    where choosing a page is choosing what you are about to write, so which
    kind it is cannot be something you find out by arriving. The pages of work
-   carry theirs too rather than only the other four, for the reason every line
+   carry theirs too rather than only the other three, for the reason every line
    in this app carries a bullet: a mark that is not a dot only reads as a
    departure from the dot if the dot is there to depart from. */
-const PAGE_MARK = { notes: "note", qa: "ask", profile: "observation", iou: "transaction" };
+const PAGE_MARK = { notes: "note", profile: "observation", iou: "transaction" };
 
 
 /* ── render ────────────────────────────────────────────────────────── */
@@ -2475,7 +2446,6 @@ function render() {
   else if (isIndex()) renderIndex();
   else if (isProfilePage(curPage())) renderProfile();
   else if (isIouPage(curPage())) renderLedger();
-  else if (isQuestionPage(curPage())) renderQuestions();
   else if (isNotesPage(curPage())) renderNotes();
   else renderJournal();
   S.anim.clear();
@@ -2633,22 +2603,14 @@ function renderJournal() {
   }
 }
 
-/* A page of questions. Nothing at the head of it: what is on today is work,
-   and this is the page you keep things on rather than one you work from — an
-   event printed over it would be the day interrupting the one place in the
-   notebook that is not about a day at all.
-   Neither run carries a heading. Naming them would have told you that the
-   lines under "Unanswered" were the ones without answers beside them, which
-   the mark at the head of every row and the empty line beneath it already
-   say twice over — so a hairline closes the first run off from the second,
-   the same stroke the Journal uses where today's events run into the work.
-   The one heading is the struck-out fold, where Done sits on a page of work:
-   the same shape in the same place, because it is the same thing — what the
-   page used to ask, put away but not thrown out. */
 /* A page of notes. Nothing at the head of it: what is on today is work, and
-   this is a page you keep things on rather than one you work from. One run of
-   notes and the struck-out fold beneath, which is the whole shape — a note has
-   no second state to divide it, the way a question has being answered. */
+   this is a page you keep things on rather than one you work from — an event
+   printed over it would be the day interrupting the one place in the notebook
+   that is not about a day at all. One run of notes and the struck-out fold
+   beneath, which is the whole shape: a note has no second state to divide it.
+   The fold is where Done sits on a page of work — the same shape in the same
+   place, because it is the same thing, what the page used to say, put away but
+   not thrown out. */
 function renderNotes() {
   const list = $("#list");
   list.textContent = "";
@@ -2776,48 +2738,6 @@ function balanceHeading(total) {
   const h = el("li", "sep sep-bal");
   h.append(el("span", null, "Balance"), el("span", "sep-amt" + signClass(total), signed(total)));
   return h;
-}
-
-function renderQuestions() {
-  const list = $("#list");
-  list.textContent = "";
-
-  const { asked, answered, struck } = questionBuckets();
-
-  /* A question lifts and drags like any other line, among the rows the sort
-     would leave it beside — here whether it is answered and whether it is
-     starred, since nothing on this page carries a date for the sort to draw a
-     line at. Dragging an answer up among the unanswered would be saying you
-     do not know a thing you wrote down the answer to. The question and its
-     answer are one line and one rank, so there is nothing a drag could pull
-     apart. */
-  const put = (e, bucket) => {
-    const li = row(e, { tray: true });
-    li.dataset.group = bucket + (e.star ? ":star" : "");
-    liftable(li);
-    list.append(li);
-  };
-
-  asked.forEach((e) => put(e, "asked"));
-  if (asked.length && answered.length) list.append(el("li", "sep-rule"));
-  answered.forEach((e) => put(e, "answered"));
-
-  if (struck.length) {
-    list.append(foldHeading("Struck out", struck.length, "struckOpen"));
-    if (S.struckOpen) struck.forEach((e) => put(e, "struck"));
-  }
-
-  const empty = $("#empty");
-  const bare = !asked.length && !answered.length && !struck.length;
-  empty.hidden = !bare;
-  if (bare) {
-    /* The page says its own name here for the same reason the Journal's does:
-       with several in a notebook, "empty" alone leaves you wondering which
-       one you are looking at. */
-    empty.innerHTML =
-      `<b>${safeHtml(curPage().name)} is empty</b>` +
-      "Write a question below. The answer goes on the same line when you have it.";
-  }
 }
 
 /* Today: the events that fall on it at the head, under the date stamp that
@@ -3017,11 +2937,11 @@ function renderIndex() {
   const list = $("#list");
   list.textContent = "";
 
-  /* One kind at a time, the one the segment at the foot is set to. The two
-     kinds are read by different renders and written in different lines, and
-     they are the only thing in this notebook that a page cannot be halfway
-     between — so a list holding both was a list you had to read twice, once
-     for the dots and once for the question marks. This narrows the *reading*
+  /* One kind at a time, the one the segment at the foot is set to. The kinds
+     are read by different renders and written in different lines, and they
+     are the only thing in this notebook that a page cannot be halfway
+     between — so a list holding them all was a list you had to read four
+     times, once down each column of marks. This narrows the *reading*
      of db.pages and nothing else: the array keeps its order, every page keeps
      its place and its default mark, and no line moves. A page you cannot see
      is one segment-tap away, which is the whole of what the filter costs.
@@ -3058,11 +2978,9 @@ function renderIndex() {
   /* The Index is never empty of pages — a notebook always has at least one —
      but it can be empty of *this* kind, and then it has to say so rather than
      leaving a blank page under a segment nobody has noticed moving. Only the
-     three named kinds can reach this: the pages of work always have the
-     default. */
+     named kinds can reach this: the pages of work always have the default. */
   if (!here.length && !away.length) {
     const what = {
-      qa: "q&a pages",
       profile: "pages about anyone",
       notes: "notes pages",
       iou: "iou pages",
@@ -3121,7 +3039,7 @@ function groupHeading(name, open) {
    empty end of the row says it better than a nought. */
 function pageLink(pg) {
   /* An archived page prints no number. It has no work left open on it by the
-     rule that let it go, and on a page of questions a count there would read as
+     rule that let it go, and on a page of notes a count there would read as
      something waiting — which is the one thing an archived page never has. */
   /* A page of what is owed says its balance here instead of a count. What
      the number beside a page is for is deciding whether to turn to it, and on
@@ -3262,9 +3180,8 @@ function row(e, opts = {}) {
      Finishing is not among them, for that same reason: it already has two
      doors of its own, and a third here would read as one more thing the left
      swipe might be about to do. */
-  /* The tray and the sun are for the lines you can still act on, which means
-     a task or a question: an event is the Calendar's and a settled line has
-     nothing left to carry. */
+  /* The tray and the sun are for the lines you can still act on: an event is
+     the Calendar's and a settled line has nothing left to carry. */
   const open = e.type !== "event" && e.state === "open";
   if (opts.tray && open) {
     li.classList.add("has-tray");
@@ -3298,27 +3215,19 @@ function row(e, opts = {}) {
 
   /* Then the mark, always the last thing before the words and always the
      same step from them, so the mark and the line it belongs to read as one
-     wherever that line turns up. It is also the tap that finishes the line.
-     A question has none, and the column goes with it. A mark says which kind
-     of line this is, and on a page of questions every line is a question — a
-     column of identical marks down the page says nothing, and the `?` at the
-     end of the words you typed has already said it anyway. So the row begins
-     at the edge of its card, the way a row with no sun does, and the words
-     start where the reading starts. A question has no done to toggle either,
-     so there was never a tap for that mark to carry.
-     It still earns its place where the kinds mix: against the other pages in
-     the Index, and against the tasks and events in a search. */
-  if (e.type !== "question") {
-    const bul = el("button", "bul");
-    bul.setAttribute("aria-label", e.state === "done" ? "Reopen" : "Complete");
-    bul.append(el("i", bulletClass(e)));
-    bul.onclick = () => toggleDone(e.id);
-    face.append(bul);
-  }
+     wherever that line turns up. It is also the tap that finishes the line,
+     on the two kinds that have a finish to flip; on the rest it is the mark
+     alone, and it earns its place there because the kinds mix — against the
+     other pages in the Index, and against the tasks and events in a search. */
+  const bul = el("button", "bul");
+  bul.setAttribute("aria-label", e.state === "done" ? "Reopen" : "Complete");
+  bul.append(el("i", bulletClass(e)));
+  bul.onclick = () => toggleDone(e.id);
+  face.append(bul);
 
   const txt = el("button", "row-text");
-  /* Tasks and events get one line and an ellipsis past it (notes and
-     questions are the exception, below). A list is read by running
+  /* Tasks and events get one line and an ellipsis past it (the prose kinds
+     are the exception, below). A list is read by running
      down the left of it, and a line that wrapped to three pushed the next one
      out of that scan — so what a row costs no longer depends on how much was
      typed into it, and a page of long lines reads as a page rather than as
@@ -3327,39 +3236,16 @@ function row(e, opts = {}) {
   const line = el("span", "row-line");
   /* The prose kinds are prose, not a checklist, so they wrap in full
      rather than clamping: there is no scan down a column of marks to protect,
-     and a cut-off thought is not a note. A question and its answer are
-     lettered q: and a: in place of the bullet they do not carry. */
+     and a cut-off thought is not a note. */
   const prose = isProse(e);
   if (prose) line.classList.add("wrap");
-  if (e.type === "question") {
-    line.append(el("span", "row-tag", "q:"));
-    line.append(el("span", "row-body", safeHtml(e.text)));
-  } else line.append(document.createTextNode(e.text));
+  line.append(document.createTextNode(e.text));
   txt.append(line);
-  /* The answer, directly under the question that asked it and in the same
-     type: the two are one line of the notebook, and setting the answer in a
-     smaller, quieter face would have made it look like a note about the
-     question rather than the thing the question was asked for. Only the ink
-     steps back, by a shade, so the questions still lead the scan down the
-     page. It wraps, like the question above it, and both are lettered
-     q: and a:. */
-  if (e.type === "question" && e.answer)
-  {
-    const ans = el("span", "row-answer wrap");
-    ans.append(el("span", "row-tag", "a:"));
-    ans.append(el("span", "row-body", safeHtml(e.answer)));
-    txt.append(ans);
-  }
   // only a task carries a deadline, and most of them do not
   const meta = rowMeta(e, opts.where ? whereOf(e) : "", opts.day !== false, opts.who !== false);
   if (meta) txt.append(meta);
-  /* Tapping the words opens the line. On a question with no answer yet it
-     opens onto the answer, keyboard up: that is the one thing the line is
-     waiting for, and with no mark to carry the shortcut the row itself has to.
-     Once it is answered the sheet opens plainly, because then the thing you
-     have come back to change could be either half. */
-  txt.onclick = () =>
-    openEntry(e.id, e.type === "question" && !e.answer ? { answer: true } : {});
+  // tapping the words opens the line
+  txt.onclick = () => openEntry(e.id);
   face.append(txt);
 
   // only a line with a box for notes can be carrying any: a prose line keeps
@@ -3775,14 +3661,14 @@ const lensSeg = $("#lensSeg");
 const PROMPT = {
   task: "what needs doing?",
   note: "what do you want to keep?",
-  question: "what do you want to know?",
   observation: "what did you notice?",
   transaction: "what was it for?",
 };
 
 /* Almost nothing to pick: the page you are on decides what you are writing. A
-   page of work writes a task, a page of notes a note, a page of questions a
-   question, the Calendar writes an event and asks for the day it falls on, and
+   page of work writes a task, a page of notes a note, a page about someone an
+   observation, the Calendar writes an event and asks for the day it falls on,
+   and
    the Index writes the name of a new page — what a page holds there is pages,
    so that is what the field takes.
    The five readings of the day are the exception, and the exception is that
@@ -4079,7 +3965,7 @@ function threadRow(other) {
 /* Everything you can do to one line, in one place. The text and the note are
    committed on close rather than per keystroke, so a half-typed word never
    lands in storage and the list does not reflow under the keyboard. */
-function openEntry(id, opts = {}) {
+function openEntry(id) {
   const e = byId(id);
   if (!e) return;
   openSheet((b) => {
@@ -4091,7 +3977,6 @@ function openEntry(id, opts = {}) {
           task: "Task",
           event: "Event",
           note: "Note",
-          question: "Question",
           observation: "Observation",
           transaction: "Amount",
         }[e.type]
@@ -4164,34 +4049,17 @@ function openEntry(id, opts = {}) {
 
     /* A note's words are its whole line, so the box holding them grows the
        way the notes it replaced did. A task or an event is read on one clamped
-       row and a question has the answer below to reach, so theirs stay at the
-       two rows they opened at. */
+       row, so theirs stays at the two rows it opened at. */
     if (e.type === "note") autoGrow(ta);
-
-    /* The answer, on a question and nowhere else. It sits directly under the
-       words it answers and above the notes, which is the order the line is
-       read in: what you asked, what you found out, and then anything else
-       about it. Emptying it puts the line back among the unanswered, because
-       that is all being unanswered has ever been. */
-    let ans = null;
-    if (e.type === "question") {
-      ans = el("textarea", "s-input s-answer");
-      ans.rows = 2;
-      ans.placeholder = "The answer, when you have it…";
-      ans.value = e.answer || "";
-      b.append(ans);
-      autoGrow(ans);
-    }
 
     /* Every line that is not prose carries its own notes: what a line says
        to do is one thing and the detail behind it is another, and only one of
        the two belongs on the row. An amount is in that company for the task's
        own reason — "dinner" is what the line says, and which of you paid for
        what is the detail behind it.
-       No prose kind has a second box. A question's would have held a note
-       about the answer, which is the answer; a note's a note about a note,
-       which is the note — the same thought both times, written where the row
-       cannot print it. So there the words are the only box. */
+       No prose kind has a second box. A note's would have held a note about a
+       note, which is the note — the same thought, written where the row cannot
+       print it. So there the words are the only box. */
     let note = null;
     /* The figure and its direction live in the sheet's rows below, but they
        are declared up here because the commit that reads them is written
@@ -4213,19 +4081,10 @@ function openEntry(id, opts = {}) {
       autoGrow(note);
     }
 
-    /* The mark on a question's row opens the sheet straight onto the answer,
-       so the one thing that line is for is one tap away rather than two. */
-    if (opts.answer && ans)
-      setTimeout(() => {
-        ans.focus();
-        ans.setSelectionRange(ans.value.length, ans.value.length);
-      }, 120);
-
     /* Committed on close so the row is written once, with every field. */
     onSheetClose = () => {
       const text = ta.value.trim();
       const n = note ? note.value.trim() : "";
-      const a = ans ? ans.value.trim() : "";
       /* The figure and its direction, read the way the composer reads them:
          the field is a size and the segment says which way it went. */
       const amt = amtField ? Math.abs(money(amtField.value)) * amtSign : 0;
@@ -4240,11 +4099,10 @@ function openEntry(id, opts = {}) {
          word, which is not a delete, and a sheet nothing was changed in. They
          are tests rather than returns because the follow-up below is a
          different line and neither of them is a statement about it. */
-      const blank = !text && !n && !a;
+      const blank = !text && !n;
       const same =
         text === live.text &&
         n === (live.notes || "") &&
-        a === (live.answer || "") &&
         (!amtField || amt === amountOf(live)) &&
         (!whoField || w === (live.who || ""));
       if (!blank && !same)
@@ -4254,13 +4112,8 @@ function openEntry(id, opts = {}) {
             if (n) live.notes = n;
             else delete live.notes;
           }
-          if (ans) {
-            if (a) live.answer = a;
-            else delete live.answer;
-          }
           /* Emptying the field is the line going back to having no figure yet,
-             which is the one absence this page reads as nought — the same thing
-             emptying the answer does to a question. */
+             which is the one absence this page reads as nought. */
           if (amtField) {
             if (amt) live.amount = amt;
             else delete live.amount;
@@ -4592,9 +4445,10 @@ function openEntry(id, opts = {}) {
        line. */
     if (canFinish(e) && isLive(e)) acts.append(upBlock());
 
-    /* Not on a question: it is not carried out. It is struck out when it
-       stops being worth keeping, which is the row below, and deleted when it
-       was never worth writing, which is the row at the foot. */
+    /* Not on a line written in prose or on an amount: none of them is carried
+       out. They are struck out when they stop being worth keeping, which is
+       the row below, and deleted when they were never worth writing, which is
+       the row at the foot. */
     if (canFinish(e)) {
       acts.append(
         e.state === "done"
@@ -4661,9 +4515,9 @@ function openEntry(id, opts = {}) {
     }
 
     /* Move a line to another notebook. A task lands on the notebook's default
-       page, which every notebook has; a note or a question needs a page of its
-       own kind, which not every notebook does — so a notebook without one is
-       left out of the list rather than offered and then refused. `null` for a
+       page, which every notebook has; a note needs a page of its own kind,
+       which not every notebook does — so a notebook without one is left out of
+       the list rather than offered and then refused. `null` for a
        task rather than the default page itself, because what the move writes
        is the `page` field, and a task's is absent when it is on the default. */
     const landing = (bk) => (e.type === "task" ? null : landingPage(bk.id, e.type));
@@ -4686,8 +4540,8 @@ function openEntry(id, opts = {}) {
                     else x.book = bk.id;
                     /* Pages belong to a notebook, so one cannot cross with
                        the line — a task arrives on the new notebook's default
-                       page, and a question on its first page of questions,
-                       the only kind of page that can show one. */
+                       page, and a note on its first page of notes, the only
+                       kind of page that can show one. */
                     const pg = landing(bk);
                     if (pg) x.page = pg.id;
                     else delete x.page;
@@ -5336,7 +5190,7 @@ const pageCount = (id) => linesOn(id, () => true);
    have not finished with: the number is read while you are choosing a page,
    and at that distance every line you have not dealt with counts the same.
    A finished or struck line is the only thing behind you, and that is what
-   the number leaves out. It reads the same way on a page of questions, where
+   the number leaves out. It reads the same way on a page of notes, where
    nothing is ever finished: what is left is what the page still says. */
 const pendingOn = (id) => linesOn(id, isLive);
 
@@ -5354,11 +5208,11 @@ const balanceOn = (id) =>
    ticked one does. On a page of work this is the very number the Index prints
    beside the page, so the rule reads straight off the screen: a page with no
    number beside it can go.
-   A page of questions has no work on it at all and so never has anything in
-   the way. That is not an exception to the rule but the rule read honestly: an
-   unanswered question is not an unfinished job, and waiting for every one of
-   them to be answered would be waiting for the page to have nothing left to
-   ask rather than nothing left to do. */
+   No other kind of page has work on it at all, so none of them ever has
+   anything in the way. That is not an exception to the rule but the rule read
+   honestly: a note you have not struck off is not an unfinished job, and
+   waiting for a page of notes to have nothing left to say would be waiting for
+   it to stop being the page it is. */
 const openWorkOn = (id) =>
   db.entries.filter((e) => e.type === "task" && isLive(e) && pageOf(e) === id).length;
 
@@ -5366,8 +5220,8 @@ const openWorkOn = (id) =>
    decides. Never the default page *of work*: a line that names no page lives
    there, so it has to stay somewhere you can read it, which is the same reason
    that page cannot be deleted while it is the last of the work. The default
-   notes and q&a pages are free to go like any other of their kind, because
-   nothing resolves to them by absence — and the alternative would strand a
+   notes page is free to go like any other of its kind, because nothing
+   resolves to it by absence — and the alternative would strand a
    notebook holding exactly one page of notes, which is the default by having
    no rival and could then never be put away at all. And never while work on
    the page is still open, because a page you put away is one you have finished
@@ -5393,8 +5247,8 @@ function archivePage(id) {
        next live page of its kind. Dropped here as well as in withPages so the
        answer does not depend on whether the journal has been reloaded since:
        otherwise restoring the page would hand the role back on one phone and
-       not on the other. Only the notes and the q&a ever reach this; the
-       default page of work cannot be archived at all. */
+       not on the other. Only a page of notes ever reaches this; the default
+       page of work cannot be archived at all. */
     delete pg.def;
     if (db.page === pg.id) db.page = defPage(pg.book).id;
   });
@@ -5427,15 +5281,15 @@ function setDefaultPage(id) {
   buzz(6);
   mutate(`${pg.name} is the default page of ${kindWord(pg)}`, () => {
     /* Only a page of work has lines written down by absence, so only there is
-       there anything to pin first. A note and a question always name their
-       page, so moving their default moves nothing at all — it only changes
-       where the next one lands, which is the whole of what was asked for. */
+       there anything to pin first. A note always names its page, so moving the
+       notes default moves nothing at all — it only changes where the next one
+       lands, which is the whole of what was asked for. */
     const here = isWorkPage(pg)
       ? db.entries.filter((e) => e.type === "task" && bookOf(e) === pg.book)
       : [];
     const was = new Map(here.map((e) => [e.id, pageOf(e)]));
-    /* Only the pages of this kind give the role up: the three defaults are
-       three separate statements and a notebook holds all three at once. */
+    /* Only the pages of this kind give the role up: the two defaults are two
+       separate statements and a notebook holds both at once. */
     pagesIn(pg.book).forEach((x) => (x.kind || null) === kind && delete x.def);
     pg.def = true;
     here.forEach((e) => putPage(e, was.get(e.id)));
@@ -5525,9 +5379,9 @@ function openPage(id) {
      default would be naming a role that does not exist. */
   const first = hasDefault(pg) && defPage(pg.book, pg.kind || null)?.id === pg.id;
   const n = pageCount(pg.id);
-  /* A page of questions can always go. A page of work can go while the notebook
-     has another, for the reason the last page of all cannot: absence has to
-     go on meaning a page a task can be read on. */
+  /* Every other kind of page can always go. A page of work can go while the
+     notebook has another, for the reason the last page of all cannot: absence
+     has to go on meaning a page a task can be read on. */
   const canGo =
     !isWorkPage(pg) || pg.archived || livePages(pg.book).filter(isWorkPage).length > 1;
   openSheet((b) => {
@@ -5538,7 +5392,6 @@ function openPage(id) {
         "s-sub",
         `${n} ${n === 1 ? "line" : "lines"} in ${bookName(pg.book)}` +
           (isNotesPage(pg) ? " · a page of notes" : "") +
-          (isQuestionPage(pg) ? " · a page of questions" : "") +
           (isProfilePage(pg) ? " · a page about someone" : "") +
           (isIouPage(pg) ? " · a page of what is owed" : "") +
           (first ? " · the default page" : "")
@@ -5566,16 +5419,15 @@ function openPage(id) {
       );
     }
 
-    /* What the page holds — while it still holds nothing. A page of work and
-       a page of questions are read by two different renders and written in two
-       different kinds of line, so turning one that has lines on it into the
-       other would not move them anywhere: it would simply stop showing them.
-       An empty page has nothing to hide, and that is the one moment the
-       choice is still open. Past it the subtitle above says which the page is
-       and the way to the other kind is a new page.
-       The default page is never offered it either, for the reason it is never
-       offered to a page of questions: a task written down by absence has to have
-       somewhere it can be read. */
+    /* What the page holds — while it still holds nothing. Each kind of page
+       is read by its own render and written in its own kind of line, so
+       turning one that has lines on it into another would not move them
+       anywhere: it would simply stop showing them. An empty page has nothing
+       to hide, and that is the one moment the choice is still open. Past it
+       the subtitle above says which the page is and the way to another kind is
+       a new page.
+       The default page of work is never offered it: a task written down by
+       absence has to have somewhere it can be read. */
     if (!n && !first) {
       acts.append(
         segRow(
@@ -5584,7 +5436,6 @@ function openPage(id) {
           [
             ["", "tasks"],
             ["notes", "notes"],
-            ["qa", "q&a"],
             ["profile", "person"],
             ["iou", "iou"],
           ],
@@ -5596,7 +5447,7 @@ function openPage(id) {
               if (v) live.kind = v;
               else delete live.kind;
             }),
-          /* The five kinds take the width of the sheet rather than sitting at
+          /* The four kinds take the width of the sheet rather than sitting at
              the end of a row: sized to their own words they ran off the edge
              at the larger text steps, and this is a choice you make once about
              a page, which is worth a line of its own anyway. */
@@ -5627,12 +5478,12 @@ function openPage(id) {
        opens. Offered on every page but the one that already is it, which says
        so in the subtitle above instead, and never on an archived one, which is
        the page you cannot turn to. The heading carries the kind, because with
-       three of these "Default page" no longer says which; the row stays short
+       two of these "Default page" no longer says which; the row stays short
        enough for a thumb. */
     /* And never a page about someone, or a page of what is owed — see
-       hasDefault. The other three kinds have one because a line of that kind
-       can arrive with nowhere to go: a task naming no page, a note or a
-       question carried off a page that cannot hold it. Nothing ever lands on
+       hasDefault. The other two kinds have one because a line of that kind
+       can arrive with nowhere to go: a task naming no page, a note carried
+       off a page that cannot hold it. Nothing ever lands on
        either of those two by absence — what you noticed about someone is
        written on that person's page or not at all, and an amount on the page
        of the person it passed between — so the flag would be one you could
@@ -5690,8 +5541,8 @@ function openPage(id) {
           () => {
             /* The role goes to the first page of the same kind left, which
                is what defPage will pick once this one is gone — and to nothing
-               at all when this was the last of its kind, which only the notes
-               and the q&a can be, so there is then no sentence to print. */
+               at all when this was the last of its kind, which every kind but
+               the work can be, so there is then no sentence to print. */
             const next = first
               ? livePages(pg.book).find((x) => x.id !== pg.id && (x.kind || null) === (pg.kind || null))
                   ?.name
@@ -5779,7 +5630,6 @@ function openSearch() {
           (e) =>
             e.text.toLowerCase().includes(term) ||
             (e.notes || "").toLowerCase().includes(term) ||
-            (e.answer || "").toLowerCase().includes(term) ||
             /* A name counts as a word in the line. Searching a person is how
                you find what you are waiting on them for when you have not got
                a page open to look at, and the hit prints the name at the head
@@ -5833,15 +5683,6 @@ function openSearch() {
              fit. */
           .join(" · ");
         body.append(el("div", "h-d", where));
-        /* An answer that matched is shown under the question, the way a note
-           that matched is — you searched for a thing you half remember, and
-           half the time what you half remember is the answer rather than the
-           question you filed it under. */
-        if (e.answer && e.answer.toLowerCase().includes(term)) {
-          const a = el("div", "h-n", ICON.check);
-          a.append(el("span", null, mark(snippet(e.answer, term), term)));
-          body.append(a);
-        }
         if (e.notes && e.notes.toLowerCase().includes(term)) {
           const n = el("div", "h-n", ICON.notes);
           n.append(el("span", null, mark(snippet(e.notes, term), term)));
