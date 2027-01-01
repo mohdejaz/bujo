@@ -1439,6 +1439,94 @@ svg.fill, .s-act.on svg.fill { fill: currentColor; stroke: none; }
 }
 .s-block-h svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--dim); }
 
+/* The text-size slider — see textRow(). The one control in the app shaped
+   like a ruler, and so the one measured in fixed pixels from end to end: the
+   rail, the notches, the thumb and the two `A`s are the instrument, not the
+   type it sets, and every one of them would otherwise grow under the thumb
+   that was dragging it and walk the notch you were aiming at off the end of
+   the row. The label above and the menu around it scale as they always did,
+   which is what makes the sheet itself the preview.
+   --thumb is shared by the thumb's own width and by the inset on the notches,
+   because a notch has to sit where the thumb comes to rest on it and those
+   are the same number said twice. */
+.s-slider {
+  --thumb: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 2px 0;
+}
+/* The two ends of the scale, at the two ends of the scale. Drawn at the size
+   each end actually sets, which is the whole of the label they need — small
+   and large said in the thing itself rather than in a word. */
+.s-slider-a { flex: none; font-weight: 600; color: var(--dim); line-height: 1; }
+.s-slider-min { font-size: 13px; }
+.s-slider-max { font-size: 21px; }
+.s-slider-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  display: flex;
+  align-items: center;
+}
+.s-slider-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hair-2);
+}
+.s-slider-ticks {
+  position: absolute;
+  left: calc(var(--thumb) / 2);
+  right: calc(var(--thumb) / 2);
+  display: flex;
+  justify-content: space-between;
+}
+.s-slider-ticks i { width: 2px; height: 9px; border-radius: 1px; background: var(--hair); }
+/* The input itself is invisible furniture: the rail and the notches above are
+   what you see, and this carries the thumb and every bit of behaviour a range
+   already has — a drag, a tap on the rail, the arrow keys.
+   The thumb is ringed in `--dim` rather than lifted off the sheet by a shadow,
+   which is what a pill in a segment gets away with and this cannot: a segment
+   sits in a `--hair-2` track, so its `--card` pill has something to be lighter
+   than, where the thumb spends most of its travel on the sheet itself — which
+   is also `--card`. `--lift-1` is a black shadow and says nothing at all on a
+   dark sheet, so the edge has to be a colour. `--dim` is the one the two `A`s
+   and the rest of this ruler are already drawn in, and it is the one token
+   that stands off `--card` in both themes. */
+.s-slider-r {
+  position: relative;
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.s-slider-r::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--dim);
+  box-shadow: var(--lift-1);
+}
+.s-slider-r::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 1px solid var(--dim);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--lift-1);
+}
+.s-slider-r:active::-webkit-slider-thumb { border-color: var(--accent); }
+.s-slider-r:active::-moz-range-thumb { border-color: var(--accent); }
+
 /* A block whose label *is* a press — Who, Follow up — and the one place that
    sentence above stops being true. So the label takes the padding back: 11px
    above and below stands it at the 42px every row of this sheet stands at,

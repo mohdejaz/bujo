@@ -4673,6 +4673,76 @@ function segRow(icon, label, options, current, pick, wide = false) {
   return row;
 }
 
+/* Text size, and the one control in this app that is not a row, a segment or
+   a field. Everything else in the menu picks between things that have names —
+   a theme, a length of timer, shown or hidden — and a segment says that well
+   because each column can wear the word it stands for. A size has no name. It
+   has a *position on a scale*, and what you want of it is to slide until the
+   page behind the sheet looks right, which is the one question a row of seven
+   identical `A`s could only answer by being pressed seven times.
+   So it is the shape the phone already uses for exactly this, notches and all:
+   a small `A`, a rail with a notch for every step, a large `A`. The steps are
+   unchanged — `TEXT_STEPS`, seven of them, which is what iOS happens to offer
+   too — and the slider is discrete rather than free, because a size off the
+   ladder is a size `snapText` would only pull back on the next load.
+   **The furniture is in fixed pixels**, the third and last place in this
+   stylesheet that is (see the rule about `.icon-btn svg`): the rail, the
+   notches, the thumb and the two `A`s are a *ruler*, not type, and a ruler
+   that grew as you slid it would move the mark out from under your thumb on
+   the way to the end of it. Everything around it still scales, which is the
+   whole point — the menu and the page behind it redraw as you drag, and that
+   is the preview. */
+function textRow() {
+  const row = el("div", "s-block");
+  const h = el("div", "s-block-h", ICON.text);
+  h.append(el("span", null, "Text size"));
+  row.append(h);
+
+  const bar = el("div", "s-slider");
+  bar.append(el("span", "s-slider-a s-slider-min", "A"));
+  const track = el("div", "s-slider-track");
+  track.append(el("div", "s-slider-rail"));
+  /* A notch under every step, laid out between the two ends of the thumb's
+     travel rather than the ends of the rail, so each one sits where the thumb
+     will come to rest on it. The inset is half a thumb and lives in the CSS
+     beside the thumb's own width, which is the only place the two can be kept
+     the same number. */
+  const ticks = el("div", "s-slider-ticks");
+  TEXT_STEPS.forEach(() => ticks.append(el("i")));
+  track.append(ticks);
+
+  const r = el("input", "s-slider-r");
+  r.type = "range";
+  r.min = "0";
+  r.max = String(TEXT_STEPS.length - 1);
+  r.step = "1";
+  r.value = String(Math.max(0, TEXT_STEPS.indexOf(snapText(db.text || 1))));
+  r.setAttribute("aria-label", "Text size");
+  /* Dragging paints; letting go writes. `applyText` is one custom property and
+     a redraw the browser was doing anyway, so it can run on every step of a
+     drag — `save()` cannot, because on a sealed journal it re-encrypts the
+     whole file, and a drag across seven notches would ask for seven of those.
+     So the number on `db` moves with the thumb and the journal is written once,
+     on release, which is the same bargain every sheet in this app strikes by
+     committing on close. `change` always fires when a range is let go, so
+     there is no way to leave having slid it and not saved. */
+  r.addEventListener("input", () => {
+    db.text = TEXT_STEPS[+r.value];
+    applyText();
+  });
+  r.addEventListener("change", () => {
+    db.text = TEXT_STEPS[+r.value];
+    applyText();
+    save();
+    buzz(5);
+  });
+  track.append(r);
+
+  bar.append(track, el("span", "s-slider-a s-slider-max", "A"));
+  row.append(bar);
+  return row;
+}
+
 function openMenu() {
   openSheet((b) => {
     b.append(el("div", "s-title", "bujo"));
@@ -4697,30 +4767,7 @@ function openMenu() {
       )
     );
 
-    /* Wide, for the Timer's reason one row down, and the `A` on each column
-       is drawn at the size that column sets — the ramp is the control saying
-       what it does. The px are worked out from the step rather than listed
-       beside it, so the previews can never come to disagree with the ladder:
-       change TEXT_STEPS and the row redraws itself. With seven rungs a tenth
-       apart no two neighbours look very different, and they are not meant to —
-       the page behind the sheet is the real preview, because every size in the
-       app is a rem and the whole of it moves the moment you press. What the
-       ramp is for is telling you which end is which. */
-    acts.append(
-      segRow(
-        ICON.text,
-        "Text size",
-        TEXT_STEPS.map((v) => [v, "A", `font-size:${Math.round(v * 14)}px`]),
-        db.text || 1,
-        (v) => {
-          db.text = v;
-          save();
-          applyText();
-          buzz(5);
-        },
-        true
-      )
-    );
+    acts.append(textRow());
 
     /* Only offered where it can actually work. A switch that silently does
        nothing is worse than no switch, and on a plain-http origin this one
@@ -4747,10 +4794,9 @@ function openMenu() {
 
     /* Beside Screen, because the two are the same kind of thing: not how the
        journal looks or what it holds, but what the app is doing while it is
-       open in front of you. Wide, like the text size and for the same reason —
-       four columns sharing the width of the screen hold their words at every
-       text step, where four sized to themselves walk off the end of the row at
-       the largest.
+       open in front of you. Wide — four columns sharing the width of the
+       screen hold their words at every text step, where four sized to
+       themselves walk off the end of the row at the largest.
        `off` leads it, so stopping is a press on the same control that started
        it rather than a second row that only exists while one is running. The
        lit column is the length you are in the middle of, which means the menu
