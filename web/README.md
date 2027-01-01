@@ -852,17 +852,28 @@ than calling itself empty.
 
 **Text size.** **⋯ → Text size** scales the whole app at once — every type
 size in the stylesheet is a `rem`, so one number moves all of them together and
-nothing is laid out twice. **Seven steps, a tenth apart**, from a little under
-the default to half as big again. The `A` on each column is drawn at the size
-that column sets, so the row reads as a ramp and tells you which end is which;
-no two neighbours look very different, and they are not meant to — the page
-behind the sheet is the real preview, because it redraws the moment you press.
+nothing is laid out twice.
+
+It is **a slider**, the shape the phone already uses for this: a small `A`, a
+rail with a notch for every step, a large `A`. **Seven steps, a tenth apart**,
+from a little under the default to half as big again, and the thumb comes to
+rest on a notch rather than anywhere between — a size off the ladder is one the
+app would only pull back onto it. Everything else in this menu picks between
+things that have names, and a segment says that well because each column can
+wear the word it stands for; a size has no name, only a position on a scale,
+and what you want of it is to slide until the page looks right.
+
+**The page behind the sheet is the preview.** It redraws as you drag, because
+every size in the app comes off the one number. The slider's own furniture —
+the rail, the notches, the thumb, the two `A`s — is the one thing that does not
+scale with it: a ruler that grew as you slid it would carry the notch you were
+aiming at out from under your thumb.
 
 The ladder was five steps with an eighth between the upper rungs, which left
 nothing between *not quite big enough* and *too big*. A size that is not one of
 the seven — from a journal written against that older ladder — is pulled to the
 nearest step on the way in, rounding up where it falls between two, so the
-control always lights the size the app is actually drawn at.
+thumb always sits on the size the app is actually drawn at.
 
 **Keeping the screen awake.** **⋯ → Screen → Stay on** holds the display lit
 while bujo is open and in front of you — for the afternoon you are working off

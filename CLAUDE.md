@@ -558,12 +558,16 @@ cached one. Pushes to `main` touching `web/` deploy to GitHub Pages automaticall
   top-level load (the `madeDay` reason). `snapText` pulls any other value onto it on
   the way in, rounding up on a tie, so the control can never be dark while the app is
   drawn at a size nobody chose; the previews are worked out from the step, so the row
-  cannot drift from the ladder. Every
-  colour is a token on `:root` redefined in one dark-mode block. Two things are fixed
-  pixels, both furniture rather than type: `.icon-btn svg`, because the menu button is,
-  and `.sep-fold svg`, the chevron on every fold heading, which stands in the 14px of
-  left margin a plain `.sep` spends on padding; in `rem` it would grow out of that
-  margin and walk the word off the column the headings share.
+  cannot drift from the ladder, and `textRow` is the slider that sets it — the one
+  control here that is not a row, a segment or a field, because a size has no name to
+  put on a column, only a position on a scale. Every
+  colour is a token on `:root` redefined in one dark-mode block. Three things are fixed
+  pixels, all furniture rather than type: `.icon-btn svg`, because the menu button is;
+  `.sep-fold svg`, the chevron on every fold heading, which stands in the 14px of
+  left margin a plain `.sep` spends on padding — in `rem` it would grow out of that
+  margin and walk the word off the column the headings share; and `.s-slider*`, which
+  is a *ruler* and would otherwise grow under the thumb dragging it and carry the notch
+  you were aiming at off the end of the row.
   `.tab svg` was the same for as long as there were four tabs, which ate the notebook's
   name at the top step; with three it is `rem` again, and a fourth would undo that.
 - The user commits and deploys themselves — leave changes in the working tree unless
