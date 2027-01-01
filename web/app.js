@@ -5296,9 +5296,13 @@ function setDefaultPage(id) {
   });
 }
 
-/* Put a page under a group, or take it out of the one it is under. The sheet
-   closes on the way out, which commits any rename typed above it in the same
-   breath — the two are one visit to the page. */
+/* Put a page under a group, or take it out of the one it is under. It writes
+   and says so and nothing else: where you go afterwards is the caller's, and
+   `openPageGroup` takes you back to the page you were on rather than out of
+   the sheet altogether — you pressed Group from that sheet and the rest of
+   what you came to do is still on it. Any rename typed above was committed on
+   the way *in* to that screen, so there is nothing here that closing would
+   have had to save. */
 function setGroup(id, g) {
   mutate(null, () => {
     const live = db.pages.find((x) => x.id === id);
@@ -5307,8 +5311,60 @@ function setGroup(id, g) {
     else delete live.group;
   });
   buzz(6);
-  closeSheet();
   note(g || "No group");
+}
+
+/* The groups of a notebook, on a screen of their own: leave the one you are
+   under, join any of the others, or name a new one. It replaces the page's
+   sheet rather than unfolding inside it — see the row that opens it — and
+   every row here comes straight back to that sheet, which is the shape
+   `openPurge` already has one level up. `commitSheet` on the way in saves the
+   rename typed into the sheet being replaced, the same courtesy `turnTo` and
+   `openPurge` pay.
+   Joining a group is writing its name on the page and leaving is taking the
+   name off, so there is none to make first and none to tidy away after: the
+   row that offers a new one is offering a word, not a record, and the list
+   below is derived from the pages that carry one. */
+function openPageGroup(id) {
+  const pg = db.pages.find((x) => x.id === id);
+  if (!pg) return;
+  commitSheet();
+  openSheet((b) => {
+    b.append(el("div", "s-title", "Group"));
+    b.append(
+      el(
+        "div",
+        "s-sub",
+        pg.group
+          ? `${pg.name} is under ${pg.group}`
+          : `${pg.name} is under no group`
+      )
+    );
+    const acts = el("div", "s-acts");
+    const pick = (g) => {
+      setGroup(pg.id, g);
+      openPage(pg.id);
+    };
+    /* Leaving stands at the head, where the thing you came to undo belongs,
+       and only on a page that is under one — there is nothing to leave
+       otherwise. */
+    if (pg.group) acts.append(actRow(ICON.undo, "No group", () => pick(null)));
+    groupsIn(pg.book)
+      .filter((g) => g !== pg.group)
+      .forEach((g) => acts.append(actRow(ICON.page, g, () => pick(g))));
+    acts.append(
+      actRow(ICON.plus, "New group", () => {
+        const g = cleanPage(prompt("Name the group"));
+        if (g) pick(g);
+        else openPage(pg.id);
+      })
+    );
+    /* The way back for a thumb that changed its mind. The scrim is the other
+       one and is always there however long the list runs, which is why this
+       can sit under it rather than over it. */
+    acts.append(actRow(ICON.undo, `Back to ${pg.name}`, () => openPage(pg.id)));
+    b.append(acts);
+  });
 }
 
 /* A group is its name on the pages that carry it and nothing besides, so
@@ -5456,20 +5512,27 @@ function openPage(id) {
       );
     }
 
-    /* Which group the page sits under in the Index. Joining one is writing a
-       name and leaving is deleting it, so there is no group to make first and
-       none to tidy away after — the row that offers a new one is offering a
-       word, not a record. It lives here because a page's name, its group and
-       its delete are one thought, and page handling belongs in one place. */
+    /* Which group the page sits under in the Index — the name on the row, so
+       the sheet says where the page sits without being asked, and the choosing
+       one screen in. It is the one thing in this sheet that **grows with the
+       notebook**, a row per group, and it sat directly above Archive and
+       Delete: every group a notebook gained pushed the two rows that end a
+       page further off the bottom of a phone, which is the same complaint
+       `foldBlock` answers in the entry sheet. A fold would have answered it
+       too. A screen is the better answer here because a group is picked from a
+       *list* — one of many, or a new one — where Who and the two moves are a
+       value you are putting on to the line in front of you; and because the
+       list is the whole of what that screen is for, it can have the card to
+       itself and scroll on its own without a thumb hunting for Delete
+       underneath it.
+       The count is how many the notebook has to choose from, left off when
+       there are none — an empty end of the row says nought better than a
+       nought does, which is the rule the Index's own page rows keep. */
+    const gs = groupsIn(pg.book);
     acts.append(el("div", "sep", "Group"));
-    if (pg.group) acts.append(actRow(ICON.undo, "No group", () => setGroup(pg.id, null)));
-    groupsIn(pg.book)
-      .filter((g) => g !== pg.group)
-      .forEach((g) => acts.append(actRow(ICON.page, g, () => setGroup(pg.id, g))));
     acts.append(
-      actRow(ICON.plus, "New group", () => {
-        const g = cleanPage(prompt("Name the group"));
-        if (g) setGroup(pg.id, g);
+      actRow(ICON.page, pg.group || "No group", () => openPageGroup(pg.id), {
+        k: gs.length || null,
       })
     );
 
@@ -5577,13 +5640,6 @@ function openPage(id) {
       );
     }
 
-    acts.append(
-      actRow(ICON.page, "All pages", () => {
-        if (pg.book !== db.book) mutate(null, () => goBook(pg.book));
-        closeSheet();
-        goTo("index");
-      })
-    );
     b.append(acts);
   });
 }

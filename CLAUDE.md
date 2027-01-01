@@ -129,7 +129,15 @@ Index's own archive fold means by "the pages of this notebook". Groups are read 
 a *name a page carries*, not a record: `groupsIn` derives them from `db.pages`, so there
 is no fourth array, no invariant to keep and nothing to orphan when a page or a notebook
 goes. A group never filters — it is a heading over the Index's rows and the list order
-is untouched, because the default page is unaffected by it.
+is untouched, because the default page is unaffected by it. Choosing one is
+`openPageGroup`, **a second sheet and not a block in the page's own**: the list of
+groups is the one thing in that sheet that grows with the notebook, and it sat directly
+above Archive and Delete, which is the complaint `foldBlock` answers one tier down. A
+fold would have answered it too; a screen is right here because a group is picked from a
+*list* rather than being a value put on the thing in front of you, and because the list
+then has the card to itself. It `commitSheet`s on the way in — the rename typed above it
+is saved, the courtesy `turnTo` and `openPurge` pay — and every row comes back via
+`openPage`, so `setGroup` writes and says so and closes nothing.
 
 A **page about a person** and a **page of what is owed** are the kinds with no default
 (`hasDefault`): nothing resolves to either by absence, so `openPage` keeps them out of

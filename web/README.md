@@ -588,8 +588,21 @@ it stays where you put it for the session, like every other view setting. With
 no page of a kind yet, that side says so rather than going blank.
 
 **Page groups.** A notebook with a dozen pages reads better with headings over
-them, so a page can be put under one from its own sheet — *Group*, then a group
-that already exists or *New group*. The Index then lists the ungrouped pages
+them, so a page can be put under one from its own sheet. *Group* there names
+the one the page is under — or *No group* — with how many the notebook has at
+the end of the row, and pressing it opens **a screen of its own**: leave the
+group you are under, join any of the others, or name a new one. Each of those
+comes straight back to the page's sheet, so setting a group is not a trip out
+of what you were doing.
+
+It is a screen rather than a list in the sheet because the list is the one
+thing there that grows with the notebook: a row for every group sat directly
+above *Archive page* and *Delete page*, so every group a notebook gained pushed
+the two rows that end a page further off the bottom of the phone. On its own
+screen the list has the card to itself and scrolls on its own, and nothing is
+hiding underneath it.
+
+The Index then lists the ungrouped pages
 first, the default among them, and each group under a heading you can fold away
 like Done.
 
